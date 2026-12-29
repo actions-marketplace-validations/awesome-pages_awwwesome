@@ -1,0 +1,52 @@
+name: awwwesome
+description: Turns an awesome list into a website and publishes it on GitHub Pages
+author: awesome-pages
+branding:
+  icon: layout
+  color: blue
+
+inputs:
+  folder:
+    description: Folder with the README and awwwesome.yml
+    default: .
+  url:
+    description: Address of the site. Without it, the one of GitHub Pages
+    default: ''
+  deploy:
+    description: Whether to publish the site. In pull requests it is only built
+    default: ${{ github.event_name != 'pull_request' }}
+
+outputs:
+  url:
+    description: Address of the published site
+    value: ${{ steps.deploy.outputs.page_url }}
+  folder:
+    description: Folder where the site was written
+    value: ${{ steps.build.outputs.folder }}
+
+runs:
+  using: composite
+  steps:
+    - id: pages
+      if: inputs.deploy == 'true'
+      uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+    - id: build
+      shell: bash
+      env:
+        FOLDER: ${{ inputs.folder }}
+        URL: ${{ inputs.url || steps.pages.outputs.base_url }}
+        OUT: ${{ runner.temp }}/awwwesome
+        SCRIPT: ${{ github.action_path }}/action/index.js
+      run: |
+        node "$SCRIPT" build "$FOLDER" --out "$OUT" ${URL:+--url "$URL"}
+        echo "folder=$OUT" >> "$GITHUB_OUTPUT"
+
+    - if: inputs.deploy == 'true'
+      uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      with:
+        path: ${{ steps.build.outputs.folder }}
+
+    - id: deploy
+      if: inputs.deploy == 'true'
+      uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -30,7 +30,17 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - uses: zero-release/zero-release@eb538498f8d12a473ceadd49aa3ea47be4ca63dc # v1.3.1
+      - id: release
+        uses: zero-release/zero-release@eb538498f8d12a473ceadd49aa3ea47be4ca63dc # v1.3.1
         with:
           branches: main
           plugins: release-notes,changelog,package-json,git-commit,github-release
+      # Lists use the action as @v0, so the tag follows the latest v0.x.y
+      - name: Update the major version tag
+        if: steps.release.outputs.released == 'true'
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          major="${RELEASE_TAG%%.*}"
+          git tag -f "$major" "${RELEASE_TAG}^{commit}"
+          git push -f origin "refs/tags/$major"

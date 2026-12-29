@@ -1,5 +1,5 @@
 export { type Config, readConfig } from './config';
-export { FONT_NAMES, type FontFile, type FontName } from './fonts';
+export { FONT_NAMES, type FontFile, type FontName, fontFiles } from './fonts';
 export { type RenderedSite, renderSite } from './render';
 export type { Settings } from './settings';
 export { themes } from './themes';

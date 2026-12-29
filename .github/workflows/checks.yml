@@ -40,3 +40,19 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm app:build
+      - name: The files of the action are up to date
+        run: git add -N action && git diff --stat --exit-code action
+      - uses: ./awwwesome
+        id: site
+        with:
+          folder: awwwesome/examples/awesome-seo
+          url: https://example.com/list
+          deploy: false
+      - name: The action writes a complete site
+        env:
+          SITE: ${{ steps.site.outputs.folder }}
+        working-directory: .
+        run: |
+          grep -q '<link rel="canonical" href="https://example.com/list/">' "$SITE/index.html"
+          test -s "$SITE/sitemap.xml"
+          ls "$SITE"/fonts/*.woff2

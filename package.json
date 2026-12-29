@@ -21,7 +21,7 @@
 		"node": ">=20"
 	},
 	"scripts": {
-		"build": "tsup",
+		"build": "tsup && node scripts/action-fonts.mjs",
 		"test": "vitest run",
 		"typecheck": "tsc --noEmit",
 		"lint": "biome check .",

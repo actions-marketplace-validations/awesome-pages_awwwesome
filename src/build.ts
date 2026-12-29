@@ -1,7 +1,8 @@
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readConfig } from './config';
+import type { FontFile } from './fonts';
 import { renderSite } from './render';
 import { seoFiles, toAddress } from './seo';
 
@@ -16,6 +17,15 @@ async function readFirst(directory: string, names: string[]) {
 		}
 	}
 	return '';
+}
+
+/** The action brings the fonts beside its script. Elsewhere, they are packages */
+async function locate({ path: name, module }: FontFile) {
+	const beside = fileURLToPath(new URL(name, import.meta.url));
+	return access(beside).then(
+		() => beside,
+		() => fileURLToPath(import.meta.resolve(module)),
+	);
 }
 
 export interface BuildOptions {
@@ -64,7 +74,7 @@ export async function build({
 	for (const font of site.fonts) {
 		const target = path.join(out, font.path);
 		await mkdir(path.dirname(target), { recursive: true });
-		await copyFile(fileURLToPath(import.meta.resolve(font.module)), target);
+		await copyFile(await locate(font), target);
 	}
 	return { links: site.links, theme: config.theme.name };
 }
