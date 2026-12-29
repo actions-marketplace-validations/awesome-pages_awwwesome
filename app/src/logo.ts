@@ -24,6 +24,7 @@ const LETTERS: Record<string, string[]> = {
 		'.##......##.',
 		'.##......##.',
 	],
+	'!': ['##', '##', '##', '##', '##', '##', '##', '..', '##', '##'],
 	a: ['.####.', '....##', '.#####', '##..##', '##..##', '.#####'],
 	e: ['.####.', '##..##', '######', '##....', '##..##', '.####.'],
 	s: ['.#####', '##....', '.####.', '....##', '....##', '#####.'],
@@ -88,6 +89,6 @@ export function wordmark(ink: string, colors: string[]) {
 	};
 	write('a');
 	for (const color of colors) write('w', color);
-	for (const letter of 'esome') write(letter);
+	for (const letter of 'esome!') write(letter);
 	return { width: width - 1, height: HEIGHT, shapes };
 }
