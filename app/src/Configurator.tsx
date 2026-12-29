@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type MouseEvent, useEffect, useRef, useState } from 'react';
 import { BANDS, FONT_NAMES, type Settings, themes } from '../../src';
 import { type Draft, draftToYaml } from './draft';
 import { download } from './files';
@@ -31,6 +31,7 @@ export function Configurator({
 }) {
 	const [isFileOpen, setIsFileOpen] = useState(false);
 	const [tab, setTab] = useState<'settings' | 'preview'>('settings');
+	const appearance = useRef<HTMLElement>(null);
 	const yaml = draftToYaml(draft, list);
 	const theme = themes.find(({ name }) => name === draft.theme) ?? themes[0];
 	if (!theme) return null;
@@ -39,6 +40,17 @@ export function Configurator({
 	const change = (part: Partial<Draft>) => onChange({ ...draft, ...part });
 	const set = (key: string, value: unknown) =>
 		change({ settings: { ...draft.settings, [key]: value } });
+
+	/** Leads to the settings of the theme, which are below all the others. */
+	const showAppearance = ({ detail }: MouseEvent) => {
+		// Arrow keys also "click", but they are used to go through the themes
+		if (detail === 0) return;
+		const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		appearance.current?.scrollIntoView({
+			behavior: isCalm ? 'auto' : 'smooth',
+			block: 'start',
+		});
+	};
 
 	const available = list.sections.filter(
 		({ title }) => !draft.hide.includes(title),
@@ -92,7 +104,8 @@ export function Configurator({
 					<legend>Theme</legend>
 					<div className="themes">
 						{themes.map(({ name, description }) => (
-							<label key={name} title={description}>
+							// biome-ignore lint/a11y/useKeyWithClickEvents: only a shortcut for pointers
+							<label key={name} title={description} onClick={showAppearance}>
 								<input
 									type="radio"
 									name="theme"
@@ -111,7 +124,7 @@ export function Configurator({
 					</div>
 				</fieldset>
 
-				<section className="group">
+				<section className="group" ref={appearance}>
 					<h2>Appearance</h2>
 					<ColorField
 						label="Color"
