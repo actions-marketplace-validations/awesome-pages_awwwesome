@@ -35,7 +35,7 @@ header {
 	line-height: 1.4;
 }
 h1 {
-	font-size: clamp(2.25rem, calc(103vw / var(--length)), 15rem);
+	font-size: clamp(2.25rem, calc(90vw / var(--length)), 15rem);
 	font-weight: 900;
 	font-stretch: 125%;
 	line-height: 0.9;

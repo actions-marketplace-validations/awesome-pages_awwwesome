@@ -1,12 +1,26 @@
 import { type ReactNode, useEffect, useId, useState } from 'react';
+import { wordmark } from './logo';
+import { ListProblem } from './problem';
+
+const LOGO = wordmark('currentColor', [
+	'var(--cyan)',
+	'var(--pink)',
+	'var(--yellow)',
+]);
 
 export function Brand() {
 	return (
 		<a className="brand" href="#/">
-			<img src="./icon.svg" alt="" width="28" height="28" />
-			<span>
-				a<b>www</b>esome
-			</span>
+			<img src="./icon.svg" alt="awwwesome" width="32" height="32" />
+			<svg
+				viewBox={`0 0 ${LOGO.width} ${LOGO.height}`}
+				shapeRendering="crispEdges"
+				aria-hidden="true"
+			>
+				{LOGO.shapes.map(({ color, path }) => (
+					<path key={path} style={{ fill: color }} d={path} />
+				))}
+			</svg>
 		</a>
 	);
 }
@@ -103,5 +117,44 @@ export function Segmented<Value extends string>({
 				))}
 			</div>
 		</fieldset>
+	);
+}
+
+export function Problem({ error }: { error: Error }) {
+	return (
+		<div className="problem" role="alert">
+			{error instanceof ListProblem && <b>{error.title}</b>}
+			<p>{error.message}</p>
+		</div>
+	);
+}
+
+const LINKS = [
+	['Example', 'https://awesome-pages.github.io/awesome-list-tools/'],
+	[
+		'How to publish',
+		'https://github.com/awesome-pages/awwwesome#publish-your-list',
+	],
+	['GitHub', 'https://github.com/awesome-pages/awwwesome'],
+	['Report a problem', 'https://github.com/awesome-pages/awwwesome/issues'],
+];
+
+export function Footer() {
+	return (
+		<footer className="footer">
+			<div className="wide">
+				<div>
+					<Brand />
+					<p className="soft">Free and open source, under the MIT license.</p>
+				</div>
+				<nav aria-label="About">
+					{LINKS.map(([label, url]) => (
+						<a key={url} href={url}>
+							{label}
+						</a>
+					))}
+				</nav>
+			</div>
+		</footer>
 	);
 }

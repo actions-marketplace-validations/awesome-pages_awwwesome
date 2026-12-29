@@ -45,7 +45,7 @@ jobs:
       - uses: ./awwwesome
         id: site
         with:
-          folder: awwwesome/examples/awesome-seo
+          folder: awwwesome/examples/awesome-list-tools
           url: https://example.com/list
           deploy: false
       - name: The action writes a complete site

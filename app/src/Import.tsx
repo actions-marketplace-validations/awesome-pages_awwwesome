@@ -7,7 +7,7 @@ import {
 	within,
 } from './bookmarks';
 import { download } from './files';
-import { Brand, CopyButton, Field, ModeToggle } from './parts';
+import { Brand, CopyButton, Field, Footer, ModeToggle } from './parts';
 
 export interface Bookmarks extends Collection {
 	title: string;
@@ -322,6 +322,7 @@ export function Import({
 					</div>
 				</div>
 			</main>
+			<Footer />
 		</>
 	);
 }

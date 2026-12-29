@@ -35,6 +35,14 @@ const links = (group: Group, site: Site): Html =>
 			html`<section id="${child.id}" data-group><h3>${child.title}</h3>${links(child, site)}</section>`,
 	)}`;
 
+/** Approximate width of a text in the font of the title, in capital letters. */
+const widthOf = (text: string) =>
+	[...text.toUpperCase()].reduce(
+		(width, letter) =>
+			width + (/[MW]/.test(letter) ? 1.25 : /[I\s]/.test(letter) ? 0.5 : 0.9),
+		0,
+	);
+
 export const poster: Theme<{ bands?: string[] }> = {
 	name: 'poster',
 	description: 'A huge title and a band of solid color for each section',
@@ -54,12 +62,12 @@ export const poster: Theme<{ bands?: string[] }> = {
 		const bands = settings.bands ?? [settings.color, ...BANDS];
 		// The longest word has to fit; the rest of the title may wrap
 		const longest = Math.max(
-			...site.title.split(/\s+/).map((word) => word.length),
-			site.title.length <= 14 ? site.title.length : 0,
+			...site.title.split(/\s+/).map(widthOf),
+			site.title.length <= 14 ? widthOf(site.title) : 0,
 		);
 		return html`<header>
 <div class="bar">${count(site)}<div>${exportButton}${repositoryLink(site)}${modeToggle}</div></div>
-<h1 style="--length:${longest}">${site.title}</h1>
+<h1 style="--length:${longest.toFixed(2)}">${site.title}</h1>
 <div class="bar">${site.description && html`<p>${site.description}</p>`}<div class="tools">${searchField()}${markerFilters(site)}</div></div>
 </header>
 <main>

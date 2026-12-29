@@ -1,4 +1,4 @@
-# awwwesome
+# <picture><source media="(prefers-color-scheme: dark)" srcset="app/public/logo-dark.svg"><img src="app/public/logo-light.svg" alt="awwwesome" height="40"></picture>
 
 Turns the README of an awesome list into a website.
 
@@ -40,6 +40,14 @@ Try it with your list at [awwwesome.pages.dev](https://awwwesome.pages.dev).
 
 From then on, every change to the list updates the site. In pull requests the site is only built, which shows problems before they are merged.
 
+The list can be any Markdown file. Say which one in `awwwesome.yml`, and add it to the `paths` of the workflow:
+
+```yaml
+source: docs/README.md # or the full address of a file, such as https://example.com/list.md
+```
+
+A list that is in another place does not start the workflow when it changes. Add a `schedule` to update the site from time to time.
+
 | Input | Meaning |
 | --- | --- |
 | `folder` | Folder with the README and `awwwesome.yml`. The root by default |
@@ -63,16 +71,18 @@ Visitors can search, filter and export the links, all or only the filtered ones,
 Everything is optional. They go in `awwwesome.yml`, beside the README:
 
 ```yaml
-title: Awesome SEO
+title: Awesome List Tools
 read:
-  hide: [Contributing, License]
+  hide: [Contents, Contributing]
   markers:
-    "🔓": Open source
-    "💰": Paid
+    "💻": Command line
+    "🤖": GitHub Action
 theme:
   name: classic
   color: "#3B82F6"
 ```
+
+See it in use in [Awesome List Tools](https://github.com/awesome-pages/awesome-list-tools) and in [its website](https://awesome-pages.github.io/awesome-list-tools/).
 
 `read` says how to understand the list, and `theme` how to show it. They are independent: any theme shows any list.
 

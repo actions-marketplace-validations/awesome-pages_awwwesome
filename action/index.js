@@ -27542,13 +27542,13 @@ function createReader(context) {
     if (first && !hasWebLink(first)) {
       if (hasAnchor(first)) {
         section2.isContents = true;
-        for (const list13 of nested) readList(list13, section2);
+        for (const list13 of nested) readList2(list13, section2);
         return;
       }
       if (nested.some(hasWebLink)) {
         const label = collapse(textOf(first)).replace(/\s*[:：]$/, "");
         const group = createDraft(label, section2.level + 1);
-        for (const list13 of nested) readList(list13, group);
+        for (const list13 of nested) readList2(list13, group);
         section2.children.push(group);
         return;
       }
@@ -27568,7 +27568,7 @@ function createReader(context) {
     }
     for (const list13 of nested) {
       if (entry?.url && !hasWebLink(list13)) continue;
-      readList(list13, section2);
+      readList2(list13, section2);
     }
   }
   function detailsOf(list13) {
@@ -27597,7 +27597,7 @@ function createReader(context) {
       markers: [.../* @__PURE__ */ new Set([...entry.markers, ...read.markers])]
     };
   }
-  function readList(list13, section2) {
+  function readList2(list13, section2) {
     for (const item of list13.children) readListItem(item, section2);
   }
   function readTable(table3, section2) {
@@ -27663,7 +27663,7 @@ function createReader(context) {
     }
     return entries;
   }
-  return { hasWebLink, readList, readTable, readParagraph, describeWith };
+  return { hasWebLink, readList: readList2, readTable, readParagraph, describeWith };
 }
 function createDraft(title, level2) {
   return { title, level: level2, entries: [], children: [], isContents: false };
@@ -27684,7 +27684,7 @@ function mdastToDomain(tree, opts) {
     definitions,
     markers: Object.keys(read.markers)
   };
-  const { hasWebLink, readList, readTable, readParagraph, describeWith } = createReader(context);
+  const { hasWebLink, readList: readList2, readTable, readParagraph, describeWith } = createReader(context);
   const isStructured = (node2) => (node2.type === "list" || node2.type === "table") && hasWebLink(node2);
   const blocks = toBlocks(tree);
   const titleBlock = findTitleBlock(
@@ -27730,7 +27730,7 @@ function mdastToDomain(tree, opts) {
     }
     for (const node2 of nodes) {
       if (node2.type === "list") {
-        if (section2 !== root4 || hasWebLink(node2)) readList(node2, section2);
+        if (section2 !== root4 || hasWebLink(node2)) readList2(node2, section2);
       } else if (node2.type === "table") {
         readTable(node2, section2);
       } else if (node2.type === "paragraph" && section2 !== root4 && !structured) {
@@ -32634,7 +32634,7 @@ function readable(color2, background, ratio = 4.5) {
 }
 
 // raw:src/themes/poster.css?raw
-var poster_default = ":root{--radius: 1.25rem;--ink: var(--on-page);--soft: light-dark(#55514a, #bdbab4);--line: light-dark(#c9c2b3, #444444);--page: light-dark(#f4efe4, #111111);--on-page: light-dark(#111111, #ffffff);--side: clamp(1.25rem, 4vw, 4rem)}body{background:var(--page);color:var(--on-page);font-size:1rem}header{display:grid;gap:1.25rem;padding:1.5rem var(--side) 2.5rem}.bar,.bar>div,.filters{display:flex;flex-wrap:wrap;align-items:center;gap:.625rem}.bar{justify-content:space-between;gap:1rem 2rem}.bar p{max-width:50ch;font-size:1.25rem;line-height:1.4}h1{font-size:clamp(2.25rem,calc(103vw / var(--length)),15rem);font-weight:900;font-stretch:125%;line-height:.9;letter-spacing:-.045em;text-transform:uppercase}.count,.export,.repository,.filter,.mode,.search{display:inline-flex;align-items:center;gap:.375em;min-height:2.5rem;padding:0 1rem;border:0;border-radius:2rem;font-size:.9375rem;font-weight:700}.count{background:var(--accent);color:var(--on-accent)}.export,.repository,.filter,.mode{background:var(--on-page);color:var(--page);text-decoration:none}.mode{justify-content:center;width:2.5rem;padding:0}.search{width:15rem;background:none;box-shadow:inset 0 0 0 2px var(--on-page);font-weight:500}.search::placeholder{color:inherit;opacity:.75}.filter[aria-pressed=true]{background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 2px var(--on-page)}.band{padding:clamp(2rem,5vw,4.5rem) var(--side);background:var(--band);color:var(--ink)}.band :focus-visible{outline-color:var(--ink)}h2{display:flex;align-items:baseline;justify-content:space-between;gap:1.5rem;padding-bottom:1rem;border-bottom:3px solid;font-size:clamp(1.75rem,5vw,4.25rem);font-weight:900;font-stretch:115%;line-height:1;letter-spacing:-.035em;text-wrap:balance}h2 span{font-size:.6em;font-variant-numeric:tabular-nums;letter-spacing:0}h3{margin-top:2.5rem;font-size:1.5rem;font-weight:800}.band ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1.75rem clamp(2rem,5vw,5rem);margin-top:1.75rem}.band li{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem 1.25rem}.band .cover{font-size:1.5rem;font-weight:800;line-height:1.2;letter-spacing:-.015em;text-decoration:none}.band li:hover .cover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.15em}.text{margin-top:.25rem;line-height:1.45}.markers{display:flex;flex:none;flex-wrap:wrap;justify-content:flex-end;gap:.25rem;max-width:45%}.marker{padding:.1875rem .75rem;background:var(--ink);color:var(--marker);border-radius:1rem;font-size:.8125rem;font-weight:700}.empty{padding:4rem var(--side) 6rem;font-size:1.5rem;font-weight:700}.empty button{margin-top:1rem;padding:.625rem 1.25rem;background:var(--accent);color:var(--on-accent);border:0;border-radius:2rem;font-size:1rem;font-weight:700}@media(max-width:40rem){.band li{flex-direction:column}.markers{max-width:none;justify-content:flex-start}.search{width:100%}.bar{gap:.5rem}.bar>div{gap:.375rem}.bar .count,.bar .export,.bar .repository{padding:0 .75rem;font-size:.8125rem}.bar>.tools{width:100%}}";
+var poster_default = ":root{--radius: 1.25rem;--ink: var(--on-page);--soft: light-dark(#55514a, #bdbab4);--line: light-dark(#c9c2b3, #444444);--page: light-dark(#f4efe4, #111111);--on-page: light-dark(#111111, #ffffff);--side: clamp(1.25rem, 4vw, 4rem)}body{background:var(--page);color:var(--on-page);font-size:1rem}header{display:grid;gap:1.25rem;padding:1.5rem var(--side) 2.5rem}.bar,.bar>div,.filters{display:flex;flex-wrap:wrap;align-items:center;gap:.625rem}.bar{justify-content:space-between;gap:1rem 2rem}.bar p{max-width:50ch;font-size:1.25rem;line-height:1.4}h1{font-size:clamp(2.25rem,calc(90vw / var(--length)),15rem);font-weight:900;font-stretch:125%;line-height:.9;letter-spacing:-.045em;text-transform:uppercase}.count,.export,.repository,.filter,.mode,.search{display:inline-flex;align-items:center;gap:.375em;min-height:2.5rem;padding:0 1rem;border:0;border-radius:2rem;font-size:.9375rem;font-weight:700}.count{background:var(--accent);color:var(--on-accent)}.export,.repository,.filter,.mode{background:var(--on-page);color:var(--page);text-decoration:none}.mode{justify-content:center;width:2.5rem;padding:0}.search{width:15rem;background:none;box-shadow:inset 0 0 0 2px var(--on-page);font-weight:500}.search::placeholder{color:inherit;opacity:.75}.filter[aria-pressed=true]{background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 2px var(--on-page)}.band{padding:clamp(2rem,5vw,4.5rem) var(--side);background:var(--band);color:var(--ink)}.band :focus-visible{outline-color:var(--ink)}h2{display:flex;align-items:baseline;justify-content:space-between;gap:1.5rem;padding-bottom:1rem;border-bottom:3px solid;font-size:clamp(1.75rem,5vw,4.25rem);font-weight:900;font-stretch:115%;line-height:1;letter-spacing:-.035em;text-wrap:balance}h2 span{font-size:.6em;font-variant-numeric:tabular-nums;letter-spacing:0}h3{margin-top:2.5rem;font-size:1.5rem;font-weight:800}.band ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1.75rem clamp(2rem,5vw,5rem);margin-top:1.75rem}.band li{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem 1.25rem}.band .cover{font-size:1.5rem;font-weight:800;line-height:1.2;letter-spacing:-.015em;text-decoration:none}.band li:hover .cover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.15em}.text{margin-top:.25rem;line-height:1.45}.markers{display:flex;flex:none;flex-wrap:wrap;justify-content:flex-end;gap:.25rem;max-width:45%}.marker{padding:.1875rem .75rem;background:var(--ink);color:var(--marker);border-radius:1rem;font-size:.8125rem;font-weight:700}.empty{padding:4rem var(--side) 6rem;font-size:1.5rem;font-weight:700}.empty button{margin-top:1rem;padding:.625rem 1.25rem;background:var(--accent);color:var(--on-accent);border:0;border-radius:2rem;font-size:1rem;font-weight:700}@media(max-width:40rem){.band li{flex-direction:column}.markers{max-width:none;justify-content:flex-start}.search{width:100%}.bar{gap:.5rem}.bar>div{gap:.375rem}.bar .count,.bar .export,.bar .repository{padding:0 .75rem;font-size:.8125rem}.bar>.tools{width:100%}}";
 
 // src/themes/poster.ts
 var BANDS = ["#c8281b", "#fdbf26", "#6ee7b7", "#c4b5fd"];
@@ -32643,6 +32643,10 @@ var links = (group, site) => html8`${group.items.length > 0 && html8`<ul>${group
 )}</ul>`}${group.children.map(
   (child) => html8`<section id="${child.id}" data-group><h3>${child.title}</h3>${links(child, site)}</section>`
 )}`;
+var widthOf = (text7) => [...text7.toUpperCase()].reduce(
+  (width, letter) => width + (/[MW]/.test(letter) ? 1.25 : /[I\s]/.test(letter) ? 0.5 : 0.9),
+  0
+);
 var poster = {
   name: "poster",
   description: "A huge title and a band of solid color for each section",
@@ -32661,12 +32665,12 @@ var poster = {
   render: (site, settings) => {
     const bands = settings.bands ?? [settings.color, ...BANDS];
     const longest = Math.max(
-      ...site.title.split(/\s+/).map((word) => word.length),
-      site.title.length <= 14 ? site.title.length : 0
+      ...site.title.split(/\s+/).map(widthOf),
+      site.title.length <= 14 ? widthOf(site.title) : 0
     );
     return html8`<header>
 <div class="bar">${count(site)}<div>${exportButton}${repositoryLink(site)}${modeToggle}</div></div>
-<h1 style="--length:${longest}">${site.title}</h1>
+<h1 style="--length:${longest.toFixed(2)}">${site.title}</h1>
 <div class="bar">${site.description && html8`<p>${site.description}</p>`}<div class="tools">${searchField()}${markerFilters(site)}</div></div>
 </header>
 <main>
@@ -32937,6 +32941,16 @@ function readConfig(yaml, themeName) {
 }
 var isExtraOf = (themeName, key2) => key2 in findTheme(themeName).extras;
 
+// src/remote.ts
+var isRemote = (source) => /^https?:\/\//i.test(source);
+var toRaw = (url) => url.replace(
+  /^https?:\/\/(?:www\.)?github\.com\/([^/]+\/[^/]+)\/(?:blob|raw)\/([^?#]+).*$/i,
+  "https://raw.githubusercontent.com/$1/$2"
+);
+var isWebPage = (text7) => /^\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)?<(?:!doctype html|html[\s>])/i.test(
+  text7
+);
+
 // raw:src/client/client.js?raw
 var client_default = '(()=>{const b=document.documentElement,f=(e,n=document)=>[...n.querySelectorAll(e)],l=e=>document.querySelector(e),z=e=>e.toLowerCase().normalize("NFD").replace(/\\p{Diacritic}/gu,""),H=e=>e?e.split(" "):[],p=f("[data-item]").map((e,n)=>({element:e,index:n,id:e.dataset.item,name:e.dataset.name,text:z(`${e.textContent} ${e.dataset.host}`),markers:H(e.dataset.markers),sections:H(e.dataset.sections)})),F=f("[data-group]").reverse(),y=f("[data-nav]"),S=new Set(p.map(({id:e})=>e)).size,d=l("[data-search]"),P=l("[data-sort]"),g=new Set;let I="";const x=f("[data-sheet]"),O=f("[data-open]"),R=e=>document.getElementById(e.slice(1)),T=e=>R(e)?.closest("[data-sheet]");let w=T(location.hash)??x[0];function A(e){w=e;for(const n of x)n.toggleAttribute("data-active",n===e);for(const n of O)T(n.hash)===e?n.setAttribute("aria-current","true"):n.removeAttribute("aria-current")}const j=e=>!e.hidden&&!e.closest("[data-sheet]:not([data-active])");function k(){const e=z(d?.value??"").split(/\\s+/).filter(Boolean),n=new Set;for(const o of p){const a=(!I||o.sections.includes(I))&&(g.size===0||o.markers.some(t=>g.has(t)))&&e.every(t=>o.text.includes(t));o.element.hidden=!a,a&&n.add(o.id)}for(const o of F){const{length:a}=o.querySelectorAll("[data-item]:not([hidden])");o.hidden=a===0;const t=o.querySelector("[data-group-count]");t&&(t.textContent=a)}for(const o of y)o.parentElement.hidden=document.getElementById(o.hash.slice(1))?.hidden??!1;for(const o of O){const a=o.closest("li"),t=R(o.hash);!a||!t||(a.hidden=t.hidden,o.querySelector("[data-open-count]").textContent=t.querySelectorAll("[data-item]:not([hidden])").length)}w?.hidden&&A(x.find(o=>!o.hidden)??w);for(const o of f("[data-count]"))o.textContent=n.size===S?`${S} links`:`${n.size} of ${S} links`;const s=l("[data-empty]");s&&(s.hidden=n.size>0),document.dispatchEvent(new Event("list:update"))}function $(e,n){for(const s of e)s.setAttribute("aria-pressed",String(n(s)))}d?.addEventListener("input",k);const M=f("[data-marker]");for(const e of M)e.addEventListener("click",()=>{const{marker:n}=e.dataset;g.delete(n)||g.add(n),$(M,s=>g.has(s.dataset.marker)),k()});const q=l("select[data-section-filter]"),K=f("button[data-section-filter]"),N=e=>{I=e,q&&(q.value=e),$(K,n=>n.value===e),k()};q?.addEventListener("change",()=>N(q.value));for(const e of K)e.addEventListener("click",()=>N(e.value));P?.addEventListener("change",()=>{const e=P.value==="name",n=[...p].sort((s,o)=>e?s.name.localeCompare(o.name):s.index-o.index);for(const{element:s}of n)s.parentElement.append(s);k()});const V=f("[data-sort-column]");for(const e of V)e.addEventListener("click",()=>{const n=e.closest("th"),s=n.getAttribute("aria-sort")==="ascending";for(const t of V)t.closest("th").removeAttribute("aria-sort");n.setAttribute("aria-sort",s?"descending":"ascending");const o=({element:t})=>t.cells[n.cellIndex].textContent.trim(),a=[...p].sort((t,r)=>{const[i,h]=[o(t),o(r)];return!i||!h?i?-1:h?1:0:i.localeCompare(h)*(s?-1:1)});for(const{element:t}of a)t.parentElement.append(t)});for(const e of O)e.addEventListener("click",()=>{A(T(e.hash)),document.dispatchEvent(new Event("list:update"))});x.length>0&&addEventListener("hashchange",()=>{const e=T(location.hash);!e||e===w||(A(e),document.dispatchEvent(new Event("list:update")))}),l("[data-clear]")?.addEventListener("click",()=>{d&&(d.value=""),g.clear(),$(M,()=>!1),N(""),d?.focus()}),l("[data-mode-toggle]")?.addEventListener("click",()=>{const e=b.dataset.mode?b.dataset.mode==="dark":matchMedia("(prefers-color-scheme: dark)").matches;b.dataset.mode=e?"light":"dark";try{localStorage.setItem("awwwesome:mode",b.dataset.mode)}catch{}});for(const e of f("[data-copy]"))e.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(e.dataset.copy),e.dataset.copied="",setTimeout(()=>delete e.dataset.copied,1500)}catch{}});const m=l("[data-exporter]");if(m){const e=m.querySelector("form"),n=m.querySelector("[data-export-scope]"),s=JSON.parse(m.querySelector("[data-folders]").textContent),o=t=>[...new Map(t.map(r=>[r.id,r])).values()],a=()=>o(p.filter(t=>!t.element.hidden));l("[data-export]")?.addEventListener("click",()=>{const{length:t}=a(),r=t>0&&t<S;n.hidden=!r,e.elements.scope.value=r?"filtered":"all",m.querySelector("[data-export-count]").textContent=t,m.returnValue="",m.showModal()}),m.addEventListener("click",t=>{t.target===m&&m.close()}),e.addEventListener("submit",t=>{if(t.submitter?.value!=="download")return;const r=e.elements.scope.value==="filtered"?a():o(p),i=_(document.title,r,e.elements.folders?.checked?s:[]),h=URL.createObjectURL(new Blob([i],{type:"text/html"})),E=document.createElement("a");E.href=h,E.download="bookmarks.html",E.click(),setTimeout(()=>URL.revokeObjectURL(h),1e4)})}function _(e,n,s){const o=c=>c.replace(/\\s+/g," ").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"),a=new Map(s.map(c=>[c.id,c.title])),t={items:[],children:new Map},r=new Map(s.map(({id:c},u)=>[c,u])),i=c=>r.get(c.sections.at(-1))??-1,h=[...n].sort((c,u)=>i(c)-i(u));for(const c of h){let u=t;for(const v of c.sections)a.has(v)&&(u.children.has(v)||u.children.set(v,{items:[],children:new Map}),u=u.children.get(v));u.items.push(c)}const E=(c,{items:u,children:v},L)=>[`${L}<DT><H3>${o(c)}</H3>`,`${L}<DL><p>`,...u.map(({name:B,element:U})=>{const J=U.querySelector("[data-link]").getAttribute("href");return`${L}    <DT><A HREF="${o(J)}">${o(B)}</A>`}),...[...v].flatMap(([B,U])=>E(a.get(B),U,`${L}    `)),`${L}</DL><p>`];return["<!DOCTYPE NETSCAPE-Bookmark-file-1>",\'<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\',"<TITLE>Bookmarks</TITLE>","<H1>Bookmarks</H1>","<DL><p>",...E(e,t,"    "),"</DL><p>",""].join(`\n`)}const G=e=>e.matches("input, select, textarea, [contenteditable]");document.addEventListener("keydown",e=>{e.metaKey||e.ctrlKey||e.altKey||(e.key==="/"&&!G(e.target)?(e.preventDefault(),d?.focus()):e.key==="Escape"&&e.target===d&&(d.value="",k()))});const D=l("[data-folded]");if(D){const e=matchMedia("(min-width: 60rem)"),n=()=>{D.open=e.matches};e.addEventListener("change",n),D.addEventListener("click",s=>{s.target.closest("a")&&!e.matches&&(D.open=!1)}),n()}if(y.length>0){const e=new Set,n=o=>{for(const a of y)a===o?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")};n(y[0]);const s=new IntersectionObserver(o=>{for(const{target:t,isIntersecting:r}of o)r?e.add(t.id):e.delete(t.id);const a=y.findLast(t=>e.has(t.hash.slice(1)));a&&n(a)},{rootMargin:"-15% 0px -80%"});for(const o of F)o.id&&s.observe(o)}const C=l("[data-pane]");if(C||l("[data-cursor]")){let e=null;const n=()=>p.map(({element:t})=>t).filter(j).sort((t,r)=>t.compareDocumentPosition(r)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1),s=t=>{if(t===e||(e?.removeAttribute("data-selected"),e=t,C?.replaceChildren(),!t)||(t.setAttribute("data-selected",""),!C))return;const r=t.querySelector("[data-detail]");C.append(...r.cloneNode(!0).childNodes)},o=t=>{const r=n(),i=r[r.indexOf(e)+t];i?(s(i),i.querySelector("a").focus()):t<0&&d?.focus()};document.addEventListener("list:update",()=>{(!e||!j(e))&&s(n()[0]??null)});let a;for(const{element:t}of p)t.addEventListener("focusin",()=>s(t)),t.addEventListener("mouseenter",()=>{clearTimeout(a),a=setTimeout(()=>s(t),90)}),t.addEventListener("mouseleave",()=>clearTimeout(a));document.addEventListener("keydown",t=>{const r=t.target.closest("[data-item]"),i=t.target===document.body;if(t.key==="ArrowDown"||t.key==="ArrowUp"){if(t.target!==d&&!r&&!i)return;t.preventDefault(),t.target===d&&t.key==="ArrowDown"?e?.querySelector("a").focus():o(t.key==="ArrowDown"?1:-1)}else t.key==="Enter"&&t.target===d&&e?.querySelector("a").click()})}A(w),k()})();';
 
@@ -33162,26 +33176,42 @@ async function locate({ path: name, module }) {
     () => fileURLToPath2(import.meta.resolve(module))
   );
 }
+async function readList(directory, file, repository, folder2 = "") {
+  const list13 = path2.join(directory, file);
+  const markdown = await readFile(list13, "utf8").catch(() => {
+    throw new Error(`source: the list ${list13} could not be read`);
+  });
+  const place = path2.posix.join(folder2, file);
+  return {
+    markdown,
+    source: repository ? `github:${repository}@HEAD:${place}` : `local:${file}`
+  };
+}
+async function download(url) {
+  const response = await fetch(url).catch(() => {
+    throw new Error(`source: ${url} did not answer`);
+  });
+  if (!response.ok) {
+    throw new Error(`source: ${url} answered with error ${response.status}`);
+  }
+  const markdown = await response.text();
+  if (isWebPage(markdown)) {
+    throw new Error(`source: ${url} is a web page, not a Markdown file`);
+  }
+  return { markdown, source: url };
+}
 async function build({
   directory,
   out,
   repository,
+  folder: folder2,
   theme,
   url
 }) {
   const address = url ? toAddress(url) : void 0;
   const config = readConfig(await readFirst(directory, CONFIG_FILES), theme);
-  const list13 = path2.join(directory, config.source);
-  const markdown = await readFile(list13, "utf8").catch(() => {
-    throw new Error(`source: the list ${list13} could not be read`);
-  });
-  const site = await renderSite(
-    markdown,
-    config,
-    repository ? `github:${repository}@HEAD:${config.source}` : `local:${config.source}`,
-    void 0,
-    address
-  );
+  const { markdown, source } = isRemote(config.source) ? await download(toRaw(config.source)) : await readList(directory, config.source, repository, folder2);
+  const site = await renderSite(markdown, config, source, void 0, address);
   await mkdir(out, { recursive: true });
   await writeFile(path2.join(out, "index.html"), site.html);
   if (address) {
@@ -33211,19 +33241,20 @@ Options:
                             and the sitemap
   -h, --help                Shows this text
 `;
-function detectRepository(directory) {
-  if (process.env.GITHUB_REPOSITORY) return process.env.GITHUB_REPOSITORY;
+function git(directory, ...args) {
   try {
-    const url = execFileSync("git", ["remote", "get-url", "origin"], {
+    return execFileSync("git", args, {
       cwd: directory,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"]
-    });
-    return url.trim().match(/github\.com[:/](.+?\/.+?)(?:\.git)?\/?$/)?.[1];
+    }).trim();
   } catch {
     return void 0;
   }
 }
+var detectRepository = (directory) => process.env.GITHUB_REPOSITORY ?? git(directory, "remote", "get-url", "origin")?.match(
+  /github\.com[:/](.+?\/.+?)(?:\.git)?\/?$/
+)?.[1];
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -33248,7 +33279,8 @@ async function main() {
     out,
     theme: values.theme,
     url: values.url,
-    repository: values.repository ?? detectRepository(directory)
+    repository: values.repository ?? detectRepository(directory),
+    folder: git(directory, "rev-parse", "--show-prefix")
   });
   console.log(
     `${links2} links, theme ${theme}: ${path3.join(out, "index.html")}`
