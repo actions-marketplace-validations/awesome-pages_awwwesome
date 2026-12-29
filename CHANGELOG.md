@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.6.0
+
+Released on 2026-12-29.
+
+### Features
+
+- add a showcase and choose the theme before the list (#9) ([3e600fb](https://github.com/awesome-pages/awwwesome/commit/3e600fb8faf64c0e31e4822d967344be92246071))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.5.0...v0.6.0)
+
 ## v0.5.0
 
 Released on 2026-12-29.
