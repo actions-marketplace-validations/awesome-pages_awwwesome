@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.5.0
+
+Released on 2026-12-29.
+
+### Features
+
+- lead through every step of publishing the site (#7) ([753f5b3](https://github.com/awesome-pages/awwwesome/commit/753f5b3dbe6177e11938de14c069655eea31fad4))
+- add the Newspaper, Elements and Comic themes (#8) ([1c59d9a](https://github.com/awesome-pages/awwwesome/commit/1c59d9add7c7cac759d4b01dbd4af52190f5437e))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.4.0...v0.5.0)
+
 ## v0.4.0
 
 Released on 2026-12-29.
