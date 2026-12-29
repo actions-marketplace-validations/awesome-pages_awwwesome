@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.6.1
+
+Released on 2026-12-29.
+
+### Bug Fixes
+
+- never keep a wrong answer in place of a file of the site (#10) ([4163df5](https://github.com/awesome-pages/awwwesome/commit/4163df52ffc68645c8e8df37cd8724e8e7fb793c))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.6.0...v0.6.1)
+
 ## v0.6.0
 
 Released on 2026-12-29.
