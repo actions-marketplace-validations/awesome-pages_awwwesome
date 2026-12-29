@@ -63,6 +63,31 @@ export const flatten = (
 		...flatten(group.children, depth + 1),
 	]);
 
+/** Sections with links of their own, named after the ones around them. */
+export const flattenPaths = (
+	groups: Group[],
+	path: string[] = [],
+): (Group & { path: string })[] =>
+	groups.flatMap((group) => {
+		const titles = [...path, group.title];
+		return [
+			...(group.items.length > 0
+				? [{ ...group, path: titles.join(' / ') }]
+				: []),
+			...flattenPaths(group.children, titles),
+		];
+	});
+
+/** A steady color for each section, readable over the page in both modes. */
+export const hue = (index: number) => `--hue:${(250 + index * 67) % 360}`;
+
+/** Menu for themes that show one section at a time. See "sheets" in client.js */
+export const sheetMenu = (groups: Group[], icon: Html | false = false) =>
+	html`<ul>${groups.map(
+		(group) =>
+			html`<li><a href="#${group.id}" data-open>${icon}<span>${group.title}</span> <span class="number" data-open-count>${group.count}</span></a></li>`,
+	)}</ul>`;
+
 export const exportButton = html`<button type="button" class="export" data-export data-js aria-haspopup="dialog">Export bookmarks</button>`;
 
 /** Titles of the sections, which become the folders of the exported file. */
@@ -80,7 +105,7 @@ export const exportDialog = (
 	site: Site,
 ) => html`<dialog class="exporter" data-exporter aria-labelledby="exporter-title">
 <form method="dialog">
-<div class="exporter-top"><h2 id="exporter-title">Export to bookmarks</h2><button type="submit" value="cancel" aria-label="Close" formnovalidate>✕</button></div>
+<div class="exporter-top"><strong id="exporter-title">Export to bookmarks</strong><button type="submit" value="cancel" aria-label="Close" formnovalidate>✕</button></div>
 <fieldset data-export-scope><legend>Links to export</legend>
 <label><input type="radio" name="scope" value="filtered"> Filtered links (<span data-export-count>0</span>)</label>
 <label><input type="radio" name="scope" value="all" checked> All links (${site.items.length})</label>

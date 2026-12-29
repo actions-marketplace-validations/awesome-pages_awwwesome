@@ -31,7 +31,7 @@ ${markerList(item)}
 </li>`;
 
 const list = (group: Group & { depth: number }, site: Site) =>
-	html`<section id="${group.id}" ${group.children.length === 0 && html`data-group`}>${isGrouped(site) && html`<h2>${'#'.repeat(group.depth + 1)} ${group.title}</h2>`}${group.items.length > 0 && html`<ul>${group.items.map((item) => row(item, site))}</ul>`}</section>`;
+	html`<section id="${group.id}" ${group.children.length === 0 && html`data-group`}>${isGrouped(site) && html`<h2 data-level="${'#'.repeat(group.depth + 1)}">${group.title}</h2>`}${group.items.length > 0 && html`<ul>${group.items.map((item) => row(item, site))}</ul>`}</section>`;
 
 export const terminal: Theme = {
 	name: 'terminal',

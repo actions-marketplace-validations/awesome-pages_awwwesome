@@ -3,14 +3,15 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
+import { themes } from '../dist/index.js';
 
 const PORT = 5300;
 const folder = process.argv[2] ?? 'examples/awesome-seo';
 const repository = process.argv[3] ?? 'teles/awesome-seo';
-const themes = ['classic', 'guide', 'terminal', 'poster'];
+const names = themes.map(({ name }) => name);
 const out = path.resolve('preview');
 
-for (const theme of themes) {
+for (const theme of names) {
 	execFileSync(
 		process.execPath,
 		[
@@ -23,6 +24,8 @@ for (const theme of themes) {
 			repository,
 			'-o',
 			path.join(out, theme),
+			'-u',
+			`http://127.0.0.1:${PORT}/${theme}/`,
 		],
 		{ stdio: 'inherit' },
 	);
@@ -32,7 +35,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.woff2': 'font/woff2' };
 createServer(async (request, response) => {
 	const { pathname } = new URL(request.url, 'http://localhost');
 	if (pathname === '/') {
-		response.writeHead(302, { location: `/${themes[0]}/` }).end();
+		response.writeHead(302, { location: `/${names[0]}/` }).end();
 		return;
 	}
 	const file = path.join(
@@ -51,5 +54,5 @@ createServer(async (request, response) => {
 		response.writeHead(404).end('Not found');
 	}
 }).listen(PORT, '127.0.0.1', () => {
-	for (const theme of themes) console.log(`http://127.0.0.1:${PORT}/${theme}/`);
+	for (const theme of names) console.log(`http://127.0.0.1:${PORT}/${theme}/`);
 });

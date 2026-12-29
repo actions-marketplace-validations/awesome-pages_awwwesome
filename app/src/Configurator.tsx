@@ -2,19 +2,22 @@ import { useEffect, useState } from 'react';
 import { BANDS, FONT_NAMES, type Settings, themes } from '../../src';
 import { type Draft, draftToYaml } from './draft';
 import { download } from './files';
+import { addressToAdd, CONFIG_FILE } from './github';
 import type { List } from './list';
 import { Preview } from './Preview';
 import { Brand, CopyButton, Field, Segmented } from './parts';
 import { titleOf } from './Start';
 
-const FILE = 'awwwesome.yml';
 const SWATCHES = ['#2563eb', '#0f766e', '#d97706', '#e11d48', '#7c3aed'];
 const FONTS: Record<string, string> = {
 	system: 'System font',
+	serif: 'Serif',
+	tahoma: 'Tahoma',
 	inter: 'Inter',
 	'plus-jakarta-sans': 'Plus Jakarta Sans',
 	'jetbrains-mono': 'JetBrains Mono',
 	archivo: 'Archivo',
+	'press-start-2p': 'Press Start 2P',
 };
 
 export function Configurator({
@@ -54,14 +57,21 @@ export function Configurator({
 						{list.links} links in {list.sections.length} sections
 					</span>
 				</div>
-				<button
-					type="button"
-					className="button primary"
-					aria-expanded={isFileOpen}
-					onClick={() => setIsFileOpen(!isFileOpen)}
-				>
-					{list.repository ? 'Get the file' : 'Get the files'}
-				</button>
+				<div className="actions">
+					<button
+						type="button"
+						className={list.repository ? 'button' : 'button primary'}
+						aria-expanded={isFileOpen}
+						onClick={() => setIsFileOpen(!isFileOpen)}
+					>
+						{list.repository ? 'See the file' : 'Get the files'}
+					</button>
+					<AddButton
+						list={list}
+						yaml={yaml}
+						onClick={() => setIsFileOpen(true)}
+					/>
+				</div>
 			</header>
 
 			<div className="tabs">
@@ -303,6 +313,42 @@ export function Configurator({
 	);
 }
 
+/** Leaves the change ready in GitHub, where the person reviews and confirms. */
+function AddButton({
+	list: { repository, branch, hasFile },
+	yaml,
+	onClick,
+}: {
+	list: List;
+	yaml: string;
+	onClick(): void;
+}) {
+	if (!repository || !branch) return null;
+	return (
+		<a
+			className="button primary"
+			href={addressToAdd(repository, branch, yaml, Boolean(hasFile))}
+			target="_blank"
+			rel="noopener"
+			onClick={() => {
+				// To paste there, as GitHub does not fill in a file that exists
+				if (hasFile) navigator.clipboard?.writeText(yaml).catch(() => {});
+				onClick();
+			}}
+		>
+			{hasFile ? 'Update my repository' : 'Add to my repository'}
+		</a>
+	);
+}
+
+const instructions = ({ repository, hasFile }: List) => {
+	if (!repository)
+		return 'Save both files in the same folder of your repository.';
+	return hasFile
+		? 'Your repository already has this file. “Update my repository” copies the new one and opens the editor of GitHub: replace everything there with it.'
+		: '“Add to my repository” opens GitHub with this file filled in, and you confirm it there. If the list is not yours, GitHub offers to suggest it to the owner.';
+};
+
 function FilePanel({
 	yaml,
 	list,
@@ -320,9 +366,9 @@ function FilePanel({
 		return () => document.removeEventListener('keydown', close);
 	}, [onClose]);
 	return (
-		<section className="panel file" aria-label={FILE}>
+		<section className="panel file" aria-label={CONFIG_FILE}>
 			<div className="bar">
-				<h2 className="mono">{FILE}</h2>
+				<h2 className="mono">{CONFIG_FILE}</h2>
 				<button
 					type="button"
 					className="icon-button"
@@ -334,16 +380,14 @@ function FilePanel({
 			</div>
 			<pre>{yaml}</pre>
 			<p className="soft">
-				{list.repository
-					? 'Save it beside the README of your repository.'
-					: 'Save both files in the same folder of your repository.'}{' '}
-				The GitHub Action that publishes the site is on its way.
+				{instructions(list)} The GitHub Action that publishes the site is on its
+				way.
 			</p>
 			<div className="actions">
 				<button
 					type="button"
-					className="button primary"
-					onClick={() => download(FILE, yaml, 'application/yaml')}
+					className={list.repository ? 'button' : 'button primary'}
+					onClick={() => download(CONFIG_FILE, yaml, 'application/yaml')}
 				>
 					Download
 				</button>

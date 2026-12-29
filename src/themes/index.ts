@@ -1,13 +1,36 @@
 import { z } from 'zod';
 import { commonSettings, type Settings } from '../settings';
+import { arcade } from './arcade';
+import { bento } from './bento';
+import { board } from './board';
 import { classic } from './classic';
+import { columns } from './columns';
+import { desktop } from './desktop';
 import { guide } from './guide';
+import { minimal } from './minimal';
 import { poster } from './poster';
+import { swiss } from './swiss';
+import { table } from './table';
 import { terminal } from './terminal';
 import type { Theme } from './theme';
+import { wada } from './wada';
 
 /** In the order they are offered. The first one is the default. */
-export const themes = [classic, guide, terminal, poster] as Theme[];
+export const themes = [
+	classic,
+	guide,
+	terminal,
+	poster,
+	table,
+	board,
+	columns,
+	bento,
+	wada,
+	minimal,
+	swiss,
+	desktop,
+	arcade,
+] as Theme[];
 
 export function findTheme(name: string): Theme {
 	const theme = themes.find((candidate) => candidate.name === name);

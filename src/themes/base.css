@@ -57,6 +57,10 @@ code {
 	outline: 2px solid var(--accent-ink);
 	outline-offset: 2px;
 }
+/* Themes that show one section at a time. Without script, all of them show */
+.js [data-sheet]:not([data-active]) {
+	display: none;
+}
 /* The whole item opens the link, except where it has links of its own */
 [data-item] {
 	position: relative;
@@ -98,17 +102,9 @@ code {
 	justify-content: space-between;
 	gap: 1rem;
 }
-.exporter h2 {
-	display: block;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	color: inherit;
+.exporter-top strong {
 	font-size: 1.125rem;
-	font-weight: 700;
-	font-stretch: 100%;
 	line-height: 1.3;
-	letter-spacing: 0;
 }
 .exporter-top button {
 	flex: none;

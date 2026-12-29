@@ -5,6 +5,7 @@ import { readable, textOn } from './color';
 import type { Config } from './config';
 import { FONTS, type FontFile, fontFaces, fontFiles } from './fonts';
 import { html, raw } from './html';
+import { seoTags } from './seo';
 import { toSite } from './site';
 import baseCss from './themes/base.css?raw';
 import { exportDialog } from './themes/parts';
@@ -25,13 +26,17 @@ export async function renderSite(
 	source: string,
 	/** Address of the folder with the fonts, when it is not beside the page */
 	fontsBase = '',
+	/** Address where the site will be, for search engines */
+	url?: string,
 ): Promise<RenderedSite> {
 	const domain = await parseMarkdown(markdown, { source, read });
 	const site = toSite(domain, settings, { title, description });
 
 	const { color } = settings;
+	const fonts = [...new Set([settings.font, theme.display ?? settings.font])];
 	const variables = [
 		`--font:${FONTS[settings.font].stack}`,
+		`--display:${FONTS[theme.display ?? settings.font].stack}`,
 		`--accent:${color}`,
 		`--on-accent:${textOn(color)}`,
 		`--accent-ink:light-dark(${readable(color, theme.surfaces.light)},${readable(color, theme.surfaces.dark)})`,
@@ -43,17 +48,10 @@ export async function renderSite(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${site.title}</title>
-${
-	site.description &&
-	html`<meta name="description" content="${site.description}">
-<meta property="og:description" content="${site.description}">`
-}
-<meta property="og:title" content="${site.title}">
-<meta property="og:type" content="website">
+${seoTags(site, url)}
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(icon)}">
 <script>${raw(head)}</script>
-<style>${raw(fontFaces(settings.font, fontsBase) + baseCss)}:root{${raw(variables)}}${raw(theme.css)}</style>
+<style>${raw(fonts.map((font) => fontFaces(font, fontsBase)).join('') + baseCss)}:root{${raw(variables)}}${raw(theme.css)}</style>
 </head>
 <body>
 ${theme.render(site, settings)}
@@ -65,7 +63,7 @@ ${exportDialog(site)}
 
 	return {
 		html: page.value,
-		fonts: fontFiles(settings.font),
+		fonts: fonts.flatMap(fontFiles),
 		links: site.items.length,
 	};
 }

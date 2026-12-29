@@ -9,6 +9,7 @@ import {
 	within,
 } from '../app/src/bookmarks';
 import { draftToYaml, startDraft } from '../app/src/draft';
+import { addressToAdd } from '../app/src/github';
 import {
 	describeList,
 	readDraft,
@@ -141,6 +142,24 @@ describe('repositories', () => {
 		'should refuse "%s"',
 		(input) => expect(readRepository(input)).toBeNull(),
 	);
+});
+
+describe('add to the repository', () => {
+	const yaml = 'title: "A & B #1"\ntheme:\n  name: wada\n';
+
+	it('should open a new file already filled in', () => {
+		const url = new URL(addressToAdd('o/r', 'main', yaml, false));
+
+		expect(url.origin + url.pathname).toBe('https://github.com/o/r/new/main');
+		expect(url.searchParams.get('filename')).toBe('awwwesome.yml');
+		expect(url.searchParams.get('value')).toBe(yaml);
+	});
+
+	it('should open the editor of a file that exists', () => {
+		expect(addressToAdd('o/r', 'feat/a#1', yaml, true)).toBe(
+			'https://github.com/o/r/edit/feat/a%231/awwwesome.yml',
+		);
+	});
 });
 
 const LIST = `# My list

@@ -1,0 +1,247 @@
+:root {
+	--radius: 0;
+	--page: light-dark(#fbe6a0, #253122);
+	--ink: light-dark(#1c2519, #fbe6a0);
+	--soft: light-dark(#4a4a30, #c9c39a);
+	--line: light-dark(#253122, #fbe6a0);
+	--field: light-dark(#b6bfc1, #3b4a37);
+}
+body {
+	background: var(--page);
+	color: var(--ink);
+	font-size: 0.9375rem;
+	font-weight: 500;
+}
+header {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	padding: 1.5rem;
+}
+.title {
+	display: grid;
+	gap: 0.5rem;
+}
+h1 {
+	font-size: 2.25rem;
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
+.mode {
+	justify-self: end;
+	display: grid;
+	place-items: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	background: var(--ink);
+	color: var(--page);
+	border: 0;
+}
+.search {
+	flex: none;
+	width: 100%;
+	height: 2.75rem;
+	padding: 0 0.875rem;
+	background: var(--field);
+	border: 0;
+	border-radius: 0;
+}
+.search::placeholder {
+	color: inherit;
+	opacity: 0.8;
+}
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+}
+.filter,
+.export,
+.repository {
+	display: grid;
+	place-items: center;
+	min-height: 2.25rem;
+	padding: 0 0.75rem;
+	background: var(--field);
+	border: 0;
+	font-size: 0.875rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+.filter[aria-pressed="true"],
+.export {
+	background: var(--ink);
+	color: var(--page);
+}
+.filter {
+	display: block;
+}
+.count {
+	font-size: 0.875rem;
+}
+.actions {
+	display: grid;
+	margin-top: auto;
+	gap: 0.375rem;
+}
+.actions > * {
+	min-height: 2.75rem;
+}
+.strip {
+	background: var(--strip);
+	color: var(--strip-ink);
+}
+.strip :focus-visible {
+	outline-color: currentColor;
+	outline-offset: -4px;
+}
+h2 {
+	font-size: 1.125rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+h2 a {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1rem 1.5rem;
+	text-decoration: none;
+}
+.number {
+	font-variant-numeric: tabular-nums;
+}
+.content {
+	padding: 0 1.5rem 1.5rem;
+}
+.content:first-child {
+	padding-top: 1.5rem;
+}
+.js .strip:not([data-active]) {
+	display: block;
+}
+.js .strip:not([data-active]) .content {
+	display: none;
+}
+h3 {
+	margin: 1.5rem 0 0.75rem;
+	font-size: 1rem;
+}
+.links {
+	display: grid;
+	gap: 0.625rem;
+}
+.links li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.375rem 1.5rem;
+	padding: 0.875rem 1rem;
+	background: var(--odd);
+	color: var(--odd-ink);
+}
+.links li:nth-child(even) {
+	background: var(--even);
+	color: var(--even-ink);
+}
+.cover {
+	font-size: 1rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+li:hover .cover {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.2em;
+}
+.markers {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	gap: 0 0.75rem;
+	max-width: 40%;
+	font-size: 0.8125rem;
+}
+.empty {
+	padding: 3rem 1.5rem;
+}
+.empty button {
+	margin-top: 0.75rem;
+	padding: 0.625rem 1rem;
+	background: var(--ink);
+	color: var(--page);
+	border: 0;
+	font-weight: 600;
+}
+@media (max-width: 40rem) {
+	.links li {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.markers {
+		max-width: none;
+	}
+}
+@media (min-width: 60rem) {
+	.layout {
+		display: grid;
+		grid-template-columns: 20rem minmax(0, 1fr);
+		height: 100vh;
+	}
+	header {
+		overflow-y: auto;
+	}
+	main {
+		display: flex;
+		min-width: 0;
+		overflow: auto;
+	}
+	:root:not(.js) main {
+		display: block;
+	}
+	.strip {
+		display: flex;
+		flex-direction: column;
+		flex: 1 0 min(34rem, 100%);
+		min-width: 0;
+	}
+	.content {
+		flex: 1;
+		overflow-y: auto;
+	}
+	.js .strip:not([data-active]) {
+		flex: 0 0 3.25rem;
+		display: flex;
+		transition: filter 0.15s;
+	}
+	.js .strip:not([data-active]):hover {
+		filter: brightness(1.08);
+	}
+	.js .strip:not([data-active]) h2 {
+		flex: 1;
+		min-height: 0;
+		font-size: 1rem;
+	}
+	.js .strip:not([data-active]) h2 a {
+		width: 100%;
+		height: 100%;
+		padding: 1.25rem 0;
+		writing-mode: vertical-rl;
+	}
+	.js .strip:not([data-active]) h2 a span:first-child {
+		overflow: hidden;
+		transform: rotate(180deg);
+		text-align: right;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.js .strip:not([data-active]) .number {
+		writing-mode: horizontal-tb;
+	}
+	.empty {
+		flex: 1;
+	}
+}

@@ -14,6 +14,8 @@ Options:
   -o, --out <folder>        Where to write the site (default: dist)
   -t, --theme <name>        ${themes.map(({ name }) => name).join(', ')}
   -r, --repository <name>   owner/repository on GitHub (default: detected)
+  -u, --url <address>       Where the site will be, for the canonical address
+                            and the sitemap
   -h, --help                Shows this text
 `;
 
@@ -38,6 +40,7 @@ async function main() {
 			out: { type: 'string', short: 'o', default: 'dist' },
 			theme: { type: 'string', short: 't' },
 			repository: { type: 'string', short: 'r' },
+			url: { type: 'string', short: 'u' },
 			help: { type: 'boolean', short: 'h' },
 		},
 	});
@@ -54,6 +57,7 @@ async function main() {
 		directory,
 		out,
 		theme: values.theme,
+		url: values.url,
 		repository: values.repository ?? detectRepository(directory),
 	});
 	console.log(
