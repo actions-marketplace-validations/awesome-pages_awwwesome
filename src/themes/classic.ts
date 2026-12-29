@@ -21,12 +21,13 @@ import type { Theme } from './theme';
 const HUES = 8;
 
 const card = (item: Item, site: Site) => {
+	const title = html`<a data-link href="${item.url}" target="_blank" rel="noopener">${item.title}</a>`;
 	const section = item.sections.at(-1);
 	return html`<li class="card" ${itemAttributes(item, site)}>
 <div class="top">${section && html`<span class="tag hue-${section.index % HUES}">${section.title}</span>`}${markerList(item)}</div>
-<h3>${item.title}</h3>
+${isGrouped(site) ? html`<h3>${title}</h3>` : html`<h2 class="name">${title}</h2>`}
 <p class="text">${description(item)}</p>
-<div class="actions"><a class="visit" data-link href="${item.url}" target="_blank" rel="noopener" aria-label="Visit ${item.title}">Visit</a><button type="button" class="copy" data-copy="${item.url}" data-js aria-label="Copy the link of ${item.title}"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg></button></div>
+<div class="actions"><a class="visit" href="${item.url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">Visit</a><button type="button" class="copy" data-copy="${item.url}" data-js aria-label="Copy the link of ${item.title}"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg></button></div>
 </li>`;
 };
 

@@ -1,0 +1,252 @@
+:root {
+	--radius: 1.25rem;
+	--page: light-dark(#faf6ee, #191614);
+	--card: light-dark(#ffffff, #26221f);
+	--line: light-dark(#e2dacb, #433c36);
+	--ink: light-dark(#2a211b, #f5eee6);
+	--soft: light-dark(#5d5148, #c0b5aa);
+	--gap: 0.875rem;
+}
+body {
+	max-width: 90rem;
+	margin: 0 auto;
+	padding: clamp(0.875rem, 2.5vw, 2rem);
+	background: var(--page);
+	color: var(--ink);
+	font-size: 0.9375rem;
+}
+header,
+main {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--gap);
+}
+main {
+	margin-top: var(--gap);
+}
+.tile {
+	flex: 1 1 20rem;
+	min-width: 0;
+	padding: 1.5rem;
+	border-radius: 1.5rem;
+}
+.intro {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+h1 {
+	font-size: clamp(2rem, 4.5vw, 3.25rem);
+	font-weight: 800;
+	line-height: 1.05;
+	letter-spacing: -0.035em;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
+.intro p {
+	margin-top: 0.5rem;
+	font-size: 1.0625rem;
+}
+.tools,
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+.tools {
+	margin-top: 1.5rem;
+}
+.repository,
+.export,
+.filter,
+.mode {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375em;
+	min-height: 2.5rem;
+	padding: 0 1rem;
+	border: 0;
+	border-radius: 2rem;
+	font-size: 0.875rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+.repository {
+	background: #ffdccf;
+	color: #2a211b;
+}
+.export {
+	background: #ffedb8;
+	color: #2a211b;
+}
+.mode {
+	justify-content: center;
+	width: 2.5rem;
+	margin-left: auto;
+	padding: 0;
+	background: none;
+	box-shadow: inset 0 0 0 1px;
+}
+.finder {
+	display: grid;
+	align-content: space-between;
+	gap: 1rem;
+	background: var(--card);
+}
+.search {
+	width: 100%;
+	height: 3rem;
+	padding: 0 1.125rem;
+	background: var(--page);
+	border: 1px solid var(--line);
+	border-radius: 1.5rem;
+}
+.search::placeholder {
+	color: var(--soft);
+}
+.filter {
+	background: var(--page);
+}
+.filter[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--page);
+}
+.count {
+	color: var(--soft);
+	font-size: 0.875rem;
+}
+main .tile {
+	container-type: inline-size;
+	display: flex;
+	flex-direction: column;
+	background: var(--tone);
+}
+.size-2 {
+	flex-basis: max(20rem, 40%);
+}
+.size-3 {
+	flex-basis: max(18rem, 27%);
+}
+.size-4 {
+	flex-basis: max(15rem, 20%);
+}
+.tone-0 {
+	--tone: light-dark(#ffe0d3, #4a2c20);
+}
+.tone-1 {
+	--tone: light-dark(#d9eedf, #203d2c);
+}
+.tone-2 {
+	--tone: light-dark(#d8e8fb, #1f344c);
+}
+.tone-3 {
+	--tone: light-dark(#ffecb5, #453610);
+}
+.tone-4 {
+	--tone: light-dark(#e9e0fb, #362b50);
+}
+h2 {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-bottom: 1rem;
+	font-size: 1.1875rem;
+	font-weight: 800;
+	line-height: 1.25;
+	letter-spacing: -0.02em;
+}
+.number {
+	flex: none;
+	padding: 0.1875rem 0.625rem;
+	background: var(--card);
+	border-radius: 1rem;
+	font-size: 0.75rem;
+	letter-spacing: 0;
+	font-variant-numeric: tabular-nums;
+}
+h3 {
+	margin: 1.25rem 0 0.75rem;
+	font-size: 0.9375rem;
+	font-weight: 800;
+}
+.links {
+	display: grid;
+	gap: 0.75rem;
+}
+.links li {
+	display: grid;
+	gap: 0.125rem 1.25rem;
+}
+.cover {
+	font-weight: 750;
+	text-decoration: none;
+}
+li:hover .cover {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.2em;
+}
+.text {
+	color: var(--soft);
+	font-size: 0.875rem;
+	line-height: 1.45;
+}
+.markers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.75rem;
+	color: var(--soft);
+	font-size: 0.75rem;
+}
+@media (max-width: 40rem) {
+	.intro {
+		position: relative;
+	}
+	.intro h1 {
+		padding-right: 3rem;
+	}
+	.mode {
+		position: absolute;
+		top: 1.5rem;
+		right: 1.5rem;
+	}
+}
+@container (min-width: 28rem) {
+	.links li {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.markers {
+		justify-content: flex-end;
+		max-width: 10rem;
+	}
+}
+/* Long sections scroll inside their tile, so that the page stays a mosaic */
+@media (min-width: 48rem) {
+	main .tile:has(h2) {
+		max-height: 30rem;
+		overflow-y: auto;
+	}
+	main .tile h2 {
+		position: sticky;
+		top: -1.5rem;
+		z-index: 2;
+		margin-top: -1.5rem;
+		padding-top: 1.5rem;
+		background: var(--tone);
+	}
+}
+.empty {
+	width: 100%;
+	padding: 4rem 0;
+	text-align: center;
+}
+.empty button {
+	margin-top: 0.75rem;
+	padding: 0.625rem 1.25rem;
+	background: var(--ink);
+	color: var(--page);
+	border: 0;
+	border-radius: 2rem;
+	font-weight: 700;
+}

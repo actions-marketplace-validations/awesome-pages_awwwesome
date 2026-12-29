@@ -153,6 +153,10 @@ input[type="checkbox"] {
 	accent-color: var(--accent);
 }
 .button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	text-decoration: none;
 	min-height: 2.5rem;
 	padding: 0 1rem;
 	background: var(--field);

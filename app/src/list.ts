@@ -5,6 +5,7 @@ import {
 } from '@awesome-pages/parser/core';
 import { parse } from 'yaml';
 import { type ConfigDraft, readConfig } from '../../src';
+import { CONFIG_FILE, findBranch } from './github';
 
 /** A list ready to be configured, wherever it came from. */
 export interface List {
@@ -15,6 +16,10 @@ export interface List {
 	path: string;
 	/** "owner/repository", or null for bookmarks */
 	repository: string | null;
+	/** Where the file goes, when there is a repository */
+	branch?: string;
+	/** The repository already has the file, even if it is not valid */
+	hasFile?: boolean;
 	links: number;
 	sections: { title: string; links: number }[];
 	/** What the site shows when nothing is configured */
@@ -66,13 +71,17 @@ export async function loadRepository(repository: string): Promise<List> {
 	}
 	if (markdown === null) throw new Error('The README could not be downloaded.');
 
-	const list = await describeList(
-		markdown,
-		`github:${repository}@HEAD:${path}`,
-		path,
-		repository,
-	);
-	const yaml = await fetchText(`${raw}awwwesome.yml`).catch(() => null);
+	const [described, yaml, branch] = await Promise.all([
+		describeList(
+			markdown,
+			`github:${repository}@HEAD:${path}`,
+			path,
+			repository,
+		),
+		fetchText(raw + CONFIG_FILE).catch(() => null),
+		findBranch(repository),
+	]);
+	const list = { ...described, branch, hasFile: yaml !== null };
 	if (!yaml) return list;
 	try {
 		return { ...list, existing: readDraft(yaml) };

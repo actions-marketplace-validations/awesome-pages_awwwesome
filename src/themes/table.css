@@ -1,0 +1,248 @@
+:root {
+	--radius: 0.5rem;
+	--page: light-dark(#ffffff, #111513);
+	--raised: light-dark(#f4f7f6, #1a201d);
+	--line: light-dark(#dbe3e0, #2c3531);
+	--ink: light-dark(#17201d, #edf2f0);
+	--soft: light-dark(#55625d, #a3b0ab);
+}
+body {
+	background: var(--page);
+	color: var(--ink);
+	font-size: 0.875rem;
+}
+header {
+	display: grid;
+	gap: 1rem;
+	padding: 1.25rem;
+}
+.title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 1rem;
+}
+h1 {
+	font-size: 1.625rem;
+	line-height: 1.2;
+	letter-spacing: -0.025em;
+}
+.title p {
+	color: var(--soft);
+	font-size: 1rem;
+}
+.tools,
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+.search {
+	flex: 0 1 20rem;
+	height: 2.25rem;
+	padding: 0 0.75rem;
+	background: var(--raised);
+	border: 1px solid var(--line);
+	border-radius: 0.375rem;
+}
+.search::placeholder {
+	color: var(--soft);
+}
+.filter,
+.export,
+.mode {
+	min-height: 2.25rem;
+	padding: 0 0.75rem;
+	background: none;
+	border: 1px solid var(--line);
+	border-radius: 0.375rem;
+}
+.filter[aria-pressed="true"],
+.export {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--on-accent);
+}
+.export {
+	font-weight: 600;
+}
+.mode {
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	padding: 0;
+}
+.count {
+	margin-right: auto;
+	color: var(--soft);
+	font-variant-numeric: tabular-nums;
+}
+.repository {
+	padding: 0 0.5rem;
+	color: var(--accent-ink);
+	font-weight: 600;
+	text-underline-offset: 0.2em;
+}
+table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	table-layout: fixed;
+}
+th,
+td {
+	padding: 0.5625rem 0.75rem;
+	border-bottom: 1px solid var(--line);
+	text-align: left;
+	vertical-align: baseline;
+}
+th:first-child,
+td:first-child {
+	padding-left: 1.25rem;
+}
+thead th {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	padding-block: 0;
+	background: var(--raised);
+	border-top: 1px solid var(--line);
+}
+th button {
+	width: 100%;
+	padding: 0.5rem 0;
+	background: none;
+	border: 0;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	text-align: left;
+}
+:root:not(.js) th button {
+	pointer-events: none;
+}
+.js th button::after {
+	content: "↕";
+	margin-left: 0.375rem;
+	color: var(--soft);
+	font-weight: 400;
+}
+.js th[aria-sort="ascending"] button::after {
+	content: "↑";
+	color: var(--accent-ink);
+}
+.js th[aria-sort="descending"] button::after {
+	content: "↓";
+	color: var(--accent-ink);
+}
+th.name {
+	width: 19%;
+}
+th.section {
+	width: 17%;
+}
+th.marker {
+	width: 12%;
+}
+th.address {
+	width: 16%;
+}
+tbody tr[data-item]:hover {
+	background: var(--raised);
+}
+.link {
+	font-weight: 650;
+	text-decoration: none;
+}
+.link:hover {
+	color: var(--accent-ink);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+td.description,
+td.address {
+	color: var(--soft);
+}
+td.address {
+	font-family: ui-monospace, monospace;
+	font-size: 0.8125rem;
+}
+td.section span {
+	color: light-dark(oklch(0.45 0.13 var(--hue)), oklch(0.82 0.1 var(--hue)));
+}
+.markers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.75rem;
+}
+.heading td {
+	padding: 1.75rem 1.25rem 0.5rem;
+}
+h2 {
+	font-size: 1.0625rem;
+	letter-spacing: -0.01em;
+}
+.number {
+	margin-left: 0.375rem;
+	color: var(--soft);
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+}
+.empty {
+	padding: 4rem 1.25rem;
+	color: var(--soft);
+}
+.empty button {
+	margin-top: 0.75rem;
+	padding: 0.5rem 1rem;
+	background: var(--accent);
+	color: var(--on-accent);
+	border: 0;
+	border-radius: 0.375rem;
+	font-weight: 600;
+}
+@media (max-width: 60rem) {
+	.address {
+		display: none;
+	}
+}
+@media (max-width: 48rem) {
+	table,
+	tbody {
+		display: block;
+	}
+	thead,
+	td.section {
+		display: none;
+	}
+	.heading,
+	.heading td {
+		display: block;
+	}
+	tr[data-item] {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.125rem 1rem;
+		padding: 0.75rem 1.25rem;
+		border-bottom: 1px solid var(--line);
+	}
+	tr[data-item] td {
+		padding: 0;
+		border: 0;
+	}
+	tr[data-item] .description {
+		grid-row: 2;
+		grid-column: 1 / -1;
+	}
+	.title {
+		padding-right: 3rem;
+	}
+	.mode {
+		position: absolute;
+		top: 1.25rem;
+		right: 1.25rem;
+	}
+	.search {
+		flex-basis: 100%;
+	}
+}

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readConfig } from './config';
 import { renderSite } from './render';
+import { seoFiles, toAddress } from './seo';
 
 export const CONFIG_FILES = ['awwwesome.yml', 'awwwesome.yaml'];
 
@@ -25,6 +26,8 @@ export interface BuildOptions {
 	repository?: string;
 	/** Used instead of the one in the configuration */
 	theme?: string;
+	/** Where the site will be. Without it, there is no canonical nor sitemap */
+	url?: string;
 }
 
 export async function build({
@@ -32,7 +35,9 @@ export async function build({
 	out,
 	repository,
 	theme,
+	url,
 }: BuildOptions) {
+	const address = url ? toAddress(url) : undefined;
 	const config = readConfig(await readFirst(directory, CONFIG_FILES), theme);
 	const list = path.join(directory, config.source);
 	const markdown = await readFile(list, 'utf8').catch(() => {
@@ -45,10 +50,17 @@ export async function build({
 		repository
 			? `github:${repository}@HEAD:${config.source}`
 			: `local:${config.source}`,
+		undefined,
+		address,
 	);
 
 	await mkdir(out, { recursive: true });
 	await writeFile(path.join(out, 'index.html'), site.html);
+	if (address) {
+		for (const [name, content] of Object.entries(seoFiles(address))) {
+			await writeFile(path.join(out, name), content);
+		}
+	}
 	for (const font of site.fonts) {
 		const target = path.join(out, font.path);
 		await mkdir(path.dirname(target), { recursive: true });

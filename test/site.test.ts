@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { contrast, readable, textOn } from '../src/color';
 import { readConfig } from '../src/config';
 import { renderSite } from '../src/render';
+import { describe as describeSite, seoFiles, toAddress } from '../src/seo';
+import type { Site } from '../src/site';
 import { themes } from '../src/themes';
 
 const LIST = `# My list
@@ -134,6 +136,148 @@ describe.each(themes.map(({ name }) => name))('theme %s', (theme) => {
 	});
 });
 
+describe('search engines', () => {
+	const URL_OF_SITE = 'https://owner.github.io/list/';
+	const load = async (yaml: string, url?: string, list = LIST) => {
+		const { html } = await renderSite(
+			list,
+			readConfig(yaml),
+			SOURCE,
+			undefined,
+			url,
+		);
+		// Without running scripts, as many crawlers read it
+		return new JSDOM(html).window.document;
+	};
+	const head = (document: Document) =>
+		[...document.head.querySelectorAll('title, meta, link, [type*="ld+json"]')]
+			.filter((element) => element.getAttribute('rel') !== 'icon')
+			.map((element) => element.outerHTML);
+
+	it('should give the same tags to every theme', async () => {
+		const [first, ...others] = await Promise.all(
+			themes.map(async ({ name }) =>
+				head(await load(`theme: { name: ${name} }`, URL_OF_SITE)),
+			),
+		);
+		for (const other of others) expect(other).toEqual(first);
+
+		const document = await load('', URL_OF_SITE);
+		const content = (name: string) =>
+			document
+				.querySelector(`[name="${name}"], [property="${name}"]`)
+				?.getAttribute('content');
+		expect(document.documentElement.lang).toBe('en');
+		expect(document.title).toBe('My list');
+		expect(content('description')).toBe('A list of things');
+		expect(content('og:url')).toBe(URL_OF_SITE);
+		expect(content('og:image')).toContain('owner/list');
+		expect(
+			document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+		).toBe(URL_OF_SITE);
+		expect(
+			JSON.parse(
+				document.querySelector('[type="application/ld+json"]')?.textContent ??
+					'',
+			),
+		).toMatchObject({ name: 'My list', mainEntity: { numberOfItems: 3 } });
+	});
+
+	const cases = themes.flatMap(({ name }) =>
+		['section', 'marker', 'none'].map((groupBy) => [name, groupBy]),
+	);
+	it.each(cases)(
+		'should be readable without scripts in %s, by %s',
+		async (name, groupBy) => {
+			const document = await load(
+				`theme: { name: ${name}, groupBy: ${groupBy} }`,
+			);
+			const levels = [
+				...document.querySelectorAll('h1, h2, h3, h4, h5, h6'),
+			].map(({ tagName }) => Number(tagName[1]));
+
+			expect(levels[0]).toBe(1);
+			expect(levels.filter((level) => level === 1)).toHaveLength(1);
+			for (const [index, level] of levels.entries()) {
+				expect(level - (levels[index - 1] ?? 0)).toBeLessThanOrEqual(1);
+			}
+			expect(document.querySelectorAll('main')).toHaveLength(1);
+			for (const [title, url] of [
+				['Zed', 'https://zed.dev'],
+				['Ace', 'https://ace.dev'],
+				['Blog', 'https://blog.dev'],
+			]) {
+				const link = document.querySelector(`main [data-link][href="${url}"]`);
+				expect(link?.textContent).toBe(title);
+				expect(link?.getAttribute('rel')).toBe('noopener');
+			}
+			const ids = [...document.querySelectorAll('[id]')].map(({ id }) => id);
+			expect(new Set(ids).size).toBe(ids.length);
+		},
+	);
+
+	it('should summarize a list without description', async () => {
+		const document = await load(
+			'',
+			undefined,
+			'# L\n## A\n- [X](https://x.dev)\n## B\n- [Y](https://y.dev)',
+		);
+
+		expect(
+			document.querySelector('[name="description"]')?.getAttribute('content'),
+		).toBe('L: 2 links in 2 sections, such as A, B');
+		expect(document.querySelector('[rel="canonical"]')).toBeNull();
+	});
+
+	it('should shorten a long description and complete the address', () => {
+		const long = describeSite({
+			description: 'word '.repeat(60),
+		} as Site);
+		expect(long.length).toBeLessThanOrEqual(161);
+		expect(long).toMatch(/word…$/);
+		expect(toAddress('https://a.dev/list?x#y')).toBe('https://a.dev/list/');
+		expect(() => toAddress('javascript:alert(1)')).toThrow('https://');
+		expect(seoFiles('https://a.dev/')['sitemap.xml']).toContain(
+			'<loc>https://a.dev/</loc>',
+		);
+	});
+});
+
+describe('themes that open one section at a time', () => {
+	const open = (document: Document) =>
+		[...document.querySelectorAll('[data-active]')].map(({ id }) => id);
+
+	it.each(['columns', 'wada', 'desktop'])(
+		'should do it in %s',
+		async (name) => {
+			const document = await page(`theme: { name: ${name} }`);
+			const [first, second] = [
+				...document.querySelectorAll<HTMLAnchorElement>('[data-open]'),
+			];
+			const [tools, reading] = [first, second].map((a) => a?.hash.slice(1));
+
+			expect(open(document)).toEqual([tools]);
+			second?.click();
+			expect(open(document)).toEqual([reading]);
+			expect(second?.getAttribute('aria-current')).toBe('true');
+			// A search with results only in another section goes there
+			search(document, 'zed');
+			expect(open(document)).toEqual([tools]);
+		},
+	);
+});
+
+it('should sort by the columns of the table', async () => {
+	const document = await page('theme: { name: table }');
+	const [name] = document.querySelectorAll<HTMLElement>('[data-sort-column]');
+
+	name?.click();
+	expect(names(document)).toEqual(['Ace', 'Blog', 'Zed']);
+	name?.click();
+	expect(names(document)).toEqual(['Zed', 'Blog', 'Ace']);
+	expect(name?.closest('th')?.getAttribute('aria-sort')).toBe('descending');
+});
+
 /** Opens the dialog, chooses and returns what would be downloaded. */
 const exportFrom = async (document: Document, folders = true) => {
 	const window = document.defaultView as unknown as Window & typeof globalThis;
@@ -244,7 +388,7 @@ it('should not run anything written in the list', async () => {
 	);
 	const { document } = new JSDOM(html).window;
 
-	expect(document.querySelectorAll('script')).toHaveLength(3);
+	expect(document.querySelectorAll('script')).toHaveLength(4);
 	expect(
 		document.querySelectorAll('[onclick], [onerror], [href^="javascript"]'),
 	).toHaveLength(0);
@@ -257,7 +401,7 @@ describe('configuration', () => {
 	});
 
 	it.each([
-		['theme: { name: neon }', 'Use classic, guide, terminal, poster'],
+		['theme: { name: neon }', 'Use classic, guide, terminal, poster, table'],
 		['theme:\n  color: #fff', 'between quotes'],
 		['theme: { colour: "#fff" }', "'colour'"],
 		['theme: { groupBy: color }', 'theme.groupBy'],

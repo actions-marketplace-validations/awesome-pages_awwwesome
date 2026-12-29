@@ -30,6 +30,26 @@
 	const chosen = new Set();
 	let section = '';
 
+	// Sheets: sections of which only one is open at a time
+	const sheets = all('[data-sheet]');
+	const openers = all('[data-open]');
+	const target = (hash) => document.getElementById(hash.slice(1));
+	const sheetOf = (hash) => target(hash)?.closest('[data-sheet]');
+	let sheet = sheetOf(location.hash) ?? sheets[0];
+	function open(next) {
+		sheet = next;
+		for (const other of sheets) {
+			other.toggleAttribute('data-active', other === next);
+		}
+		for (const opener of openers) {
+			if (sheetOf(opener.hash) === next) {
+				opener.setAttribute('aria-current', 'true');
+			} else opener.removeAttribute('aria-current');
+		}
+	}
+	const isShown = (element) =>
+		!element.hidden && !element.closest('[data-sheet]:not([data-active])');
+
 	function update() {
 		const words = plain(search?.value ?? '')
 			.split(/\s+/)
@@ -53,6 +73,15 @@
 			link.parentElement.hidden =
 				document.getElementById(link.hash.slice(1))?.hidden ?? false;
 		}
+		for (const opener of openers) {
+			const entry = opener.closest('li');
+			const place = target(opener.hash);
+			if (!entry || !place) continue;
+			entry.hidden = place.hidden;
+			opener.querySelector('[data-open-count]').textContent =
+				place.querySelectorAll('[data-item]:not([hidden])').length;
+		}
+		if (sheet?.hidden) open(sheets.find((one) => !one.hidden) ?? sheet);
 		for (const count of all('[data-count]')) {
 			count.textContent =
 				shown.size === total
@@ -103,6 +132,44 @@
 		for (const { element } of sorted) element.parentElement.append(element);
 		update();
 	});
+
+	// Titles of a table that sort it, and invert the order when used again
+	const columns = all('[data-sort-column]');
+	for (const button of columns) {
+		button.addEventListener('click', () => {
+			const title = button.closest('th');
+			const isInverted = title.getAttribute('aria-sort') === 'ascending';
+			for (const other of columns) {
+				other.closest('th').removeAttribute('aria-sort');
+			}
+			title.setAttribute('aria-sort', isInverted ? 'descending' : 'ascending');
+			const text = ({ element }) =>
+				element.cells[title.cellIndex].textContent.trim();
+			const sorted = [...items].sort((a, b) => {
+				const [x, y] = [text(a), text(b)];
+				// Empty cells stay at the end in both orders
+				if (!x || !y) return x ? -1 : y ? 1 : 0;
+				return x.localeCompare(y) * (isInverted ? -1 : 1);
+			});
+			for (const { element } of sorted) element.parentElement.append(element);
+		});
+	}
+
+	for (const opener of openers) {
+		// Opens before the browser follows the address, so that it can scroll there
+		opener.addEventListener('click', () => {
+			open(sheetOf(opener.hash));
+			document.dispatchEvent(new Event('list:update'));
+		});
+	}
+	if (sheets.length > 0) {
+		addEventListener('hashchange', () => {
+			const next = sheetOf(location.hash);
+			if (!next || next === sheet) return;
+			open(next);
+			document.dispatchEvent(new Event('list:update'));
+		});
+	}
 
 	one('[data-clear]')?.addEventListener('click', () => {
 		if (search) search.value = '';
@@ -286,7 +353,7 @@
 		const shownItems = () =>
 			items
 				.map(({ element }) => element)
-				.filter((element) => !element.hidden)
+				.filter(isShown)
 				.sort((a, b) =>
 					a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
 						? -1
@@ -312,7 +379,7 @@
 		};
 
 		document.addEventListener('list:update', () => {
-			if (!selected || selected.hidden) choose(shownItems()[0] ?? null);
+			if (!selected || !isShown(selected)) choose(shownItems()[0] ?? null);
 		});
 		let timer;
 		for (const { element } of items) {
@@ -339,5 +406,6 @@
 		});
 	}
 
+	open(sheet);
 	update();
 })();

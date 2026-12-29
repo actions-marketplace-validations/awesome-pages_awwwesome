@@ -68,9 +68,7 @@ export function Start({
 						<ModeToggle />
 					</div>
 					<h1>Turn an awesome list into a website</h1>
-					<p>
-						Pick a theme, adjust it and download one file for your repository.
-					</p>
+					<p>Pick a theme, adjust it and add one file to your repository.</p>
 				</div>
 			</header>
 			<main className="wide start">
@@ -133,7 +131,7 @@ export function Start({
 					</section>
 				</div>
 				<section>
-					<h2>Four themes, any list</h2>
+					<h2>{themes.length} themes, any list</h2>
 					<ul className="gallery">
 						{themes.map(({ name, description }) => (
 							<li key={name}>

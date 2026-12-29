@@ -40,22 +40,40 @@ theme:
 | `guide` | A side menu of sections and one line for each link |
 | `terminal` | A keyboard-driven list with a panel for the details |
 | `poster` | A huge title and a band of solid color for each section |
+| `table` | A table with sortable columns, for long lists |
+| `board` | A board with one column of cards for each section |
+| `columns` | Three panes: sections, links and details |
+| `bento` | Pastel tiles of different sizes, one for each section |
+| `wada` | Vertical strips in a color combination by Sanzo Wada |
+| `minimal` | Only text and blue links, like the first pages of the web |
+| `swiss` | A strict grid with heavy type and numbered sections |
+| `desktop` | A computer of the nineties: folders, windows and a taskbar |
 
 These settings mean the same in every theme, and each theme has its own defaults:
 
 | Setting | Values |
 | --- | --- |
 | `color` | A hexadecimal color, between quotes |
-| `font` | `system`, `inter`, `plus-jakarta-sans`, `jetbrains-mono`, `archivo` |
+| `font` | `system`, `serif`, `tahoma`, `inter`, `plus-jakarta-sans`, `jetbrains-mono`, `archivo` |
 | `mode` | `light`, `dark`, `auto` |
 | `groupBy` | `section`, `marker`, `none` |
 | `sortBy` | `original`, `name` |
 
 Some themes have settings of their own: `icon` in `classic` (an emoji) and `bands` in `poster` (a list of colors).
 
+## Search engines
+
+Every theme writes the same title, description, structured data and tags for social networks, one main heading, sections as headings and every link in the page itself.
+
+The canonical address, `sitemap.xml` and `robots.txt` need to know where the site will be:
+
+```sh
+awwwesome build path/to/the/list --out dist --url https://owner.github.io/list/
+```
+
 ## Configurator
 
-The page in `app` writes `awwwesome.yml` for you. It starts from a public repository or from the bookmarks file that browsers export, which it turns into a `README.md` without sending it anywhere. The preview is made from the same file that is downloaded.
+The page in `app` writes `awwwesome.yml` for you. It starts from a public repository or from the bookmarks file that browsers export, which it turns into a `README.md` without sending it anywhere. The preview is made from the same file, and **Add to my repository** opens GitHub with it filled in.
 
 ```sh
 pnpm app         # http://127.0.0.1:5301

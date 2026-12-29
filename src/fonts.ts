@@ -9,6 +9,8 @@ const SANS = 'system-ui, sans-serif';
 
 export const FONTS = {
 	system: { stack: SANS },
+	serif: { stack: "'Times New Roman', Times, serif" },
+	tahoma: { stack: 'Tahoma, Verdana, Geneva, sans-serif' },
 	inter: {
 		stack: `'Inter', ${SANS}`,
 		files: { package: 'inter', prefix: 'inter', suffix: 'wght-normal' },

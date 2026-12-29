@@ -1,0 +1,109 @@
+:root {
+	--radius: 0;
+	--page: light-dark(#ffffff, #121212);
+	--ink: light-dark(#000000, #e8e8e8);
+	--soft: light-dark(#555555, #ababab);
+	--line: light-dark(#999999, #666666);
+}
+body {
+	max-width: 46rem;
+	margin: 0 auto;
+	padding: 2rem 1.25rem 5rem;
+	background: var(--page);
+	color: var(--ink);
+	font-size: 1.0625rem;
+}
+h1 {
+	font-size: 1.75rem;
+	line-height: 1.2;
+}
+header p {
+	margin-top: 0.375rem;
+}
+.tools,
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+}
+.repository,
+.link,
+.export,
+.filter,
+.mode,
+.empty button {
+	padding: 0;
+	background: none;
+	border: 0;
+	color: var(--accent-ink);
+	text-decoration: underline;
+}
+.repository:hover,
+.link:hover,
+.export:hover,
+.filter:hover {
+	text-decoration-thickness: 2px;
+}
+.mode::after {
+	content: "Light / dark";
+}
+.mode svg {
+	display: none;
+}
+.search {
+	width: 100%;
+	height: 2.5rem;
+	margin: 1rem 0 0.75rem;
+	padding: 0;
+	background: none;
+	border: 0;
+	border-bottom: 1px solid var(--line);
+	border-radius: 0;
+}
+.search::placeholder {
+	color: var(--soft);
+}
+.filter[aria-pressed="true"] {
+	color: var(--ink);
+	font-weight: 700;
+	text-decoration: none;
+}
+.count {
+	color: var(--soft);
+}
+h2 {
+	margin-top: 2rem;
+	font-size: 1.1875rem;
+}
+h3 {
+	margin-top: 1rem;
+	font-size: 1.0625rem;
+	font-style: italic;
+}
+.links {
+	margin-top: 0.375rem;
+}
+.links li {
+	padding: 0.1875rem 0;
+}
+.markers {
+	color: var(--soft);
+	font-size: 0.875em;
+}
+.marker {
+	white-space: nowrap;
+}
+.marker + .marker::before {
+	content: " · ";
+}
+.empty {
+	padding: 2rem 0;
+}
+@media (pointer: coarse) {
+	.links li {
+		padding: 0.5rem 0;
+	}
+	.tools {
+		line-height: 2.25;
+	}
+}
