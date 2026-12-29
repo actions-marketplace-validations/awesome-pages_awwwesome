@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.7.0
+
+Released on 2026-12-29.
+
+### Features
+
+- decorate the site for Halloween and Christmas (#11) ([f7ccab5](https://github.com/awesome-pages/awwwesome/commit/f7ccab51173ebf5534477a88afdf20a1e6528498))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.6.1...v0.7.0)
+
 ## v0.6.1
 
 Released on 2026-12-29.
