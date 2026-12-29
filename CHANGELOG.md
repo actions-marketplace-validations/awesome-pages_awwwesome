@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.3.0
+
+Released on 2026-12-29.
+
+### Features
+
+- add the GitHub Action that publishes the site ([4e9cbaf](https://github.com/awesome-pages/awwwesome/commit/4e9cbaff5492c01809f0a8de32a2dc6636154e16))
+
+### Other Changes
+
+- Merge pull request #3 from awesome-pages/feat/action ([9b2297c](https://github.com/awesome-pages/awwwesome/commit/9b2297c3eb726ef50e8f8f73fbcbe94e7dffe85c))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.2.0...v0.3.0)
+
 ## v0.2.0
 
 Released on 2026-12-29.
