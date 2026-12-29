@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.4.0
+
+Released on 2026-12-29.
+
+### Features
+
+- end the logo with an exclamation mark ([65f562c](https://github.com/awesome-pages/awwwesome/commit/65f562ca03de1e0f10791a35dc447e2436de95d7))
+- new logo in pixels ([05b3405](https://github.com/awesome-pages/awwwesome/commit/05b3405b598c381d4bf2e7387c204b6a884df050))
+- use Awesome List Tools as the example and add a footer ([25a1d75](https://github.com/awesome-pages/awwwesome/commit/25a1d75c7ebb68cc25b6922da7175d6d14fa25fe))
+- read lists from any folder, file or address ([9d6f911](https://github.com/awesome-pages/awwwesome/commit/9d6f911d044c573a462e221f0b0697dac36fe33d))
+
+### Other Changes
+
+- Merge pull request #6 from awesome-pages/feat/logo ([473aed6](https://github.com/awesome-pages/awwwesome/commit/473aed6062728687dbb7d3728792e9630dbd7b0a))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.3.0...v0.4.0)
+
 ## v0.3.0
 
 Released on 2026-12-29.
