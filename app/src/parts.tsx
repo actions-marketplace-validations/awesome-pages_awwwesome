@@ -115,3 +115,33 @@ export function Problem({ error }: { error: Error }) {
 		</div>
 	);
 }
+
+const LINKS = [
+	['Example', 'https://awesome-pages.github.io/awesome-list-tools/'],
+	[
+		'How to publish',
+		'https://github.com/awesome-pages/awwwesome#publish-your-list',
+	],
+	['GitHub', 'https://github.com/awesome-pages/awwwesome'],
+	['Report a problem', 'https://github.com/awesome-pages/awwwesome/issues'],
+];
+
+export function Footer() {
+	return (
+		<footer className="footer">
+			<div className="wide">
+				<div>
+					<Brand />
+					<p className="soft">Free and open source, under the MIT license.</p>
+				</div>
+				<nav aria-label="About">
+					{LINKS.map(([label, url]) => (
+						<a key={url} href={url}>
+							{label}
+						</a>
+					))}
+				</nav>
+			</div>
+		</footer>
+	);
+}

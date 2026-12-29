@@ -71,16 +71,18 @@ Visitors can search, filter and export the links, all or only the filtered ones,
 Everything is optional. They go in `awwwesome.yml`, beside the README:
 
 ```yaml
-title: Awesome SEO
+title: Awesome List Tools
 read:
-  hide: [Contributing, License]
+  hide: [Contents, Contributing]
   markers:
-    "🔓": Open source
-    "💰": Paid
+    "💻": Command line
+    "🤖": GitHub Action
 theme:
   name: classic
   color: "#3B82F6"
 ```
+
+See it in use in [Awesome List Tools](https://github.com/awesome-pages/awesome-list-tools) and in [its website](https://awesome-pages.github.io/awesome-list-tools/).
 
 `read` says how to understand the list, and `theme` how to show it. They are independent: any theme shows any list.
 

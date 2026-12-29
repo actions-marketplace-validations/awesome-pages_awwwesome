@@ -6,8 +6,8 @@ import path from 'node:path';
 import { themes } from '../dist/index.js';
 
 const PORT = 5300;
-const folder = process.argv[2] ?? 'examples/awesome-seo';
-const repository = process.argv[3] ?? 'teles/awesome-seo';
+const folder = process.argv[2] ?? 'examples/awesome-list-tools';
+const repository = process.argv[3] ?? 'awesome-pages/awesome-list-tools';
 const names = themes.map(({ name }) => name);
 const out = path.resolve('preview');
 

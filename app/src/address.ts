@@ -45,7 +45,7 @@ export function readAddress(input: string): Address {
 		parts.forEach(decodeURIComponent);
 	} catch {
 		throw invalid(
-			'Use a repository, such as github.com/teles/awesome-seo, or the full address of a .md file.',
+			'Use a repository, such as github.com/awesome-pages/awesome-list-tools, or the full address of a .md file.',
 		);
 	}
 	if (url.protocol !== 'https:' && url.protocol !== 'http:') {

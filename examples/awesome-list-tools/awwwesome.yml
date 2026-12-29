@@ -1,0 +1,11 @@
+title: Awesome List Tools
+description: Software for people who write, check and publish awesome lists.
+read:
+  hide: [Contents, Contributing]
+  markers:
+    "💻": Command line
+    "🤖": GitHub Action
+    "🌐": Website
+    "📋": Template
+theme:
+  name: wada

@@ -1,7 +1,7 @@
 import { type DragEvent, type FormEvent, useState } from 'react';
 import { themes } from '../../src';
 import { type Collection, readBookmarks } from './bookmarks';
-import { Brand, ModeToggle, Problem } from './parts';
+import { Brand, Footer, ModeToggle, Problem } from './parts';
 
 export const titleOf = (name: string) => name[0]?.toUpperCase() + name.slice(1);
 
@@ -80,7 +80,7 @@ export function Start({
 							className="input mono"
 							value={address}
 							onChange={(event) => setAddress(event.target.value)}
-							placeholder="github.com/teles/awesome-seo"
+							placeholder="github.com/awesome-pages/awesome-list-tools"
 							autoCapitalize="off"
 							autoComplete="off"
 							spellCheck={false}
@@ -146,6 +146,7 @@ export function Start({
 					</ul>
 				</section>
 			</main>
+			<Footer />
 		</>
 	);
 }
