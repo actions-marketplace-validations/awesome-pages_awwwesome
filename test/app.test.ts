@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { parseMarkdown } from '@awesome-pages/parser/core';
 import { JSDOM } from 'jsdom';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -12,6 +12,7 @@ import {
 	within,
 } from '../app/src/bookmarks';
 import { draftToYaml, startDraft } from '../app/src/draft';
+import { applyExample, countOf, EXAMPLES } from '../app/src/examples';
 import { addressToAdd, siteAddress } from '../app/src/github';
 import { describeList, loadList, readDraft, readLegend } from '../app/src/list';
 import {
@@ -19,7 +20,7 @@ import {
 	WORKFLOW_FILE,
 	writeWorkflow,
 } from '../app/src/workflow';
-import { readConfig, renderSite } from '../src';
+import { readConfig, renderSite, themes } from '../src';
 
 beforeAll(() => {
 	globalThis.DOMParser = new JSDOM('').window.DOMParser;
@@ -355,10 +356,13 @@ describe('add to the repository', () => {
 });
 
 describe('workflow', () => {
-	it('should be the one of the README', () => {
-		const readme = readFileSync('README.md', 'utf8').replace(/^ {3}/gm, '');
+	it('should be the one of the documentation', () => {
+		const guide = readFileSync('docs/publishing.md', 'utf8').replace(
+			/^ {3}/gm,
+			'',
+		);
 
-		expect(readme).toContain(`\`\`\`yaml\n${writeWorkflow()}\`\`\``);
+		expect(guide).toContain(`\`\`\`yaml\n${writeWorkflow()}\`\`\``);
 	});
 
 	it('should follow the branch and the file of the list', () => {
@@ -487,5 +491,49 @@ describe('configuration', () => {
 
 		expect(startDraft({ ...list, existing: readDraft(yaml) })).toEqual(draft);
 		expect(() => readDraft('theme: { name: neon }')).toThrow('neon');
+	});
+});
+
+describe('theme chosen before the list', () => {
+	it.each([
+		[null, 'table', { color: '#123456' }],
+		['table', 'table', { color: '#123456' }],
+		['wada', 'wada', {}],
+	])('should start with %s as %s', async (chosen, theme, settings) => {
+		const list = await describeList(LIST, 'github:o/r@HEAD:README.md');
+		const existing = { theme: 'table', settings: { color: '#123456' } };
+
+		expect(startDraft({ ...list, existing }, chosen)).toMatchObject({
+			theme,
+			settings,
+		});
+		expect(startDraft(list, chosen).theme).toBe(chosen ?? 'classic');
+	});
+});
+
+describe('showcase', () => {
+	it('should have an example of every theme', () => {
+		expect(EXAMPLES.map(({ theme }) => theme).sort()).toEqual(
+			themes.map(({ name }) => name).sort(),
+		);
+	});
+
+	it.each(EXAMPLES)('should have the picture of $title', (example) => {
+		expect(existsSync(`app/public/showcase/${example.theme}.jpg`)).toBe(true);
+		expect(countOf(example)).toBeGreaterThan(0);
+	});
+
+	it('should show the list with the theme and the texts of the example', async () => {
+		const list = await describeList(LIST, 'github:o/r@HEAD:README.md');
+		const draft = applyExample(startDraft(list), {
+			repository: 'o/r',
+			theme: 'wada',
+			title: 'Better',
+		});
+
+		expect(readDraft(draftToYaml(draft, list))).toMatchObject({
+			title: 'Better',
+			theme: 'wada',
+		});
 	});
 });

@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { readAddress } from './address';
 import { Configurator } from './Configurator';
 import { type Draft, startDraft } from './draft';
+import { applyExample, findExample } from './examples';
 import { type Bookmarks, Import } from './Import';
 import { describeList, type List, loadList } from './list';
 import { Brand, Problem } from './parts';
+import { Showcase } from './Showcase';
 import { Start } from './Start';
 import { useSession } from './useSession';
 
@@ -28,7 +30,10 @@ interface Work {
 	draft: Draft;
 }
 
-/** Routes: "", "import", "configure" and "configure/<address>". */
+/**
+ * Routes: "", "showcase", "example/<theme>", "import", "configure" and
+ * "configure/<address>".
+ */
 export function App() {
 	const route = useRoute();
 	const [bookmarks, setBookmarks] = useSession<Bookmarks | null>(
@@ -38,15 +43,36 @@ export function App() {
 	const [work, setWork] = useSession<Work | null>('work', null);
 	const [problem, setProblem] = useState<Error>();
 
+	/** Chosen in the first page, before there is a list */
+	const [theme, setTheme] = useState<string | null>(null);
+
 	const openAddress = useCallback(
-		async (input: string) => {
+		async (input: string, theme?: string | null) => {
 			const address = readAddress(input);
 			const list = await loadList(address);
-			setWork({ list, draft: startDraft(list) });
+			setWork({ list, draft: startDraft(list, theme) });
 			location.hash = `#/configure/${address.id}`;
 		},
 		[setWork],
 	);
+
+	const example = findExample(route.match(/^example\/(.+)$/)?.[1] ?? '');
+	useEffect(() => {
+		if (!example) return;
+		let isCurrent = true;
+		setProblem(undefined);
+		loadList(readAddress(example.repository))
+			.then((list) => {
+				if (!isCurrent) return;
+				setWork({ list, draft: applyExample(startDraft(list), example) });
+				// Going back leads to the showcase, and not to the example again
+				location.replace(`#/configure/${list.address}`);
+			})
+			.catch((error) => isCurrent && setProblem(error));
+		return () => {
+			isCurrent = false;
+		};
+	}, [example, setWork]);
 
 	const wanted = route.match(/^configure\/(.+)$/)?.[1];
 	const isMissing = wanted !== undefined && work?.list.address !== wanted;
@@ -73,7 +99,7 @@ export function App() {
 											? list.title
 											: work.draft.title,
 								}
-							: startDraft(list);
+							: startDraft(list, theme);
 					setWork({ list, draft });
 					location.hash = '#/configure';
 				}}
@@ -81,17 +107,23 @@ export function App() {
 		);
 	}
 
-	if (isMissing) {
+	if (route === 'showcase') {
+		return <Showcase onAddress={(input) => openAddress(input)} />;
+	}
+
+	if (isMissing || example) {
 		return (
 			<main className="wide waiting">
 				<Brand />
 				{problem ? (
 					<>
 						<Problem error={problem} />
-						<a href="#/">Choose another list</a>
+						<a href={example ? './examples' : '#/'}>
+							{example ? 'Back to the showcase' : 'Choose another list'}
+						</a>
 					</>
 				) : (
-					<p>Loading {wanted}…</p>
+					<p>Loading {example?.repository ?? wanted}…</p>
 				)}
 			</main>
 		);
@@ -110,7 +142,9 @@ export function App() {
 
 	return (
 		<Start
-			onAddress={openAddress}
+			theme={theme}
+			onTheme={setTheme}
+			onAddress={(input) => openAddress(input, theme)}
 			onBookmarks={(collection) => {
 				// A list made from the previous file no longer matches
 				if (work && !work.list.address) setWork(null);
