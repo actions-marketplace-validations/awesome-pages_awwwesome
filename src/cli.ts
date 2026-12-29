@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import { build } from './build';
+import { themes } from './themes';
+
+const HELP = `Usage: awwwesome build [folder] [options]
+
+Turns the awesome list in a folder into a website. The settings come from
+awwwesome.yml, if there is one in the folder.
+
+Options:
+  -o, --out <folder>        Where to write the site (default: dist)
+  -t, --theme <name>        ${themes.map(({ name }) => name).join(', ')}
+  -r, --repository <name>   owner/repository on GitHub (default: detected)
+  -h, --help                Shows this text
+`;
+
+function detectRepository(directory: string): string | undefined {
+	if (process.env.GITHUB_REPOSITORY) return process.env.GITHUB_REPOSITORY;
+	try {
+		const url = execFileSync('git', ['remote', 'get-url', 'origin'], {
+			cwd: directory,
+			encoding: 'utf8',
+			stdio: ['ignore', 'pipe', 'ignore'],
+		});
+		return url.trim().match(/github\.com[:/](.+?\/.+?)(?:\.git)?\/?$/)?.[1];
+	} catch {
+		return undefined;
+	}
+}
+
+async function main() {
+	const { values, positionals } = parseArgs({
+		allowPositionals: true,
+		options: {
+			out: { type: 'string', short: 'o', default: 'dist' },
+			theme: { type: 'string', short: 't' },
+			repository: { type: 'string', short: 'r' },
+			help: { type: 'boolean', short: 'h' },
+		},
+	});
+	const [command, folder = '.'] = positionals;
+	if (values.help || command !== 'build') {
+		console.log(HELP);
+		if (!values.help) process.exitCode = 1;
+		return;
+	}
+
+	const directory = path.resolve(folder);
+	const out = path.resolve(values.out);
+	const { links, theme } = await build({
+		directory,
+		out,
+		theme: values.theme,
+		repository: values.repository ?? detectRepository(directory),
+	});
+	console.log(
+		`${links} links, theme ${theme}: ${path.join(out, 'index.html')}`,
+	);
+	if (links === 0) {
+		console.error('No links were found in the list. Is it written in HTML?');
+		process.exitCode = 1;
+	}
+}
+
+main().catch((error: Error) => {
+	console.error(error.message);
+	process.exitCode = 1;
+});

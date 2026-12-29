@@ -1,0 +1,57 @@
+{
+	"name": "awwwesome",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Turns an awesome list into a website",
+	"license": "MIT",
+	"type": "module",
+	"bin": {
+		"awwwesome": "./dist/cli.js"
+	},
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"engines": {
+		"node": ">=20"
+	},
+	"scripts": {
+		"build": "tsup",
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check .",
+		"preview": "tsup && node scripts/preview.mjs",
+		"app": "vite app",
+		"app:build": "vite build app"
+	},
+	"dependencies": {
+		"@awesome-pages/parser": "link:../parser",
+		"@fontsource-variable/archivo": "^6.0.1",
+		"@fontsource-variable/inter": "^6.0.1",
+		"@fontsource-variable/jetbrains-mono": "^6.0.1",
+		"@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+		"yaml": "^2.9.1",
+		"zod": "^3.25.76"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.3.2",
+		"@types/jsdom": "^30.0.0",
+		"@types/node": "^22.20.8",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.4.0",
+		"esbuild": "^0.28.2",
+		"jsdom": "^31.3.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"tsup": "^9.0.0",
+		"typescript": "^5.9.3",
+		"vite": "^8.4.6",
+		"vitest": "^5.1.2"
+	}
+}

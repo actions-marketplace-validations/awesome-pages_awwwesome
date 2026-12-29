@@ -1,0 +1,55 @@
+// Builds the example in every theme and serves them side by side
+import { execFileSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import path from 'node:path';
+
+const PORT = 5300;
+const folder = process.argv[2] ?? 'examples/awesome-seo';
+const repository = process.argv[3] ?? 'teles/awesome-seo';
+const themes = ['classic', 'guide', 'terminal', 'poster'];
+const out = path.resolve('preview');
+
+for (const theme of themes) {
+	execFileSync(
+		process.execPath,
+		[
+			'dist/cli.js',
+			'build',
+			folder,
+			'-t',
+			theme,
+			'-r',
+			repository,
+			'-o',
+			path.join(out, theme),
+		],
+		{ stdio: 'inherit' },
+	);
+}
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.woff2': 'font/woff2' };
+createServer(async (request, response) => {
+	const { pathname } = new URL(request.url, 'http://localhost');
+	if (pathname === '/') {
+		response.writeHead(302, { location: `/${themes[0]}/` }).end();
+		return;
+	}
+	const file = path.join(
+		out,
+		pathname.endsWith('/') ? `${pathname}index.html` : pathname,
+	);
+	try {
+		if (!file.startsWith(out)) throw new Error('outside');
+		const content = await readFile(file);
+		response
+			.writeHead(200, {
+				'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream',
+			})
+			.end(content);
+	} catch {
+		response.writeHead(404).end('Not found');
+	}
+}).listen(PORT, '127.0.0.1', () => {
+	for (const theme of themes) console.log(`http://127.0.0.1:${PORT}/${theme}/`);
+});

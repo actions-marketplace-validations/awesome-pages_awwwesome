@@ -1,0 +1,57 @@
+import { type ConfigDraft, writeConfig } from '../../src';
+import type { List } from './list';
+
+/** What is being chosen. Unlike ConfigDraft, every field has a value. */
+export interface Draft {
+	title: string;
+	description: string;
+	markers: { symbol: string; label: string }[];
+	hide: string[];
+	theme: string;
+	settings: Record<string, unknown>;
+}
+
+export function startDraft(list: List): Draft {
+	const { existing } = list;
+	const markers = existing?.markers ?? list.markers;
+	return {
+		title: existing?.title ?? list.title,
+		description: existing?.description ?? list.description,
+		markers: Object.entries(markers).map(([symbol, label]) => ({
+			symbol,
+			label: label === symbol ? '' : label,
+		})),
+		hide: existing?.hide ?? list.hidden,
+		theme: existing?.theme ?? 'classic',
+		settings: existing?.settings ?? {},
+	};
+}
+
+const same = (a: string[], b: string[]) =>
+	a.length === b.length && a.every((value) => b.includes(value));
+
+/** The file for the repository, which is also what the preview is made from. */
+export function draftToYaml(draft: Draft, list: List): string {
+	const isLabeled = draft.markers.some(({ label }) => label.trim());
+	const config: ConfigDraft = {
+		source: list.path,
+		title: differs(draft.title, list.title),
+		description: differs(draft.description, list.description),
+		// Naming one symbol makes the parser look only for the ones in the file
+		markers: isLabeled
+			? Object.fromEntries(
+					draft.markers.map(({ symbol, label }) => [
+						symbol,
+						label.trim() || symbol,
+					]),
+				)
+			: undefined,
+		hide: same(draft.hide, list.hidden) ? undefined : draft.hide,
+		theme: draft.theme,
+		settings: draft.settings,
+	};
+	return writeConfig(config);
+}
+
+const differs = (value: string, standard: string) =>
+	value.trim() && value.trim() !== standard ? value.trim() : undefined;
