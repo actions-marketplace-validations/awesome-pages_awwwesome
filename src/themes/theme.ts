@@ -1,4 +1,5 @@
 import type { ZodRawShape } from 'zod';
+import type { FontName } from '../fonts';
 import type { Html } from '../html';
 import type { Settings } from '../settings';
 import type { Site } from '../site';
@@ -12,6 +13,8 @@ export interface Theme<Extras = unknown> {
 	extras: ZodRawShape;
 	/** Main background in each mode, to keep the chosen color readable */
 	surfaces: { light: string; dark: string };
+	/** Font of the titles, when it is not the chosen one. Used as --display */
+	display?: FontName;
 	css: string;
 	render(site: Site, settings: Settings & Extras): Html;
 }

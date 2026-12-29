@@ -33,8 +33,10 @@ export async function renderSite(
 	const site = toSite(domain, settings, { title, description });
 
 	const { color } = settings;
+	const fonts = [...new Set([settings.font, theme.display ?? settings.font])];
 	const variables = [
 		`--font:${FONTS[settings.font].stack}`,
+		`--display:${FONTS[theme.display ?? settings.font].stack}`,
 		`--accent:${color}`,
 		`--on-accent:${textOn(color)}`,
 		`--accent-ink:light-dark(${readable(color, theme.surfaces.light)},${readable(color, theme.surfaces.dark)})`,
@@ -49,7 +51,7 @@ export async function renderSite(
 ${seoTags(site, url)}
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(icon)}">
 <script>${raw(head)}</script>
-<style>${raw(fontFaces(settings.font, fontsBase) + baseCss)}:root{${raw(variables)}}${raw(theme.css)}</style>
+<style>${raw(fonts.map((font) => fontFaces(font, fontsBase)).join('') + baseCss)}:root{${raw(variables)}}${raw(theme.css)}</style>
 </head>
 <body>
 ${theme.render(site, settings)}
@@ -61,7 +63,7 @@ ${exportDialog(site)}
 
 	return {
 		html: page.value,
-		fonts: fontFiles(settings.font),
+		fonts: fonts.flatMap(fontFiles),
 		links: site.items.length,
 	};
 }

@@ -247,7 +247,7 @@ describe('themes that open one section at a time', () => {
 	const open = (document: Document) =>
 		[...document.querySelectorAll('[data-active]')].map(({ id }) => id);
 
-	it.each(['columns', 'wada', 'desktop'])(
+	it.each(['columns', 'wada', 'desktop', 'arcade'])(
 		'should do it in %s',
 		async (name) => {
 			const document = await page(`theme: { name: ${name} }`);
@@ -265,6 +265,35 @@ describe('themes that open one section at a time', () => {
 			expect(open(document)).toEqual([tools]);
 		},
 	);
+});
+
+it('should move the cursor of the arcade with the keyboard', async () => {
+	const document = await page('theme: { name: arcade }');
+	const { KeyboardEvent } = document.defaultView as unknown as {
+		KeyboardEvent: typeof globalThis.KeyboardEvent;
+	};
+	const selected = () =>
+		document.querySelector<HTMLElement>('[data-selected]')?.dataset.name;
+
+	expect(selected()).toBe('Zed');
+	document.body.dispatchEvent(
+		new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
+	);
+	expect(selected()).toBe('Ace');
+	expect(document.activeElement?.textContent).toBe('Ace');
+	document.querySelectorAll<HTMLElement>('[data-open]')[1]?.click();
+	expect(selected()).toBe('Blog');
+});
+
+it('should bring the font of the titles besides the chosen one', async () => {
+	const { fonts, html } = await renderSite(
+		LIST,
+		readConfig('theme: { name: arcade, font: inter }'),
+		SOURCE,
+	);
+	const paths = fonts.map(({ path }) => path).join();
+	expect(paths).toMatch(/inter.*press-start-2p/);
+	expect(html).toContain("--display:'Press Start 2P'");
 });
 
 it('should sort by the columns of the table', async () => {

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { commonSettings, type Settings } from '../settings';
+import { arcade } from './arcade';
 import { bento } from './bento';
 import { board } from './board';
 import { classic } from './classic';
@@ -28,6 +29,7 @@ export const themes = [
 	minimal,
 	swiss,
 	desktop,
+	arcade,
 ] as Theme[];
 
 export function findTheme(name: string): Theme {

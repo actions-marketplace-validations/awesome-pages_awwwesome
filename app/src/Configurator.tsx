@@ -17,6 +17,7 @@ const FONTS: Record<string, string> = {
 	'plus-jakarta-sans': 'Plus Jakarta Sans',
 	'jetbrains-mono': 'JetBrains Mono',
 	archivo: 'Archivo',
+	'press-start-2p': 'Press Start 2P',
 };
 
 export function Configurator({

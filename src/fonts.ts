@@ -13,13 +13,17 @@ export const FONTS = {
 	tahoma: { stack: 'Tahoma, Verdana, Geneva, sans-serif' },
 	inter: {
 		stack: `'Inter', ${SANS}`,
-		files: { package: 'inter', prefix: 'inter', suffix: 'wght-normal' },
+		files: {
+			package: '@fontsource-variable/inter',
+			prefix: 'inter',
+			suffix: 'wght-normal',
+		},
 		descriptors: 'font-weight:100 900',
 	},
 	'plus-jakarta-sans': {
 		stack: `'Plus Jakarta Sans', ${SANS}`,
 		files: {
-			package: 'plus-jakarta-sans',
+			package: '@fontsource-variable/plus-jakarta-sans',
 			prefix: 'plus-jakarta-sans',
 			suffix: 'wght-normal',
 		},
@@ -28,7 +32,7 @@ export const FONTS = {
 	'jetbrains-mono': {
 		stack: "'JetBrains Mono', ui-monospace, monospace",
 		files: {
-			package: 'jetbrains-mono',
+			package: '@fontsource-variable/jetbrains-mono',
 			prefix: 'jetbrains-mono',
 			suffix: 'wght-normal',
 		},
@@ -36,8 +40,21 @@ export const FONTS = {
 	},
 	archivo: {
 		stack: `'Archivo', ${SANS}`,
-		files: { package: 'archivo', prefix: 'archivo', suffix: 'standard-normal' },
+		files: {
+			package: '@fontsource-variable/archivo',
+			prefix: 'archivo',
+			suffix: 'standard-normal',
+		},
 		descriptors: 'font-weight:100 900;font-stretch:62% 125%',
+	},
+	'press-start-2p': {
+		stack: "'Press Start 2P', ui-monospace, monospace",
+		files: {
+			package: '@fontsource/press-start-2p',
+			prefix: 'press-start-2p',
+			suffix: '400-normal',
+		},
+		descriptors: 'font-weight:400',
 	},
 } satisfies Record<string, Font>;
 
@@ -67,7 +84,7 @@ export function fontFiles(name: FontName): FontFile[] {
 		const file = `${files.prefix}-${script}-${files.suffix}.woff2`;
 		return {
 			path: `fonts/${file}`,
-			module: `@fontsource-variable/${files.package}/files/${file}`,
+			module: `${files.package}/files/${file}`,
 			range,
 		};
 	});

@@ -346,9 +346,10 @@
 		for (const group of groups) if (group.id) observer.observe(group);
 	}
 
-	// List with a panel that details the selected item
+	// List with a selected item that the keyboard moves, and its details in a
+	// panel if there is one
 	const pane = one('[data-pane]');
-	if (pane) {
+	if (pane || one('[data-cursor]')) {
 		let selected = null;
 		const shownItems = () =>
 			items
@@ -363,9 +364,10 @@
 			if (element === selected) return;
 			selected?.removeAttribute('data-selected');
 			selected = element;
-			pane.replaceChildren();
+			pane?.replaceChildren();
 			if (!element) return;
 			element.setAttribute('data-selected', '');
+			if (!pane) return;
 			const template = element.querySelector('[data-detail]');
 			pane.append(...template.cloneNode(true).childNodes);
 		};

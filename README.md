@@ -48,13 +48,14 @@ theme:
 | `minimal` | Only text and blue links, like the first pages of the web |
 | `swiss` | A strict grid with heavy type and numbered sections |
 | `desktop` | A computer of the nineties: folders, windows and a taskbar |
+| `arcade` | An 8-bit game where each section is a level |
 
 These settings mean the same in every theme, and each theme has its own defaults:
 
 | Setting | Values |
 | --- | --- |
 | `color` | A hexadecimal color, between quotes |
-| `font` | `system`, `serif`, `tahoma`, `inter`, `plus-jakarta-sans`, `jetbrains-mono`, `archivo` |
+| `font` | `system`, `serif`, `tahoma`, `inter`, `plus-jakarta-sans`, `jetbrains-mono`, `archivo`, `press-start-2p` |
 | `mode` | `light`, `dark`, `auto` |
 | `groupBy` | `section`, `marker`, `none` |
 | `sortBy` | `original`, `name` |
