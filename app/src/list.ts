@@ -5,16 +5,21 @@ import {
 } from '@awesome-pages/parser/core';
 import { parse } from 'yaml';
 import { type ConfigDraft, readConfig } from '../../src';
+import { isRemote, isWebPage, toRaw } from '../../src/remote';
+import type { Address, Place } from './address';
 import { CONFIG_FILE, findBranch } from './github';
+import { ListProblem } from './problem';
 
 /** A list ready to be configured, wherever it came from. */
 export interface List {
 	markdown: string;
 	/** For the parser, such as "github:owner/repository@HEAD:README.md" */
 	source: string;
-	/** Name of the file with the list */
+	/** The file with the list: a path in the repository or a full address */
 	path: string;
-	/** "owner/repository", or null for bookmarks */
+	/** Where it was loaded from, or null for bookmarks */
+	address: string | null;
+	/** "owner/repository", or null when the list is not on GitHub */
 	repository: string | null;
 	/** Where the file goes, when there is a repository */
 	branch?: string;
@@ -32,65 +37,228 @@ export interface List {
 	notice?: string;
 }
 
-/** Accepts an address of GitHub or just "owner/repository". */
-export function readRepository(input: string): string | null {
-	const match = input
-		.trim()
-		.match(
-			/^(?:(?:https?:\/\/)?(?:www\.)?github\.com\/|git@github\.com:)?([\w-]+\/[\w.-]+?)(?:\.git)?(?:[/?#].*)?$/i,
-		);
-	return match?.[1] ?? null;
-}
+const raw = (repository: string, { ref, path }: Place) =>
+	`https://raw.githubusercontent.com/${[repository, ref, path]
+		.map((part) => part.split('/').map(encodeURIComponent).join('/'))
+		.join('/')}`;
 
-async function fetchText(url: string, accept?: string) {
-	const response = await fetch(url, accept ? { headers: { accept } } : {});
-	return response.ok ? response.text() : null;
-}
-
-export async function loadRepository(repository: string): Promise<List> {
-	const raw = `https://raw.githubusercontent.com/${repository}/HEAD/`;
-	let path = 'README.md';
-	let markdown = await fetchText(raw + path);
-	if (markdown === null) {
-		// Another name or folder: only the API knows which
-		const answer = await fetch(
-			`https://api.github.com/repos/${repository}/readme`,
-		);
-		if (answer.status === 403 || answer.status === 429) {
-			throw new Error(
-				'GitHub is limiting requests from your network. Try again in a few minutes.',
-			);
-		}
-		if (!answer.ok) {
-			throw new Error(
-				`No README was found in ${repository}. Is the repository public?`,
-			);
-		}
-		path = (await answer.json()).path;
-		markdown = await fetchText(raw + path);
-	}
-	if (markdown === null) throw new Error('The README could not be downloaded.');
-
-	const [described, yaml, branch] = await Promise.all([
-		describeList(
-			markdown,
-			`github:${repository}@HEAD:${path}`,
-			path,
-			repository,
-		),
-		fetchText(raw + CONFIG_FILE).catch(() => null),
-		findBranch(repository),
-	]);
-	const list = { ...described, branch, hasFile: yaml !== null };
-	if (!yaml) return list;
+async function request(url: string) {
 	try {
-		return { ...list, existing: readDraft(yaml) };
+		return await fetch(url);
+	} catch {
+		const { host } = new URL(url);
+		throw new ListProblem(
+			'download',
+			host.endsWith('github.com') || host.endsWith('githubusercontent.com')
+				? 'GitHub did not answer. Check your connection and try again.'
+				: `${host} did not answer, or does not let other websites read its files. A file on GitHub always works.`,
+		);
+	}
+}
+
+/** The text of a file, or null if it does not exist. */
+async function fetchText(url: string) {
+	const response = await request(url);
+	if (response.ok) return response.text();
+	if (response.status === 404 || response.status === 410) return null;
+	throw new ListProblem(
+		'download',
+		response.status === 429
+			? 'There were too many requests from your network. Try again in a few minutes.'
+			: `${new URL(url).host} answered with error ${response.status}.`,
+	);
+}
+
+async function askGitHub(path: string) {
+	const answer = await request(`https://api.github.com/repos/${path}`);
+	if (answer.status === 403 || answer.status === 429) {
+		throw new ListProblem(
+			'download',
+			'GitHub is limiting requests from your network. Try again in a few minutes.',
+		);
+	}
+	return answer.ok ? answer.json() : null;
+}
+
+interface Found extends Place {
+	markdown: string;
+}
+
+async function findFile(
+	repository: string,
+	places: Place[],
+): Promise<Found | null> {
+	for (const place of places) {
+		const markdown = await fetchText(raw(repository, place));
+		if (markdown !== null) return { ...place, markdown };
+	}
+	return null;
+}
+
+async function findReadme(
+	repository: string,
+	folders: Place[],
+): Promise<Found | null> {
+	const usual = folders.map(({ ref, path }) => ({
+		ref,
+		path: path ? `${path.replace(/\/$/, '')}/README.md` : 'README.md',
+	}));
+	const found = await findFile(repository, usual);
+	if (found) return found;
+	// Another name, such as readme.md: only the API knows which
+	for (const { ref, path } of folders) {
+		const folder = path.split('/').map(encodeURIComponent).join('/');
+		const readme = await askGitHub(
+			`${repository}/readme/${folder}?ref=${encodeURIComponent(ref)}`,
+		);
+		if (readme) return findFile(repository, [{ ref, path: readme.path }]);
+	}
+	return null;
+}
+
+/** Says what is missing: the repository, the file or the README. */
+async function explainMissing(
+	repository: string,
+	{ path }: Place,
+	isFile: boolean,
+) {
+	const exists = await askGitHub(repository);
+	return new ListProblem(
+		'missing',
+		!exists
+			? `The repository ${repository} does not exist or is private.`
+			: isFile
+				? `The repository ${repository} exists, but the file ${path} does not. Check the branch and the name, including capital letters.`
+				: path
+					? `There is no README in the folder ${path} of ${repository}. Use the address of the .md file.`
+					: `The repository ${repository} has no README. Use the address of the .md file.`,
+	);
+}
+
+export async function loadList(address: Address): Promise<List> {
+	return 'url' in address ? loadUrl(address.url) : loadFromGitHub(address);
+}
+
+async function loadUrl(url: string): Promise<List> {
+	const markdown = await fetchText(url);
+	if (markdown === null) {
+		throw new ListProblem(
+			'missing',
+			`${new URL(url).host} answered that this file does not exist.`,
+		);
+	}
+	return { ...(await describeList(markdown, url, url)), address: url };
+}
+
+async function loadFromGitHub({
+	id,
+	repository,
+	isFile,
+	places: possible,
+}: Extract<Address, { repository: string }>): Promise<List> {
+	const places = await settle(repository, possible);
+	const [first] = places;
+	if (!first) throw new Error('An address always has a place');
+
+	// Without a file or folder in the address, the repository says which it is
+	const isRoot = first.path === '';
+	const rootFile = isRoot ? await readExisting(repository, first.ref) : null;
+	const chosen = rootFile?.draft?.source;
+	if (chosen && isRemote(chosen)) {
+		const url = toRaw(chosen);
+		const list = await loadUrl(url);
+		return withFile(
+			{ ...list, path: chosen, address: id, repository },
+			await branchOf(repository, first.ref),
+			rootFile,
+		);
+	}
+
+	const wanted = chosen ? [{ ref: first.ref, path: chosen }] : places;
+	const isExact = isFile || chosen !== undefined;
+	const found = isExact
+		? await findFile(repository, wanted)
+		: await findReadme(repository, wanted);
+	if (!found) {
+		throw await explainMissing(repository, wanted[0] ?? first, isExact);
+	}
+
+	const [described, file, branch] = await Promise.all([
+		describeList(
+			found.markdown,
+			`github:${repository}@${found.ref}:${found.path}`,
+			found.path,
+		),
+		rootFile ?? readExisting(repository, found.ref),
+		branchOf(repository, found.ref),
+	]);
+	return withFile({ ...described, address: id, repository }, branch, file);
+}
+
+const COMMIT = /^[0-9a-f]{40}$/;
+
+/** In "feat/x/list.md", only GitHub knows where the name of the branch ends. */
+async function settle(repository: string, places: Place[]): Promise<Place[]> {
+	const [first] = places;
+	if (!first || places.length === 1) return places;
+	if (/^(?:main|master)$/.test(first.ref) || COMMIT.test(first.ref)) {
+		return [first];
+	}
+	const answer = await askGitHub(
+		`${repository}/git/matching-refs/heads/${encodeURIComponent(first.ref)}`,
+	).catch(() => null);
+	const branches: { ref: string }[] = answer ?? [];
+	const real = places.find(({ ref }) =>
+		branches.some((branch) => branch.ref === `refs/heads/${ref}`),
+	);
+	return [real ?? first];
+}
+
+/** A commit cannot receive files, so they go to the main branch. */
+const branchOf = (repository: string, ref: string) =>
+	ref === 'HEAD' || COMMIT.test(ref) ? findBranch(repository) : ref;
+
+interface Existing {
+	draft?: ConfigDraft;
+	problem?: string;
+}
+
+/** The configuration that is in the repository, or null without one. */
+async function readExisting(
+	repository: string,
+	ref: string,
+): Promise<Existing | null> {
+	const yaml = await fetchText(
+		raw(repository, { ref, path: CONFIG_FILE }),
+	).catch(() => null);
+	if (yaml === null) return null;
+	try {
+		return { draft: readDraft(yaml) };
 	} catch (error) {
+		return { problem: (error as Error).message };
+	}
+}
+
+function withFile(list: List, branch: string, file: Existing | null): List {
+	const base = { ...list, branch, hasFile: file !== null };
+	if (file?.problem) {
 		return {
-			...list,
-			notice: `The awwwesome.yml of this repository has a problem and was ignored. ${(error as Error).message}`,
+			...base,
+			notice: `The awwwesome.yml of this repository has a problem and was ignored. ${file.problem}`,
 		};
 	}
+	if (!file?.draft) return base;
+	const current = file.draft.source ?? 'README.md';
+	const isSame = file.draft.source
+		? current === list.path
+		: /^readme\.md$/i.test(list.path);
+	if (!isSame) {
+		return {
+			...base,
+			notice: `This repository already has a site made from ${current}. Updating its awwwesome.yml changes the site to ${list.path}.`,
+		};
+	}
+	return { ...base, existing: file.draft };
 }
 
 /** The opposite of writeConfig. Throws when the file is not valid. */
@@ -120,8 +288,8 @@ export async function describeList(
 	markdown: string,
 	source: string,
 	path = 'README.md',
-	repository: string | null = null,
 ): Promise<List> {
+	checkContent(markdown, path);
 	const standard = SiteConfigV1Schema.parse({}).read;
 	const [everything, shown] = await Promise.all([
 		parseMarkdown(markdown, { source, read: { hide: [] } }),
@@ -129,8 +297,11 @@ export async function describeList(
 	]);
 	const links = shown.items.filter(({ url }) => url).length;
 	if (links === 0) {
-		throw new Error(
-			'No links were found in this list. Lists written in HTML are not supported yet.',
+		throw new ListProblem(
+			'content',
+			/<(?:a|li|td)[\s>]/i.test(markdown)
+				? 'Its links are written in HTML, and only lists in Markdown are supported for now.'
+				: 'It has no list of links. Each link must be an item, such as “- [Name](https://example.com) - Description”.',
 		);
 	}
 
@@ -149,7 +320,8 @@ export async function describeList(
 		markdown,
 		source,
 		path,
-		repository,
+		address: null,
+		repository: null,
 		links,
 		sections,
 		title: shown.meta.title ?? '',
@@ -162,6 +334,20 @@ export async function describeList(
 			)
 			.map(({ title }) => title),
 	};
+}
+
+const OTHER_FORMATS =
+	/\.(rst|adoc|asciidoc|org|textile|html?|json|ya?ml|csv|xml|pdf|png|jpe?g)(?:[?#].*)?$/i;
+
+/** Finds out why a file is not Markdown, before looking for links in it. */
+function checkContent(text: string, path: string) {
+	const format = path.match(OTHER_FORMATS)?.[1];
+	const reason = isWebPage(text)
+		? 'It is a web page, not a Markdown file. If the page shows the file, use the address of its “Raw” button.'
+		: format || text.includes('\0')
+			? `Only Markdown is supported, and this is ${format ? `a .${format.toLowerCase()} file` : 'another kind of file'}.`
+			: text.trim() === '' && 'It is empty.';
+	if (reason) throw new ListProblem('content', reason);
 }
 
 const MAX_MARKERS = 12;

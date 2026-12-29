@@ -61,9 +61,9 @@ export function Configurator({
 			<header className="bar top">
 				<Brand />
 				<div className="origin">
-					<span className="mono">{list.repository ?? 'Your bookmarks'}</span>
-					<a href={list.repository ? '#/' : '#/import'}>
-						{list.repository ? 'Change' : 'Edit list'}
+					<span className="mono">{list.address ?? 'Your bookmarks'}</span>
+					<a href={list.address ? '#/' : '#/import'}>
+						{list.address ? 'Change' : 'Edit list'}
 					</a>
 					<span className="soft">
 						{list.links} links in {list.sections.length} sections
@@ -76,7 +76,7 @@ export function Configurator({
 						aria-expanded={isFileOpen}
 						onClick={() => setIsFileOpen(!isFileOpen)}
 					>
-						{list.repository ? 'See the file' : 'Get the files'}
+						{list.address ? 'See the file' : 'Get the files'}
 					</button>
 					<AddButton
 						list={list}
@@ -354,7 +354,9 @@ function AddButton({
 	);
 }
 
-const instructions = ({ repository, hasFile }: List) => {
+const instructions = ({ address, repository, hasFile }: List) => {
+	if (!repository && address)
+		return 'Save this file in a repository of yours. The site reads the list from its address, so it can stay where it is.';
 	if (!repository)
 		return 'Save both files in the same folder of your repository.';
 	return hasFile
@@ -393,8 +395,15 @@ function FilePanel({
 			</div>
 			<pre>{yaml}</pre>
 			<p className="soft">
-				{instructions(list)} The GitHub Action that publishes the site is on its
-				way.
+				{instructions(list)} Then{' '}
+				<a
+					href="https://github.com/awesome-pages/awwwesome#publish-your-list"
+					target="_blank"
+					rel="noopener"
+				>
+					add the GitHub Action
+				</a>{' '}
+				that publishes the site.
 			</p>
 			<div className="actions">
 				<button
@@ -404,7 +413,7 @@ function FilePanel({
 				>
 					Download
 				</button>
-				{!list.repository && (
+				{!list.address && (
 					<button
 						type="button"
 						className="button"

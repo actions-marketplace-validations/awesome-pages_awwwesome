@@ -1,30 +1,30 @@
 import { type DragEvent, type FormEvent, useState } from 'react';
 import { themes } from '../../src';
 import { type Collection, readBookmarks } from './bookmarks';
-import { Brand, ModeToggle } from './parts';
+import { Brand, ModeToggle, Problem } from './parts';
 
 export const titleOf = (name: string) => name[0]?.toUpperCase() + name.slice(1);
 
 export function Start({
-	onRepository,
+	onAddress,
 	onBookmarks,
 }: {
-	onRepository(input: string): Promise<void>;
+	onAddress(input: string): Promise<void>;
 	onBookmarks(collection: Collection): void;
 }) {
 	const [address, setAddress] = useState('');
 	const [isLoading, setIsLoading] = useState(false);
 	const [isOver, setIsOver] = useState(false);
-	const [problem, setProblem] = useState<{ of: string; text: string }>();
+	const [problem, setProblem] = useState<{ of: string; error: Error }>();
 
 	const load = async (event: FormEvent) => {
 		event.preventDefault();
 		setIsLoading(true);
 		setProblem(undefined);
 		try {
-			await onRepository(address);
+			await onAddress(address);
 		} catch (error) {
-			setProblem({ of: 'repository', text: (error as Error).message });
+			setProblem({ of: 'address', error: error as Error });
 		}
 		setIsLoading(false);
 	};
@@ -41,7 +41,9 @@ export function Start({
 		} catch (error) {
 			setProblem({
 				of: 'bookmarks',
-				text: `${(error as Error).message} Export it from your browser as HTML and try again.`,
+				error: new Error(
+					`${(error as Error).message} Export it from your browser as HTML and try again.`,
+				),
 			});
 		}
 	};
@@ -53,11 +55,7 @@ export function Start({
 	};
 
 	const message = (of: string) =>
-		problem?.of === of && (
-			<p className="problem" role="alert">
-				{problem.text}
-			</p>
-		);
+		problem?.of === of && <Problem error={problem.error} />;
 
 	return (
 		<>
@@ -75,10 +73,10 @@ export function Start({
 				<div className="ways">
 					<form className="panel" onSubmit={load}>
 						<h2>
-							<label htmlFor="repository">From a GitHub repository</label>
+							<label htmlFor="address">From a list you have</label>
 						</h2>
 						<input
-							id="repository"
+							id="address"
 							className="input mono"
 							value={address}
 							onChange={(event) => setAddress(event.target.value)}
@@ -88,15 +86,15 @@ export function Start({
 							spellCheck={false}
 							required
 						/>
-						{message('repository')}
+						{message('address')}
 						<div className="bar end">
-							<span className="soft">Reads the public README</span>
+							<span className="soft">A repository, a folder or a .md file</span>
 							<button
 								type="submit"
 								className="button primary"
 								disabled={isLoading}
 							>
-								{isLoading ? 'Loading…' : 'Load README'}
+								{isLoading ? 'Loading…' : 'Load list'}
 							</button>
 						</div>
 					</form>

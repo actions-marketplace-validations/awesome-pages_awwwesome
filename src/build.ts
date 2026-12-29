@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readConfig } from './config';
 import type { FontFile } from './fonts';
+import { isRemote, isWebPage, toRaw } from './remote';
 import { renderSite } from './render';
 import { seoFiles, toAddress } from './seo';
 
@@ -34,35 +35,60 @@ export interface BuildOptions {
 	out: string;
 	/** "owner/repository", for the links to GitHub */
 	repository?: string;
+	/** Where the directory is in the repository, if it is not the root */
+	folder?: string;
 	/** Used instead of the one in the configuration */
 	theme?: string;
 	/** Where the site will be. Without it, there is no canonical nor sitemap */
 	url?: string;
 }
 
+async function readList(
+	directory: string,
+	file: string,
+	repository?: string,
+	folder = '',
+) {
+	const list = path.join(directory, file);
+	const markdown = await readFile(list, 'utf8').catch(() => {
+		throw new Error(`source: the list ${list} could not be read`);
+	});
+	const place = path.posix.join(folder, file);
+	return {
+		markdown,
+		source: repository ? `github:${repository}@HEAD:${place}` : `local:${file}`,
+	};
+}
+
+async function download(url: string) {
+	const response = await fetch(url).catch(() => {
+		throw new Error(`source: ${url} did not answer`);
+	});
+	if (!response.ok) {
+		throw new Error(`source: ${url} answered with error ${response.status}`);
+	}
+	const markdown = await response.text();
+	if (isWebPage(markdown)) {
+		throw new Error(`source: ${url} is a web page, not a Markdown file`);
+	}
+	return { markdown, source: url };
+}
+
 export async function build({
 	directory,
 	out,
 	repository,
+	folder,
 	theme,
 	url,
 }: BuildOptions) {
 	const address = url ? toAddress(url) : undefined;
 	const config = readConfig(await readFirst(directory, CONFIG_FILES), theme);
-	const list = path.join(directory, config.source);
-	const markdown = await readFile(list, 'utf8').catch(() => {
-		throw new Error(`source: the list ${list} could not be read`);
-	});
+	const { markdown, source } = isRemote(config.source)
+		? await download(toRaw(config.source))
+		: await readList(directory, config.source, repository, folder);
 
-	const site = await renderSite(
-		markdown,
-		config,
-		repository
-			? `github:${repository}@HEAD:${config.source}`
-			: `local:${config.source}`,
-		undefined,
-		address,
-	);
+	const site = await renderSite(markdown, config, source, undefined, address);
 
 	await mkdir(out, { recursive: true });
 	await writeFile(path.join(out, 'index.html'), site.html);

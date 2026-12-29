@@ -212,6 +212,9 @@ input[type="checkbox"] {
 	font-size: 0.875rem;
 	overflow-wrap: anywhere;
 }
+.problem p {
+	margin: 0;
+}
 .actions {
 	display: flex;
 	flex-wrap: wrap;

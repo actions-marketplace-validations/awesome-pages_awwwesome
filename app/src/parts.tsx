@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useState } from 'react';
+import { ListProblem } from './problem';
 
 export function Brand() {
 	return (
@@ -103,5 +104,14 @@ export function Segmented<Value extends string>({
 				))}
 			</div>
 		</fieldset>
+	);
+}
+
+export function Problem({ error }: { error: Error }) {
+	return (
+		<div className="problem" role="alert">
+			{error instanceof ListProblem && <b>{error.title}</b>}
+			<p>{error.message}</p>
+		</div>
 	);
 }

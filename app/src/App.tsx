@@ -1,14 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
+import { readAddress } from './address';
 import { Configurator } from './Configurator';
 import { type Draft, startDraft } from './draft';
 import { type Bookmarks, Import } from './Import';
-import {
-	describeList,
-	type List,
-	loadRepository,
-	readRepository,
-} from './list';
-import { Brand } from './parts';
+import { describeList, type List, loadList } from './list';
+import { Brand, Problem } from './parts';
 import { Start } from './Start';
 import { useSession } from './useSession';
 
@@ -32,7 +28,7 @@ interface Work {
 	draft: Draft;
 }
 
-/** Routes: "", "import", "configure" and "configure/owner/repository". */
+/** Routes: "", "import", "configure" and "configure/<address>". */
 export function App() {
 	const route = useRoute();
 	const [bookmarks, setBookmarks] = useSession<Bookmarks | null>(
@@ -40,30 +36,25 @@ export function App() {
 		null,
 	);
 	const [work, setWork] = useSession<Work | null>('work', null);
-	const [problem, setProblem] = useState('');
+	const [problem, setProblem] = useState<Error>();
 
-	const openRepository = useCallback(
+	const openAddress = useCallback(
 		async (input: string) => {
-			const repository = readRepository(input);
-			if (!repository) {
-				throw new Error(
-					'Use the address of a repository, such as github.com/teles/awesome-seo.',
-				);
-			}
-			const list = await loadRepository(repository);
+			const address = readAddress(input);
+			const list = await loadList(address);
 			setWork({ list, draft: startDraft(list) });
-			location.hash = `#/configure/${repository}`;
+			location.hash = `#/configure/${address.id}`;
 		},
 		[setWork],
 	);
 
 	const wanted = route.match(/^configure\/(.+)$/)?.[1];
-	const isMissing = wanted !== undefined && work?.list.repository !== wanted;
+	const isMissing = wanted !== undefined && work?.list.address !== wanted;
 	useEffect(() => {
 		if (!isMissing || !wanted) return;
-		setProblem('');
-		openRepository(wanted).catch((error: Error) => setProblem(error.message));
-	}, [isMissing, wanted, openRepository]);
+		setProblem(undefined);
+		openAddress(wanted).catch(setProblem);
+	}, [isMissing, wanted, openAddress]);
 
 	if (route === 'import' && bookmarks) {
 		return (
@@ -74,7 +65,7 @@ export function App() {
 					const list = await describeList(markdown, 'local:README.md');
 					// Going back to edit the list keeps what was already configured
 					const draft =
-						work && !work.list.repository
+						work && !work.list.address
 							? {
 									...work.draft,
 									title:
@@ -96,9 +87,7 @@ export function App() {
 				<Brand />
 				{problem ? (
 					<>
-						<p className="problem" role="alert">
-							{problem}
-						</p>
+						<Problem error={problem} />
 						<a href="#/">Choose another list</a>
 					</>
 				) : (
@@ -111,7 +100,7 @@ export function App() {
 	if (route.startsWith('configure') && work) {
 		return (
 			<Configurator
-				key={work.list.repository ?? 'bookmarks'}
+				key={work.list.address ?? 'bookmarks'}
 				list={work.list}
 				draft={work.draft}
 				onChange={(draft) => setWork({ ...work, draft })}
@@ -121,10 +110,10 @@ export function App() {
 
 	return (
 		<Start
-			onRepository={openRepository}
+			onAddress={openAddress}
 			onBookmarks={(collection) => {
 				// A list made from the previous file no longer matches
-				if (work && !work.list.repository) setWork(null);
+				if (work && !work.list.address) setWork(null);
 				setBookmarks({ ...collection, title: 'My awesome list' });
 				location.hash = '#/import';
 			}}

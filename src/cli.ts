@@ -19,19 +19,23 @@ Options:
   -h, --help                Shows this text
 `;
 
-function detectRepository(directory: string): string | undefined {
-	if (process.env.GITHUB_REPOSITORY) return process.env.GITHUB_REPOSITORY;
+function git(directory: string, ...args: string[]): string | undefined {
 	try {
-		const url = execFileSync('git', ['remote', 'get-url', 'origin'], {
+		return execFileSync('git', args, {
 			cwd: directory,
 			encoding: 'utf8',
 			stdio: ['ignore', 'pipe', 'ignore'],
-		});
-		return url.trim().match(/github\.com[:/](.+?\/.+?)(?:\.git)?\/?$/)?.[1];
+		}).trim();
 	} catch {
 		return undefined;
 	}
 }
+
+const detectRepository = (directory: string) =>
+	process.env.GITHUB_REPOSITORY ??
+	git(directory, 'remote', 'get-url', 'origin')?.match(
+		/github\.com[:/](.+?\/.+?)(?:\.git)?\/?$/,
+	)?.[1];
 
 async function main() {
 	const { values, positionals } = parseArgs({
@@ -59,6 +63,7 @@ async function main() {
 		theme: values.theme,
 		url: values.url,
 		repository: values.repository ?? detectRepository(directory),
+		folder: git(directory, 'rev-parse', '--show-prefix'),
 	});
 	console.log(
 		`${links} links, theme ${theme}: ${path.join(out, 'index.html')}`,

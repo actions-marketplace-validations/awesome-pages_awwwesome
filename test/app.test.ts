@@ -1,6 +1,7 @@
 import { parseMarkdown } from '@awesome-pages/parser/core';
 import { JSDOM } from 'jsdom';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { readAddress } from '../app/src/address';
 import {
 	findDuplicates,
 	isPublic,
@@ -10,12 +11,7 @@ import {
 } from '../app/src/bookmarks';
 import { draftToYaml, startDraft } from '../app/src/draft';
 import { addressToAdd } from '../app/src/github';
-import {
-	describeList,
-	readDraft,
-	readLegend,
-	readRepository,
-} from '../app/src/list';
+import { describeList, loadList, readDraft, readLegend } from '../app/src/list';
 import { readConfig, renderSite } from '../src';
 
 beforeAll(() => {
@@ -127,20 +123,210 @@ describe('bookmarks', () => {
 	});
 });
 
-describe('repositories', () => {
+describe('addresses', () => {
+	const RAW = 'https://raw.githubusercontent.com/o/r';
+
 	it.each([
 		'teles/awesome-seo',
 		'github.com/teles/awesome-seo',
 		'https://github.com/teles/awesome-seo/',
-		'https://github.com/teles/awesome-seo/blob/main/README.md?plain=1#x',
+		'https://www.github.com/teles/awesome-seo/issues/3?a=1#x',
 		'git@github.com:teles/awesome-seo.git',
-	])('should understand %s', (input) => {
-		expect(readRepository(input)).toBe('teles/awesome-seo');
+	])('should understand the repository in %s', (input) => {
+		expect(readAddress(input)).toEqual({
+			id: 'teles/awesome-seo',
+			repository: 'teles/awesome-seo',
+			isFile: false,
+			places: [{ ref: 'HEAD', path: '' }],
+		});
 	});
 
-	it.each(['', 'teles', 'https://gitlab.com/a/b', 'https://example.com'])(
-		'should refuse "%s"',
-		(input) => expect(readRepository(input)).toBeNull(),
+	it.each([
+		['o/r/docs', 'o/r/docs', false, ['HEAD:docs']],
+		['o/r/docs/list.md', 'o/r/docs/list.md', true, ['HEAD:docs/list.md']],
+		[
+			'https://github.com/o/r/tree/main/docs',
+			'o/r/tree/main/docs',
+			false,
+			['main:docs', 'main/docs:'],
+		],
+		[
+			'github.com/o/r/blob/main/a%20b/list.md?plain=1#L3',
+			'o/r/blob/main/a%20b/list.md',
+			true,
+			['main:a b/list.md', 'main/a b:list.md'],
+		],
+		[
+			`${RAW}/refs/heads/main/list.md`,
+			'o/r/blob/main/list.md',
+			true,
+			['main:list.md'],
+		],
+	])('should understand the place in %s', (input, id, isFile, places) => {
+		const address = readAddress(input);
+		if (!('places' in address)) throw new Error('not on GitHub');
+
+		expect(address).toMatchObject({ id, isFile });
+		expect(address.places.map(({ ref, path }) => `${ref}:${path}`)).toEqual(
+			places,
+		);
+		// The route is read again when the page reloads
+		expect(readAddress(id)).toEqual(address);
+	});
+
+	it('should accept files of other websites', () => {
+		expect(readAddress('example.com/a/list.md#top')).toEqual({
+			id: 'https://example.com/a/list.md',
+			url: 'https://example.com/a/list.md',
+		});
+	});
+
+	it.each([
+		'',
+		'teles',
+		'an awesome list',
+		'https://',
+		'https://example.com',
+		'https://github.com/teles',
+		'https://github.com/o/r/blob/main',
+		'ftp://example.com/list.md',
+		'javascript:alert(1)',
+		'o/r/%E0%A4%A',
+	])('should say that "%s" is not valid', (input) => {
+		expect(() => readAddress(input)).toThrow(
+			expect.objectContaining({ kind: 'address' }),
+		);
+	});
+});
+
+describe('loading', () => {
+	const RAW = 'https://raw.githubusercontent.com/o/r';
+	const API = 'https://api.github.com/repos/o/r';
+	const TEXT = '# L\n## S\n- [A](https://a.dev) - One\n- [B](b.md) - Two\n';
+
+	/** Answers with the given files, and with 404 for all the others */
+	const serve = (files: Record<string, string | number | object>) =>
+		vi.stubGlobal('fetch', async (url: string) => {
+			const file = files[url];
+			if (file === 0) throw new TypeError('Failed to fetch');
+			if (typeof file === 'number') return new Response('', { status: file });
+			if (file === undefined) return new Response('', { status: 404 });
+			return new Response(
+				typeof file === 'string' ? file : JSON.stringify(file),
+			);
+		});
+	const load = async (input: string) => loadList(readAddress(input));
+
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('should read the README of a folder and point the file to it', async () => {
+		serve({
+			[`${RAW}/main/docs/README.md`]: TEXT,
+			[API]: { default_branch: 'main' },
+		});
+		const list = await load('https://github.com/o/r/tree/main/docs');
+
+		expect(list).toMatchObject({
+			address: 'o/r/tree/main/docs',
+			repository: 'o/r',
+			branch: 'main',
+			path: 'docs/README.md',
+			source: 'github:o/r@main:docs/README.md',
+			hasFile: false,
+		});
+		expect(draftToYaml(startDraft(list), list)).toContain(
+			'source: docs/README.md',
+		);
+	});
+
+	it('should find a file in a branch with slashes', async () => {
+		serve({
+			[`${API}/git/matching-refs/heads/feat`]: [{ ref: 'refs/heads/feat/x' }],
+			[`${RAW}/feat/x/list.md`]: TEXT,
+		});
+
+		expect(await load('github.com/o/r/blob/feat/x/list.md')).toMatchObject({
+			branch: 'feat/x',
+			path: 'list.md',
+		});
+	});
+
+	it('should find a README with another name', async () => {
+		serve({
+			[`${API}/readme/docs?ref=HEAD`]: { path: 'docs/readme.markdown' },
+			[`${RAW}/HEAD/docs/readme.markdown`]: TEXT,
+		});
+
+		expect(await load('o/r/docs')).toMatchObject({
+			path: 'docs/readme.markdown',
+		});
+	});
+
+	it('should start from the list that the repository already uses', async () => {
+		serve({
+			[`${RAW}/HEAD/README.md`]: '# Not a list',
+			[`${RAW}/HEAD/awwwesome.yml`]: 'source: list.md\ntheme: {name: wada}',
+			[`${RAW}/HEAD/list.md`]: TEXT,
+		});
+
+		expect(await load('o/r')).toMatchObject({
+			path: 'list.md',
+			hasFile: true,
+			existing: { theme: 'wada' },
+		});
+	});
+
+	it('should warn when the site of the repository has another list', async () => {
+		serve({
+			[`${RAW}/HEAD/awwwesome.yml`]: 'theme: {name: wada}',
+			[`${RAW}/HEAD/list.md`]: TEXT,
+		});
+		const list = await load('o/r/list.md');
+
+		expect(list.existing).toBeUndefined();
+		expect(list.hasFile).toBe(true);
+		expect(list.notice).toContain('made from README.md');
+	});
+
+	it('should read a file of another website', async () => {
+		const url = 'https://example.com/list.md';
+		serve({ [url]: TEXT });
+		const list = await load(url);
+
+		expect(list).toMatchObject({ address: url, repository: null, path: url });
+		expect(draftToYaml(startDraft(list), list)).toContain(`source: ${url}`);
+	});
+
+	const FILE = 'https://example.com/list.md';
+	it.each([
+		['o/r', {}, 'missing', 'does not exist or is private'],
+		['o/r', { [API]: {} }, 'missing', 'has no README'],
+		['o/r/docs', { [API]: {} }, 'missing', 'no README in the folder docs'],
+		['o/r/a.md', { [API]: {} }, 'missing', 'but the file a.md does not'],
+		['o/r', { [`${API}/readme/?ref=HEAD`]: 403 }, 'download', 'limiting'],
+		[FILE, {}, 'missing', 'does not exist'],
+		[FILE, { [FILE]: 0 }, 'download', 'does not let other websites'],
+		[FILE, { [FILE]: 500 }, 'download', 'error 500'],
+		[FILE, { [FILE]: ' ' }, 'content', 'empty'],
+		[FILE, { [FILE]: '<!DOCTYPE html><p>' }, 'content', 'web page'],
+		[FILE, { [FILE]: '<a href="https://a.dev">A</a>' }, 'content', 'in HTML'],
+		[FILE, { [FILE]: '# Only text' }, 'content', 'no list of links'],
+		[
+			'https://example.com/list.rst',
+			{ 'https://example.com/list.rst': 'text' },
+			'content',
+			'a .rst file',
+		],
+	])(
+		'should explain what is wrong with %s (%j)',
+		async (input, files, kind, text) => {
+			serve(files);
+
+			await expect(load(input)).rejects.toMatchObject({
+				kind,
+				message: expect.stringContaining(text),
+			});
+		},
 	);
 });
 

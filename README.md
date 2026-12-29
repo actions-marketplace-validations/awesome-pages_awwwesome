@@ -40,6 +40,14 @@ Try it with your list at [awwwesome.pages.dev](https://awwwesome.pages.dev).
 
 From then on, every change to the list updates the site. In pull requests the site is only built, which shows problems before they are merged.
 
+The list can be any Markdown file. Say which one in `awwwesome.yml`, and add it to the `paths` of the workflow:
+
+```yaml
+source: docs/README.md # or the full address of a file, such as https://example.com/list.md
+```
+
+A list that is in another place does not start the workflow when it changes. Add a `schedule` to update the site from time to time.
+
 | Input | Meaning |
 | --- | --- |
 | `folder` | Folder with the README and `awwwesome.yml`. The root by default |
