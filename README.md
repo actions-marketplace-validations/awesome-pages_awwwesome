@@ -1,4 +1,4 @@
-# awwwesome
+# <picture><source media="(prefers-color-scheme: dark)" srcset="app/public/logo-dark.svg"><img src="app/public/logo-light.svg" alt="awwwesome" height="40"></picture>
 
 Turns the README of an awesome list into a website.
 

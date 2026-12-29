@@ -1,13 +1,26 @@
 import { type ReactNode, useEffect, useId, useState } from 'react';
+import { wordmark } from './logo';
 import { ListProblem } from './problem';
+
+const LOGO = wordmark('currentColor', [
+	'var(--cyan)',
+	'var(--pink)',
+	'var(--yellow)',
+]);
 
 export function Brand() {
 	return (
 		<a className="brand" href="#/">
-			<img src="./icon.svg" alt="" width="28" height="28" />
-			<span>
-				a<b>www</b>esome
-			</span>
+			<img src="./icon.svg" alt="awwwesome" width="32" height="32" />
+			<svg
+				viewBox={`0 0 ${LOGO.width} ${LOGO.height}`}
+				shapeRendering="crispEdges"
+				aria-hidden="true"
+			>
+				{LOGO.shapes.map(({ color, path }) => (
+					<path key={path} style={{ fill: color }} d={path} />
+				))}
+			</svg>
 		</a>
 	);
 }
