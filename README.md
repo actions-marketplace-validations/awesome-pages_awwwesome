@@ -4,7 +4,51 @@ Turns the README of an awesome list into a website.
 
 Try it with your list at [awwwesome.pages.dev](https://awwwesome.pages.dev).
 
-> Work in progress: the package is not on npm yet, and the GitHub Action that publishes the site comes next.
+## Publish your list
+
+1. Add `awwwesome.yml` beside the README. The [configurator](https://awwwesome.pages.dev) writes it for you, and without it the site uses the `classic` theme.
+2. Add `.github/workflows/site.yml`:
+
+   ```yaml
+   name: Site
+   on:
+     push:
+       branches: [main]
+       paths: [README.md, awwwesome.yml, .github/workflows/site.yml]
+     pull_request:
+       paths: [README.md, awwwesome.yml, .github/workflows/site.yml]
+     workflow_dispatch:
+
+   permissions:
+     contents: read
+     pages: write
+     id-token: write
+
+   concurrency:
+     group: site-${{ github.ref }}
+
+   jobs:
+     site:
+       runs-on: ubuntu-latest
+       environment: ${{ github.event_name != 'pull_request' && 'github-pages' || '' }}
+       steps:
+         - uses: actions/checkout@v7
+         - uses: awesome-pages/awwwesome@v0
+   ```
+
+3. In the settings of the repository, open **Pages** and choose **GitHub Actions** as the source.
+
+From then on, every change to the list updates the site. In pull requests the site is only built, which shows problems before they are merged.
+
+| Input | Meaning |
+| --- | --- |
+| `folder` | Folder with the README and `awwwesome.yml`. The root by default |
+| `url` | Address of the site, if it is not the one of GitHub Pages |
+| `deploy` | `false` only builds the site, in the folder of the output `folder`, to publish it elsewhere |
+
+## Command line
+
+> The package is not on npm yet.
 
 ```sh
 awwwesome build path/to/the/list --out dist
@@ -88,6 +132,7 @@ The list is read by [@awesome-pages/parser](https://github.com/awesome-pages/par
 ```sh
 pnpm install
 pnpm test
+pnpm build     # also writes the files of the action, which are committed
 pnpm preview   # the example in every theme, at http://127.0.0.1:5300
 ```
 
