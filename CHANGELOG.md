@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.2.0
+
+Released on 2026-12-29.
+
+### Features
+
+- lead to the settings after choosing a theme ([fb8c84f](https://github.com/awesome-pages/awwwesome/commit/fb8c84f96d8dc511fe90f53ecb74acaa86d1dd25))
+
+### Other Changes
+
+- Merge pull request #2 from awesome-pages/feat/scroll-to-settings ([e77320c](https://github.com/awesome-pages/awwwesome/commit/e77320c455def398bbfefae66d9330645ad2a3ba))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.1.0...v0.2.0)
+
 ## v0.1.0
 
 Released on 2026-12-29.
