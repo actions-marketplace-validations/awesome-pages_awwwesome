@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.8.0
+
+Released on 2026-12-30.
+
+### Features
+
+- show lists that welcome a website in the showcase (#12) ([434ea03](https://github.com/awesome-pages/awwwesome/commit/434ea0385811e18ade70f1927b29b9beb6288ea1))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.7.0...v0.8.0)
+
 ## v0.7.0
 
 Released on 2026-12-29.
