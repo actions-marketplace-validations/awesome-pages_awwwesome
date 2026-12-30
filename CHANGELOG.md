@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.12.2
+
+Released on 2026-12-30.
+
+### Bug Fixes
+
+- give the action a name that the GitHub Marketplace accepts (#18) ([613263f](https://github.com/awesome-pages/awwwesome/commit/613263ffe6fdd7e362a6382564079ad9e6686dd2))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.12.1...v0.12.2)
+
 ## v0.12.1
 
 Released on 2026-12-30.
