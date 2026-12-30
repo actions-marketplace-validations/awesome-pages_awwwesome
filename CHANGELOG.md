@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.14.0
+
+Released on 2026-12-30.
+
+### Features
+
+- add the profile theme, for a page of your own links (#21) ([74102de](https://github.com/awesome-pages/awwwesome/commit/74102de5996f01d310508f4ea8cc5a1c7c0eab5a))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.13.0...v0.14.0)
+
 ## v0.13.0
 
 Released on 2026-12-30.
