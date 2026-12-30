@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.12.0
+
+Released on 2026-12-30.
+
+### Features
+
+- show the Guide theme with a list about GitHub wikis (#16) ([c5668cf](https://github.com/awesome-pages/awwwesome/commit/c5668cfa9306615c1ef160d70a7d0f400ba52314))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.11.0...v0.12.0)
+
 ## v0.11.0
 
 Released on 2026-12-30.
