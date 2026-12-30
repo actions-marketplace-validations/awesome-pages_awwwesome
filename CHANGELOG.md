@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.13.0
+
+Released on 2026-12-30.
+
+### Features
+
+- add tags of the owner to the head of the page (#20) ([1885655](https://github.com/awesome-pages/awwwesome/commit/1885655fde46216984b9f04dc6a6673cb8c0b711))
+
+### Other Changes
+
+- docs: show the current lists in the picture of the themes (#19) ([e4b15a5](https://github.com/awesome-pages/awwwesome/commit/e4b15a56d1047a158be4aef9577b9aaa5022fe1f))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.12.2...v0.13.0)
+
 ## v0.12.2
 
 Released on 2026-12-30.
