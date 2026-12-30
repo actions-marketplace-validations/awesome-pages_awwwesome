@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.11.0
+
+Released on 2026-12-30.
+
+### Features
+
+- open a list with a chosen theme from a link (#15) ([43d26c3](https://github.com/awesome-pages/awwwesome/commit/43d26c36bfaba124efb2485a0884ab2574a8d932))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.10.0...v0.11.0)
+
 ## v0.10.0
 
 Released on 2026-12-30.
