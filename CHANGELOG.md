@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.10.0
+
+Released on 2026-12-30.
+
+### Features
+
+- draw the site with a theme written by the owner (#14) ([fdc9a5d](https://github.com/awesome-pages/awwwesome/commit/fdc9a5d2b36c2781346739476c120003e12b41a7))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.9.0...v0.10.0)
+
 ## v0.9.0
 
 Released on 2026-12-30.
