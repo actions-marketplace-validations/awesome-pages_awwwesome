@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.9.0
+
+Released on 2026-12-30.
+
+### Features
+
+- show the Swiss theme with a list about design systems (#13) ([eaf4150](https://github.com/awesome-pages/awwwesome/commit/eaf4150582e6a516a1df1dba50ece4fac4f5ac2b))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.8.0...v0.9.0)
+
 ## v0.8.0
 
 Released on 2026-12-30.
