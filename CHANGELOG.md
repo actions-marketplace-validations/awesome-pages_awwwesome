@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.12.1
+
+Released on 2026-12-30.
+
+### Bug Fixes
+
+- keep the mode of the preview when a setting changes (#17) ([4646d05](https://github.com/awesome-pages/awwwesome/commit/4646d053093a01162e36e346187717a05e55d010))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.12.0...v0.12.1)
+
 ## v0.12.0
 
 Released on 2026-12-30.
