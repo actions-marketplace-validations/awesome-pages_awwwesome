@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.17.1
+
+Released on 2026-12-31.
+
+### Bug Fixes
+
+- join the header and the trail of the dex theme (#29) ([49fa59f](https://github.com/awesome-pages/awwwesome/commit/49fa59f1e1c356f00fb7c7e016572e2993252cfd))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.17.0...v0.17.1)
+
 ## v0.17.0
 
 Released on 2026-12-31.
