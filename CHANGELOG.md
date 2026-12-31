@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.27.0
+
+Released on 2026-12-31.
+
+### Features
+
+- choose the theme in a dialog, with a preview of the list (#40) ([ccad736](https://github.com/awesome-pages/awwwesome/commit/ccad7365a866a6b2bfd7330e40d80f9b80ace58a))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.26.0...v0.27.0)
+
 ## v0.26.0
 
 Released on 2026-12-31.
