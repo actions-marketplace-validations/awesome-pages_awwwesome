@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.16.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the swatch theme, with the links as paint samples (#26) ([5f650e4](https://github.com/awesome-pages/awwwesome/commit/5f650e44a1a7e3085288761c5eaab4973d48b26f))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.15.1...v0.16.0)
+
 ## v0.15.1
 
 Released on 2026-12-31.
