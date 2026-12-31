@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.28.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the moodboard theme, with the picture of each website (#41) ([bee3150](https://github.com/awesome-pages/awwwesome/commit/bee3150c79c58287338f74653d8b8fe7b5bc71d0))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.27.0...v0.28.0)
+
 ## v0.27.0
 
 Released on 2026-12-31.
