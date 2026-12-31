@@ -624,6 +624,178 @@ it('should convert colors from and to OKLCH', () => {
 	expect(Math.abs(hueOf(vivid) - 150)).toBeLessThan(2);
 });
 
+describe('the roadmap theme', () => {
+	const ROADMAP = 'theme: { name: roadmap }';
+	const many = (name: string, amount: number) =>
+		Array.from(
+			{ length: amount },
+			(_, i) => `- [${name}${i + 1}](https://${name}${i + 1}.dev) - About it.`,
+		).join('\n');
+	const FIELD = `# My field\n## Art\n- [Own](https://own.dev)\n### Shapes\n${many('s', 8)}\n### Colors\n${many('c', 2)}\n## Sound\n${many('n', 5)}`;
+	const find = (document: Document, selector: string) =>
+		document.querySelector<HTMLElement>(selector);
+	const open = async (yaml = ROADMAP, list = FIELD) => {
+		const document = await page(yaml, list);
+		Object.assign(document.defaultView?.Element.prototype ?? {}, {
+			scrollIntoView() {},
+		});
+		return document;
+	};
+
+	it('should keep the order of the list across both sides', async () => {
+		const document = await open();
+
+		expect(names(document)).toEqual([
+			'Own',
+			...['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'],
+			...['c1', 'c2', 'n1', 'n2', 'n3', 'n4', 'n5'],
+		]);
+		const sides = [...document.querySelectorAll('.side')].map(
+			(side) => side.querySelectorAll('[data-item]').length,
+		);
+		// Without subsections, the links of the section are divided
+		expect(sides).toEqual([9, 2, 3, 2]);
+	});
+
+	it('should show the details of a link, and mark it from there', async () => {
+		const document = await open();
+		const panel = find(document, '[data-panel]');
+		expect(panel?.hidden).toBe(true);
+
+		find(document, '[data-name="s1"] [data-link]')?.click();
+		expect(panel?.hidden).toBe(false);
+		expect(find(document, '[data-panel-path]')?.textContent).toBe(
+			'Art / Shapes',
+		);
+		expect(find(document, '[data-panel-text]')?.textContent).toBe('About it.');
+		expect(find(document, '[data-panel-link]')?.getAttribute('href')).toBe(
+			'https://s1.dev',
+		);
+
+		find(document, '[data-set="done"]')?.click();
+		expect(find(document, '[data-done-total]')?.textContent).toBe('1');
+		find(document, '[data-set="skipped"]')?.click();
+		expect(find(document, '[data-done-total]')?.textContent).toBe('0');
+		expect(find(document, '[data-name="s1"]')?.dataset.progress).toBe(
+			'skipped',
+		);
+
+		find(document, '[data-panel-close]')?.click();
+		expect(panel?.hidden).toBe(true);
+		expect(document.activeElement?.textContent).toBe('s1');
+	});
+
+	it('should open what a search finds, even in a closed section', async () => {
+		const document = await open();
+		const node = find(document, '[data-node]');
+		node?.click();
+		expect(node?.getAttribute('aria-expanded')).toBe('false');
+		const diagram = find(document, '[data-diagram]');
+		expect(diagram?.hasAttribute('data-filtering')).toBe(false);
+
+		search(document, 's8');
+		expect(names(document)).toEqual(['s8']);
+		expect(diagram?.hasAttribute('data-filtering')).toBe(true);
+	});
+
+	it('should show the other links of a long box', async () => {
+		const document = await open();
+		const buttons = document.querySelectorAll<HTMLElement>('[data-more]');
+		expect(buttons).toHaveLength(1);
+		expect(buttons[0]?.textContent).toBe('+ 3 more');
+
+		buttons[0]?.click();
+		expect(buttons[0]?.textContent).toBe('Show fewer');
+	});
+
+	it('should draw a list without sections', async () => {
+		const document = await open(
+			'theme: { name: roadmap, groupBy: none }',
+			FIELD,
+		);
+		expect(names(document)).toHaveLength(16);
+		expect(find(document, '[data-fold]')).toBeNull();
+	});
+});
+
+describe('the chat theme', () => {
+	const TALKS =
+		'# My list\n## Getting started\n- [A](https://a.dev) - Text of A.\n## Audio\n- [B](https://b.dev)\n### Players\n- [C](https://c.dev)\n- [D](https://d.dev)';
+	const KEY = 'awwwesome:known:/list/';
+	const open = async (known?: string[], extras = '') => {
+		const { html } = await renderSite(
+			TALKS,
+			readConfig(`theme: { name: chat${extras} }`),
+			SOURCE,
+		);
+		return new JSDOM(html, {
+			runScripts: 'dangerously',
+			url: 'https://owner.github.io/list/',
+			pretendToBeVisual: true,
+			beforeParse(window) {
+				Object.assign(window, {
+					CSS: { escape: (text: string) => text },
+					matchMedia: () => ({ matches: true, addEventListener() {} }),
+				});
+				if (known) window.localStorage.setItem(KEY, JSON.stringify(known));
+			},
+		}).window.document;
+	};
+	const texts = (document: Document, selector: string) =>
+		[...document.querySelectorAll<HTMLElement>(selector)]
+			.filter((element) => !element.closest('[hidden]'))
+			.map(({ textContent }) => textContent);
+	const saved = (document: Document) =>
+		JSON.parse(document.defaultView?.localStorage.getItem(KEY) ?? '[]');
+
+	it('should have no news in the first visit', async () => {
+		const document = await open();
+		expect(texts(document, '[data-unread]')).toEqual([]);
+		expect(texts(document, '[data-view]')).toEqual([]);
+		expect(names(document)).toEqual(['A', 'B', 'C', 'D']);
+		expect(saved(document)).toHaveLength(4);
+	});
+
+	it('should put the news first, at the end of their conversation', async () => {
+		const document = await open([
+			'https://a.dev',
+			'https://d.dev',
+			'https://gone.dev',
+		]);
+		expect(texts(document, '.entry b')).toEqual(['Audio', 'Getting started']);
+		expect(names(document)).toEqual(['D', 'B', 'C', 'A']);
+		expect(texts(document, '.line')).toEqual(['2 new since your last visit']);
+		// It left its subsection, and says which one it was
+		expect(texts(document, '.part')).toEqual(['Players']);
+		// The conversation is open, so its news were read
+		expect(texts(document, '[data-unread]')).toEqual([]);
+		expect(saved(document)).toHaveLength(4);
+	});
+
+	it('should keep as unread what was not opened', async () => {
+		const document = await open(['https://b.dev', 'https://c.dev']);
+		expect(texts(document, '[data-unread]')).toEqual(['1']);
+		expect(texts(document, '[data-next]')[0]).toContain('Audio');
+		expect(saved(document)).not.toContain('https://d.dev');
+
+		document.querySelector<HTMLElement>('[data-view="new"]')?.click();
+		expect(names(document)).toEqual(['A', 'D']);
+	});
+
+	it('should have sets of colors', async () => {
+		const chat = async (extras?: string) =>
+			(await open(undefined, extras)).querySelector<HTMLElement>('.chat')
+				?.dataset;
+		expect(await chat()).toMatchObject({ colors: 'plum', pattern: 'doodles' });
+		expect(await chat(', pattern: none')).toMatchObject({ pattern: 'none' });
+		expect(await chat(', colors: green')).not.toHaveProperty('ownColor');
+		expect(await chat(', colors: green, color: "#123456"')).toMatchObject({
+			colors: 'green',
+			ownColor: '',
+		});
+	});
+});
+
 describe('the trail theme', () => {
 	const TRAIL = 'theme: { name: trail }';
 	const STAGES =
@@ -675,6 +847,78 @@ describe('the trail theme', () => {
 		click(document, '[data-restart]');
 		expect(textOf(document, '[data-done-total]')).toBe('0');
 		expect(next?.hidden).toBe(false);
+	});
+
+	it('should skip a stop without counting it as done', async () => {
+		const document = await page(TRAIL, STAGES);
+		click(document, '[data-next-skip]');
+
+		expect(textOf(document, '[data-next-title]')).toBe('B');
+		expect(textOf(document, '[data-done-total]')).toBe('0');
+		expect(document.querySelectorAll('[data-item][data-skipped]')).toHaveLength(
+			2,
+		);
+
+		// Marking it later is enough: it is not skipped anymore
+		click(document, '[data-done-toggle]');
+		expect(document.querySelector('[data-item][data-skipped]')).toBeNull();
+		expect(textOf(document, '[data-done-total]')).toBe('2');
+	});
+
+	it('should skip any stop, and find it again later', async () => {
+		const document = await page(TRAIL, STAGES);
+		const [, second] =
+			document.querySelectorAll<HTMLElement>('[data-skip-toggle]');
+		const shown = () =>
+			[
+				...document.querySelectorAll<HTMLElement>('[data-item]:not([hidden])'),
+			].map(({ dataset }) => dataset.name);
+		Object.assign(document.defaultView?.Element.prototype ?? {}, {
+			scrollIntoView() {},
+		});
+
+		second?.click();
+		// The next stop is another one, and it stays
+		expect(textOf(document, '[data-next-title]')).toBe('A');
+		click(document, '[data-show-skipped]');
+		expect(shown()).toEqual(['B']);
+
+		second?.click();
+		expect(document.querySelector('[data-item][data-skipped]')).toBeNull();
+		expect(shown()).toEqual(['B']);
+		click(document, '[data-state="todo"]');
+		expect(shown()).toEqual(['A', 'B', 'C', 'A again']);
+	});
+
+	it('should undo a skip made from the next stop', async () => {
+		const document = await page(TRAIL, STAGES);
+		click(document, '[data-next-skip]');
+		expect(textOf(document, '[data-undo]')).toBe('Skipped “A”. Undo');
+
+		click(document, '[data-undo] button');
+		expect(textOf(document, '[data-next-title]')).toBe('A');
+		expect(textOf(document, '[data-undo]')).toBe('');
+	});
+
+	it('should offer the skipped stops again at the summit', async () => {
+		const document = await page(TRAIL, STAGES);
+		// Not in the browser of the tests
+		Object.assign(document.defaultView?.Element.prototype ?? {}, {
+			scrollIntoView() {},
+		});
+		const back = document.querySelector<HTMLElement>('[data-unskip]');
+		click(document, '[data-next-skip]');
+		expect(back?.hidden).toBe(true);
+		click(document, '[data-next-done]');
+		click(document, '[data-next-done]');
+
+		expect(textOf(document, '[data-summit-text]')).toBe(
+			'2 stops skipped on the way',
+		);
+		expect(back?.hidden).toBe(false);
+		back?.click();
+		expect(textOf(document, '[data-next-title]')).toBe('A');
+		expect(document.activeElement?.textContent).toBe('A');
 	});
 
 	it('should have no signs when there is a single stage', async () => {

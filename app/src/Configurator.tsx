@@ -1,10 +1,13 @@
-import { type MouseEvent, useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
 	BACKGROUNDS,
 	BANDS,
 	BUTTONS,
+	CHAT_COLORS,
+	type ChatColors,
 	FONT_NAMES,
 	PALETTES,
+	PATTERNS,
 	type Settings,
 	TILES,
 	themes,
@@ -18,6 +21,8 @@ import { PublishPanel } from './Publish';
 import { Brand, CopyButton, Field, Panel, Segmented } from './parts';
 import { SectionIcons } from './SectionIcons';
 import { titleOf } from './Start';
+import { suggestThemes } from './suggest';
+import { ThemePicker } from './ThemePicker';
 
 const SWATCHES = ['#2563eb', '#0f766e', '#d97706', '#e11d48', '#7c3aed'];
 const FONTS: Record<string, string> = {
@@ -55,15 +60,20 @@ export function Configurator({
 	const theme = themes.find(({ name }) => name === draft.theme) ?? themes[0];
 	if (!theme) return null;
 
-	const settings = { ...theme.defaults, ...draft.settings } as Settings;
+	const colors = (draft.settings.colors ?? 'plum') as ChatColors;
+	const standard =
+		'colors' in theme.extras ? CHAT_COLORS[colors] : theme.defaults.color;
+	const settings = {
+		...theme.defaults,
+		...draft.settings,
+		// Choosing the standard color again leaves it undefined
+		color: draft.settings.color ?? standard,
+	} as Settings;
 	const change = (part: Partial<Draft>) => onChange({ ...draft, ...part });
 	const set = (key: string, value: unknown) =>
 		change({ settings: { ...draft.settings, [key]: value } });
 
-	/** Leads to the settings of the theme, which are below all the others. */
-	const showAppearance = ({ detail }: MouseEvent) => {
-		// Arrow keys also "click", but they are used to go through the themes
-		if (detail === 0) return;
+	const showAppearance = () => {
 		const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		appearance.current?.scrollIntoView({
 			behavior: isCalm ? 'auto' : 'smooth',
@@ -131,38 +141,48 @@ export function Configurator({
 
 			<div className="settings">
 				{list.notice && <p className="problem">{list.notice}</p>}
-				<fieldset className="group">
-					<legend>Theme</legend>
-					<div className="themes">
-						{themes.map(({ name, description }) => (
-							// biome-ignore lint/a11y/useKeyWithClickEvents: only a shortcut for pointers
-							<label key={name} title={description} onClick={showAppearance}>
-								<input
-									type="radio"
-									name="theme"
-									checked={name === theme.name}
-									onChange={() => change({ theme: name })}
-								/>
-								<img
-									src={`./themes/${name}.jpg`}
-									alt=""
-									width="640"
-									height="400"
-								/>
-								<span>{titleOf(name)}</span>
-							</label>
-						))}
-					</div>
-				</fieldset>
+				<ThemePicker
+					value={theme.name}
+					suggestions={suggestThemes(list, draft.hide)}
+					onChange={(name) => change({ theme: name })}
+					onMore={showAppearance}
+				/>
 
 				<section className="group" ref={appearance}>
 					<h2>Appearance</h2>
 					<ColorField
 						label="Color"
 						value={settings.color}
-						swatches={[theme.defaults.color, ...SWATCHES]}
-						onChange={(color) => set('color', color)}
+						swatches={[standard, ...SWATCHES]}
+						onChange={(color) =>
+							set('color', color === standard ? undefined : color)
+						}
 					/>
+					{'colors' in theme.extras && (
+						<Choice
+							label="Set of colors"
+							names={Object.keys(CHAT_COLORS)}
+							value={draft.settings.colors}
+							onChange={(name) =>
+								// Each set has its own color for buttons and news
+								change({
+									settings: {
+										...draft.settings,
+										colors: name,
+										color: undefined,
+									},
+								})
+							}
+						/>
+					)}
+					{'pattern' in theme.extras && (
+						<Choice
+							label="Behind the messages"
+							names={PATTERNS}
+							value={draft.settings.pattern}
+							onChange={(name) => set('pattern', name)}
+						/>
+					)}
 					<Field label="Font">
 						{(id) => (
 							<select

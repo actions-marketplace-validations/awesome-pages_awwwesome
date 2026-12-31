@@ -13,9 +13,10 @@ export {
 export { type RenderedSite, renderSite } from './render';
 export type { Settings } from './settings';
 export { themes } from './themes';
+export { CHAT_COLORS, type ChatColors, PATTERNS } from './themes/chat';
 export { BANDS } from './themes/poster';
 export { BACKGROUNDS, BUTTONS } from './themes/profile';
 export { PALETTES } from './themes/swatch';
-export type { Theme } from './themes/theme';
+export { type Theme, USES, type Use } from './themes/theme';
 export { TILES } from './themes/toolbox';
 export { type ConfigDraft, writeConfig } from './write';

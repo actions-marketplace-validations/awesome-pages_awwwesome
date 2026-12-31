@@ -149,6 +149,19 @@ export const EXAMPLES: Example[] = [
 		description: 'Resources to learn data science, in order',
 	},
 	{
+		repository: 'dawdle-deer/awesome-learn-gamedev',
+		theme: 'roadmap',
+		title: 'Learn Game Development',
+		description: 'Resources for game creators',
+		hide: ['Contents'],
+	},
+	{
+		repository: 'zudochkin/awesome-newsletters',
+		theme: 'chat',
+		title: 'Awesome Newsletters',
+		description: 'The best newsletters about development',
+	},
+	{
 		repository: 'awesome-pages/awwwesome/tree/main/examples/profile',
 		theme: 'profile',
 		title: 'Awesome Pages',

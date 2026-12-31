@@ -1,5 +1,55 @@
 # Changelog
 
+## v0.23.0
+
+Released on 2026-12-31.
+
+### Features
+
+- draw a pattern behind the messages of the chat theme (#36) ([0d45bc6](https://github.com/awesome-pages/awwwesome/commit/0d45bc68e373f6aa635208124c405887e421598d))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.22.0...v0.23.0)
+
+## v0.22.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the chat theme, which shows what is new (#35) ([afafc68](https://github.com/awesome-pages/awwwesome/commit/afafc68bf4b3e985f6510310e7eaf049af7ccaaa))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.21.0...v0.22.0)
+
+## v0.21.0
+
+Released on 2026-12-31.
+
+### Features
+
+- suggest themes for each list, and find them by use (#34) ([ba53112](https://github.com/awesome-pages/awwwesome/commit/ba53112a033536e93a6cf48fed6d2c25c48f7e72))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.20.0...v0.21.0)
+
+## v0.20.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the roadmap theme (#33) ([959a26a](https://github.com/awesome-pages/awwwesome/commit/959a26a9234a63f7a4e5f7e3be0934d08c370d4e))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.19.0...v0.20.0)
+
+## v0.19.0
+
+Released on 2026-12-31.
+
+### Features
+
+- skip stops in the trail theme (#32) ([497b61f](https://github.com/awesome-pages/awwwesome/commit/497b61f705791d2995a80713bdafb34597e0410b))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.18.0...v0.19.0)
+
 ## v0.18.0
 
 Released on 2026-12-31.

@@ -1879,9 +1879,9 @@ var require_log = __commonJS({
   "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/log.js"(exports) {
     "use strict";
     var node_process = __require("process");
-    function debug(logLevel, ...messages) {
+    function debug(logLevel, ...messages2) {
       if (logLevel === "debug")
-        console.log(...messages);
+        console.log(...messages2);
     }
     function warn(logLevel, warning) {
       if (logLevel === "debug" || logLevel === "warn") {
@@ -3912,22 +3912,22 @@ var require_errors = __commonJS({
   "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/errors.js"(exports) {
     "use strict";
     var YAMLError = class extends Error {
-      constructor(name, pos, code4, message) {
+      constructor(name, pos, code4, message2) {
         super();
         this.name = name;
         this.code = code4;
-        this.message = message;
+        this.message = message2;
         this.pos = pos;
       }
     };
     var YAMLParseError = class extends YAMLError {
-      constructor(pos, code4, message) {
-        super("YAMLParseError", pos, code4, message);
+      constructor(pos, code4, message2) {
+        super("YAMLParseError", pos, code4, message2);
       }
     };
     var YAMLWarning = class extends YAMLError {
-      constructor(pos, code4, message) {
-        super("YAMLWarning", pos, code4, message);
+      constructor(pos, code4, message2) {
+        super("YAMLWarning", pos, code4, message2);
       }
     };
     var prettifyError = (src, lc) => (error) => {
@@ -4607,8 +4607,8 @@ var require_compose_collection = __commonJS({
         const { anchor, newlineAfterProp: nl } = props;
         const lastProp = anchor && tagToken ? anchor.offset > tagToken.offset ? anchor : tagToken : anchor ?? tagToken;
         if (lastProp && (!nl || nl.offset < lastProp.offset)) {
-          const message = "Missing newline after block sequence props";
-          onError(lastProp, "MISSING_CHAR", message);
+          const message2 = "Missing newline after block sequence props";
+          onError(lastProp, "MISSING_CHAR", message2);
         }
       }
       const expType = token.type === "block-map" ? "map" : token.type === "block-seq" ? "seq" : token.start.source === "{" ? "map" : "seq";
@@ -4680,15 +4680,15 @@ var require_resolve_block_scalar = __commonJS({
             trimIndent = indent2.length;
         } else {
           if (indent2.length < trimIndent) {
-            const message = "Block scalars with more-indented leading empty lines must use an explicit indentation indicator";
-            onError(offset2 + indent2.length, "MISSING_CHAR", message);
+            const message2 = "Block scalars with more-indented leading empty lines must use an explicit indentation indicator";
+            onError(offset2 + indent2.length, "MISSING_CHAR", message2);
           }
           if (header.indent === 0)
             trimIndent = indent2.length;
           contentStart = i;
           if (trimIndent === 0 && !ctx.atRoot) {
-            const message = "Block scalar values in collections must be indented";
-            onError(offset2, "BAD_INDENT", message);
+            const message2 = "Block scalar values in collections must be indented";
+            onError(offset2, "BAD_INDENT", message2);
           }
           break;
         }
@@ -4711,8 +4711,8 @@ var require_resolve_block_scalar = __commonJS({
           content3 = content3.slice(0, -1);
         if (content3 && indent2.length < trimIndent) {
           const src = header.indent ? "explicit indentation indicator" : "first line";
-          const message = `Block scalar lines must not be less indented than their ${src}`;
-          onError(offset2 - content3.length - (crlf ? 2 : 1), "BAD_INDENT", message);
+          const message2 = `Block scalar lines must not be less indented than their ${src}`;
+          onError(offset2 - content3.length - (crlf ? 2 : 1), "BAD_INDENT", message2);
           indent2 = "";
         }
         if (type === Scalar.Scalar.BLOCK_LITERAL) {
@@ -4790,8 +4790,8 @@ var require_resolve_block_scalar = __commonJS({
             break;
           case "comment":
             if (strict && !hasSpace) {
-              const message = "Comments must be separated from other tokens by white space characters";
-              onError(token, "MISSING_CHAR", message);
+              const message2 = "Comments must be separated from other tokens by white space characters";
+              onError(token, "MISSING_CHAR", message2);
             }
             length += token.source.length;
             comment2 = token.source.substring(1);
@@ -4802,8 +4802,8 @@ var require_resolve_block_scalar = __commonJS({
             break;
           /* istanbul ignore next should not happen */
           default: {
-            const message = `Unexpected token in block scalar header: ${token.type}`;
-            onError(token, "UNEXPECTED_TOKEN", message);
+            const message2 = `Unexpected token in block scalar header: ${token.type}`;
+            onError(token, "UNEXPECTED_TOKEN", message2);
             const ts = token.source;
             if (ts && typeof ts === "string")
               length += ts.length;
@@ -5196,13 +5196,13 @@ var require_compose_node = __commonJS({
             if (anchor)
               node2.anchor = anchor.source.substring(1);
           } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
-            onError(token, "RESOURCE_EXHAUSTION", message);
+            const message2 = error instanceof Error ? error.message : String(error);
+            onError(token, "RESOURCE_EXHAUSTION", message2);
           }
           break;
         default: {
-          const message = token.type === "error" ? token.message : `Unsupported token (type: ${token.type})`;
-          onError(token, "UNEXPECTED_TOKEN", message);
+          const message2 = token.type === "error" ? token.message : `Unsupported token (type: ${token.type})`;
+          onError(token, "UNEXPECTED_TOKEN", message2);
           isSrcToken = false;
         }
       }
@@ -5358,12 +5358,12 @@ var require_composer = __commonJS({
         this.prelude = [];
         this.errors = [];
         this.warnings = [];
-        this.onError = (source, code4, message, warning) => {
+        this.onError = (source, code4, message2, warning) => {
           const pos = getErrorPos(source);
           if (warning)
-            this.warnings.push(new errors.YAMLWarning(pos, code4, message));
+            this.warnings.push(new errors.YAMLWarning(pos, code4, message2));
           else
-            this.errors.push(new errors.YAMLParseError(pos, code4, message));
+            this.errors.push(new errors.YAMLParseError(pos, code4, message2));
         };
         this.directives = new directives.Directives({ version: options.version || "1.2" });
         this.options = options;
@@ -5433,10 +5433,10 @@ ${cb}` : comment2;
           console.dir(token, { depth: null });
         switch (token.type) {
           case "directive":
-            this.directives.add(token.source, (offset2, message, warning) => {
+            this.directives.add(token.source, (offset2, message2, warning) => {
               const pos = getErrorPos(token);
               pos[0] += offset2;
-              this.onError(pos, "BAD_DIRECTIVE", message, warning);
+              this.onError(pos, "BAD_DIRECTIVE", message2, warning);
             });
             this.prelude.push(token.source);
             this.atDirectives = true;
@@ -5525,12 +5525,12 @@ var require_cst_scalar = __commonJS({
     var stringifyString = require_stringifyString();
     function resolveAsScalar(token, strict = true, onError) {
       if (token) {
-        const _onError = (pos, code4, message) => {
+        const _onError = (pos, code4, message2) => {
           const offset2 = typeof pos === "number" ? pos : Array.isArray(pos) ? pos[0] : pos.offset;
           if (onError)
-            onError(offset2, code4, message);
+            onError(offset2, code4, message2);
           else
-            throw new errors.YAMLParseError([offset2, offset2 + 1], code4, message);
+            throw new errors.YAMLParseError([offset2, offset2 + 1], code4, message2);
         };
         switch (token.type) {
           case "scalar":
@@ -6690,8 +6690,8 @@ var require_parser = __commonJS({
         }
         const type = cst.tokenType(source);
         if (!type) {
-          const message = `Not a YAML token: ${source}`;
-          yield* this.pop({ type: "error", offset: this.offset, message, source });
+          const message2 = `Not a YAML token: ${source}`;
+          yield* this.pop({ type: "error", offset: this.offset, message: message2, source });
           this.offset += source.length;
         } else if (type === "scalar") {
           this.atNewLine = false;
@@ -6781,8 +6781,8 @@ var require_parser = __commonJS({
       *pop(error) {
         const token = error ?? this.stack.pop();
         if (!token) {
-          const message = "Tried to pop an empty stack";
-          yield { type: "error", offset: this.offset, source: "", message };
+          const message2 = "Tried to pop an empty stack";
+          yield { type: "error", offset: this.offset, source: "", message: message2 };
         } else if (this.stack.length === 0) {
           yield token;
         } else {
@@ -7612,7 +7612,7 @@ function itemAttributes(item, site) {
   );
   return html8`data-item="${item.id}" data-name="${item.title}" data-host="${item.host}" data-markers="${markers2.join(" ")}" data-sections="${item.sections.map(({ id }) => id).join(" ")}"`;
 }
-var markerText, markerList, markerFilters, searchField, description, link3, repositoryLink, modeToggle, count, empty3, isGrouped, flatten, flattenPaths, hue, sheetMenu, exportButton, folders, exportDialog;
+var markerText, markerList, markerFilters, searchField, stateFilters, description, link3, repositoryLink, modeToggle, count, empty3, isGrouped, flatten, flattenPaths, hue, sheetMenu, exportButton, folders, exportDialog;
 var init_parts = __esm({
   "src/themes/parts.ts"() {
     "use strict";
@@ -7625,6 +7625,14 @@ var init_parts = __esm({
       (marker, index2) => html8`<button type="button" class="filter" data-marker="${index2}" aria-pressed="false">${markerText(marker)}</button>`
     )}</div>`;
     searchField = (placeholder = "Search links\u2026") => html8`<input class="search" type="search" data-search data-js placeholder="${placeholder}" aria-label="Search links" autocomplete="off" spellcheck="false">`;
+    stateFilters = () => html8`<div class="states" role="group" aria-label="Show" data-js>${[
+      ["all", "All"],
+      ["todo", "To do"],
+      ["done", "Done"],
+      ["skipped", "Skipped"]
+    ].map(
+      ([value2, label]) => html8`<button type="button" data-state="${value2}" aria-pressed="${String(value2 === "all")}">${label} <b></b></button>`
+    )}</div>`;
     description = ({ descriptionHtml }) => descriptionHtml && raw2(descriptionHtml.replace(/^<p>|<\/p>$/g, ""));
     link3 = (item, className) => html8`<a class="${className}" data-link href="${item.url}" target="_blank" rel="noopener">${item.title}</a>`;
     repositoryLink = ({ repository }, className = "repository") => repository && html8`<a class="${className}" href="https://github.com/${repository}">View on GitHub</a>`;
@@ -8342,14 +8350,14 @@ function mkMessage(msg, token) {
   msg += `, line:${line}, col:${col}`;
   return msg;
 }
-function assert(predicate, message) {
+function assert(predicate, message2) {
   if (!predicate) {
-    const msg = typeof message === "function" ? message() : message || `expect ${predicate} to be true`;
+    const msg = typeof message2 === "function" ? message2() : message2 || `expect ${predicate} to be true`;
     throw new AssertionError(msg);
   }
 }
-function assertEmpty(predicate, message = `unexpected ${JSON.stringify(predicate)}`) {
-  assert(!predicate, message);
+function assertEmpty(predicate, message2 = `unexpected ${JSON.stringify(predicate)}`) {
+  assert(!predicate, message2);
 }
 function isComparable(arg) {
   return arg && isFunction(arg.equals) && isFunction(arg.gt) && isFunction(arg.geq) && isFunction(arg.lt) && isFunction(arg.leq);
@@ -9973,8 +9981,8 @@ var init_liquid_node = __esm({
       }
     };
     TokenizationError = class extends LiquidError {
-      constructor(message, token) {
-        super(message, token);
+      constructor(message2, token) {
+        super(message2, token);
         this.name = "TokenizationError";
         super.update();
       }
@@ -10027,10 +10035,10 @@ var init_liquid_node = __esm({
       }
     };
     AssertionError = class extends Error {
-      constructor(message) {
-        super(message);
+      constructor(message2) {
+        super(message2);
         this.name = "AssertionError";
-        this.message = message + "";
+        this.message = message2 + "";
       }
     };
     EmptyDrop = class _EmptyDrop extends Drop {
@@ -16392,8 +16400,8 @@ var deserializer = ($, _) => {
         return set;
       }
       case ERROR: {
-        const { name, message } = value2;
-        return as(new env[name](message), index2);
+        const { name, message: message2 } = value2;
+        return as(new env[name](message2), index2);
       }
       case BIGINT:
         return as(BigInt(value2), index2);
@@ -16535,8 +16543,8 @@ var serializer = (strict, json2, $, _) => {
         return index2;
       }
     }
-    const { message } = value2;
-    return as([TYPE, { name: type, message }], value2);
+    const { message: message2 } = value2;
+    return as([TYPE, { name: type, message: message2 }], value2);
   };
   return pair;
 };
@@ -17182,104 +17190,104 @@ ZodError.create = (issues) => {
 
 // ../parser/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/locales/en.js
 var errorMap = (issue, _ctx) => {
-  let message;
+  let message2;
   switch (issue.code) {
     case ZodIssueCode.invalid_type:
       if (issue.received === ZodParsedType.undefined) {
-        message = "Required";
+        message2 = "Required";
       } else {
-        message = `Expected ${issue.expected}, received ${issue.received}`;
+        message2 = `Expected ${issue.expected}, received ${issue.received}`;
       }
       break;
     case ZodIssueCode.invalid_literal:
-      message = `Invalid literal value, expected ${JSON.stringify(issue.expected, util.jsonStringifyReplacer)}`;
+      message2 = `Invalid literal value, expected ${JSON.stringify(issue.expected, util.jsonStringifyReplacer)}`;
       break;
     case ZodIssueCode.unrecognized_keys:
-      message = `Unrecognized key(s) in object: ${util.joinValues(issue.keys, ", ")}`;
+      message2 = `Unrecognized key(s) in object: ${util.joinValues(issue.keys, ", ")}`;
       break;
     case ZodIssueCode.invalid_union:
-      message = `Invalid input`;
+      message2 = `Invalid input`;
       break;
     case ZodIssueCode.invalid_union_discriminator:
-      message = `Invalid discriminator value. Expected ${util.joinValues(issue.options)}`;
+      message2 = `Invalid discriminator value. Expected ${util.joinValues(issue.options)}`;
       break;
     case ZodIssueCode.invalid_enum_value:
-      message = `Invalid enum value. Expected ${util.joinValues(issue.options)}, received '${issue.received}'`;
+      message2 = `Invalid enum value. Expected ${util.joinValues(issue.options)}, received '${issue.received}'`;
       break;
     case ZodIssueCode.invalid_arguments:
-      message = `Invalid function arguments`;
+      message2 = `Invalid function arguments`;
       break;
     case ZodIssueCode.invalid_return_type:
-      message = `Invalid function return type`;
+      message2 = `Invalid function return type`;
       break;
     case ZodIssueCode.invalid_date:
-      message = `Invalid date`;
+      message2 = `Invalid date`;
       break;
     case ZodIssueCode.invalid_string:
       if (typeof issue.validation === "object") {
         if ("includes" in issue.validation) {
-          message = `Invalid input: must include "${issue.validation.includes}"`;
+          message2 = `Invalid input: must include "${issue.validation.includes}"`;
           if (typeof issue.validation.position === "number") {
-            message = `${message} at one or more positions greater than or equal to ${issue.validation.position}`;
+            message2 = `${message2} at one or more positions greater than or equal to ${issue.validation.position}`;
           }
         } else if ("startsWith" in issue.validation) {
-          message = `Invalid input: must start with "${issue.validation.startsWith}"`;
+          message2 = `Invalid input: must start with "${issue.validation.startsWith}"`;
         } else if ("endsWith" in issue.validation) {
-          message = `Invalid input: must end with "${issue.validation.endsWith}"`;
+          message2 = `Invalid input: must end with "${issue.validation.endsWith}"`;
         } else {
           util.assertNever(issue.validation);
         }
       } else if (issue.validation !== "regex") {
-        message = `Invalid ${issue.validation}`;
+        message2 = `Invalid ${issue.validation}`;
       } else {
-        message = "Invalid";
+        message2 = "Invalid";
       }
       break;
     case ZodIssueCode.too_small:
       if (issue.type === "array")
-        message = `Array must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `more than`} ${issue.minimum} element(s)`;
+        message2 = `Array must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `more than`} ${issue.minimum} element(s)`;
       else if (issue.type === "string")
-        message = `String must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `over`} ${issue.minimum} character(s)`;
+        message2 = `String must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `over`} ${issue.minimum} character(s)`;
       else if (issue.type === "number")
-        message = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
+        message2 = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
       else if (issue.type === "bigint")
-        message = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
+        message2 = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
       else if (issue.type === "date")
-        message = `Date must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${new Date(Number(issue.minimum))}`;
+        message2 = `Date must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${new Date(Number(issue.minimum))}`;
       else
-        message = "Invalid input";
+        message2 = "Invalid input";
       break;
     case ZodIssueCode.too_big:
       if (issue.type === "array")
-        message = `Array must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `less than`} ${issue.maximum} element(s)`;
+        message2 = `Array must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `less than`} ${issue.maximum} element(s)`;
       else if (issue.type === "string")
-        message = `String must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `under`} ${issue.maximum} character(s)`;
+        message2 = `String must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `under`} ${issue.maximum} character(s)`;
       else if (issue.type === "number")
-        message = `Number must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
+        message2 = `Number must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
       else if (issue.type === "bigint")
-        message = `BigInt must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
+        message2 = `BigInt must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
       else if (issue.type === "date")
-        message = `Date must be ${issue.exact ? `exactly` : issue.inclusive ? `smaller than or equal to` : `smaller than`} ${new Date(Number(issue.maximum))}`;
+        message2 = `Date must be ${issue.exact ? `exactly` : issue.inclusive ? `smaller than or equal to` : `smaller than`} ${new Date(Number(issue.maximum))}`;
       else
-        message = "Invalid input";
+        message2 = "Invalid input";
       break;
     case ZodIssueCode.custom:
-      message = `Invalid input`;
+      message2 = `Invalid input`;
       break;
     case ZodIssueCode.invalid_intersection_types:
-      message = `Intersection results could not be merged`;
+      message2 = `Intersection results could not be merged`;
       break;
     case ZodIssueCode.not_multiple_of:
-      message = `Number must be a multiple of ${issue.multipleOf}`;
+      message2 = `Number must be a multiple of ${issue.multipleOf}`;
       break;
     case ZodIssueCode.not_finite:
-      message = "Number must be finite";
+      message2 = "Number must be finite";
       break;
     default:
-      message = _ctx.defaultError;
+      message2 = _ctx.defaultError;
       util.assertNever(issue);
   }
-  return { message };
+  return { message: message2 };
 };
 var en_default = errorMap;
 
@@ -17405,8 +17413,8 @@ var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
 // ../parser/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil;
 (function(errorUtil3) {
-  errorUtil3.errToObj = (message) => typeof message === "string" ? { message } : message || {};
-  errorUtil3.toString = (message) => typeof message === "string" ? message : message?.message;
+  errorUtil3.errToObj = (message2) => typeof message2 === "string" ? { message: message2 } : message2 || {};
+  errorUtil3.toString = (message2) => typeof message2 === "string" ? message2 : message2?.message;
 })(errorUtil || (errorUtil = {}));
 
 // ../parser/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/types.js
@@ -17458,16 +17466,16 @@ function processCreateParams(params) {
   if (errorMap3)
     return { errorMap: errorMap3, description: description2 };
   const customMap = (iss, ctx) => {
-    const { message } = params;
+    const { message: message2 } = params;
     if (iss.code === "invalid_enum_value") {
-      return { message: message ?? ctx.defaultError };
+      return { message: message2 ?? ctx.defaultError };
     }
     if (typeof ctx.data === "undefined") {
-      return { message: message ?? required_error ?? ctx.defaultError };
+      return { message: message2 ?? required_error ?? ctx.defaultError };
     }
     if (iss.code !== "invalid_type")
       return { message: ctx.defaultError };
-    return { message: message ?? invalid_type_error ?? ctx.defaultError };
+    return { message: message2 ?? invalid_type_error ?? ctx.defaultError };
   };
   return { errorMap: customMap, description: description2 };
 }
@@ -17593,14 +17601,14 @@ var ZodType = class {
     const result = await (isAsync(maybeAsyncResult) ? maybeAsyncResult : Promise.resolve(maybeAsyncResult));
     return handleResult(ctx, result);
   }
-  refine(check2, message) {
+  refine(check2, message2) {
     const getIssueProperties = (val) => {
-      if (typeof message === "string" || typeof message === "undefined") {
-        return { message };
-      } else if (typeof message === "function") {
-        return message(val);
+      if (typeof message2 === "string" || typeof message2 === "undefined") {
+        return { message: message2 };
+      } else if (typeof message2 === "function") {
+        return message2(val);
       } else {
-        return message;
+        return message2;
       }
     };
     return this._refinement((val, ctx) => {
@@ -18136,11 +18144,11 @@ var ZodString = class _ZodString extends ZodType {
     }
     return { status: status.value, value: input.data };
   }
-  _regex(regex, validation, message) {
+  _regex(regex, validation, message2) {
     return this.refinement((data2) => regex.test(data2), {
       validation,
       code: ZodIssueCode.invalid_string,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
   _addCheck(check2) {
@@ -18149,37 +18157,37 @@ var ZodString = class _ZodString extends ZodType {
       checks: [...this._def.checks, check2]
     });
   }
-  email(message) {
-    return this._addCheck({ kind: "email", ...errorUtil.errToObj(message) });
+  email(message2) {
+    return this._addCheck({ kind: "email", ...errorUtil.errToObj(message2) });
   }
-  url(message) {
-    return this._addCheck({ kind: "url", ...errorUtil.errToObj(message) });
+  url(message2) {
+    return this._addCheck({ kind: "url", ...errorUtil.errToObj(message2) });
   }
-  emoji(message) {
-    return this._addCheck({ kind: "emoji", ...errorUtil.errToObj(message) });
+  emoji(message2) {
+    return this._addCheck({ kind: "emoji", ...errorUtil.errToObj(message2) });
   }
-  uuid(message) {
-    return this._addCheck({ kind: "uuid", ...errorUtil.errToObj(message) });
+  uuid(message2) {
+    return this._addCheck({ kind: "uuid", ...errorUtil.errToObj(message2) });
   }
-  nanoid(message) {
-    return this._addCheck({ kind: "nanoid", ...errorUtil.errToObj(message) });
+  nanoid(message2) {
+    return this._addCheck({ kind: "nanoid", ...errorUtil.errToObj(message2) });
   }
-  cuid(message) {
-    return this._addCheck({ kind: "cuid", ...errorUtil.errToObj(message) });
+  cuid(message2) {
+    return this._addCheck({ kind: "cuid", ...errorUtil.errToObj(message2) });
   }
-  cuid2(message) {
-    return this._addCheck({ kind: "cuid2", ...errorUtil.errToObj(message) });
+  cuid2(message2) {
+    return this._addCheck({ kind: "cuid2", ...errorUtil.errToObj(message2) });
   }
-  ulid(message) {
-    return this._addCheck({ kind: "ulid", ...errorUtil.errToObj(message) });
+  ulid(message2) {
+    return this._addCheck({ kind: "ulid", ...errorUtil.errToObj(message2) });
   }
-  base64(message) {
-    return this._addCheck({ kind: "base64", ...errorUtil.errToObj(message) });
+  base64(message2) {
+    return this._addCheck({ kind: "base64", ...errorUtil.errToObj(message2) });
   }
-  base64url(message) {
+  base64url(message2) {
     return this._addCheck({
       kind: "base64url",
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
   jwt(options) {
@@ -18209,8 +18217,8 @@ var ZodString = class _ZodString extends ZodType {
       ...errorUtil.errToObj(options?.message)
     });
   }
-  date(message) {
-    return this._addCheck({ kind: "date", message });
+  date(message2) {
+    return this._addCheck({ kind: "date", message: message2 });
   }
   time(options) {
     if (typeof options === "string") {
@@ -18226,14 +18234,14 @@ var ZodString = class _ZodString extends ZodType {
       ...errorUtil.errToObj(options?.message)
     });
   }
-  duration(message) {
-    return this._addCheck({ kind: "duration", ...errorUtil.errToObj(message) });
+  duration(message2) {
+    return this._addCheck({ kind: "duration", ...errorUtil.errToObj(message2) });
   }
-  regex(regex, message) {
+  regex(regex, message2) {
     return this._addCheck({
       kind: "regex",
       regex,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
   includes(value2, options) {
@@ -18244,46 +18252,46 @@ var ZodString = class _ZodString extends ZodType {
       ...errorUtil.errToObj(options?.message)
     });
   }
-  startsWith(value2, message) {
+  startsWith(value2, message2) {
     return this._addCheck({
       kind: "startsWith",
       value: value2,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
-  endsWith(value2, message) {
+  endsWith(value2, message2) {
     return this._addCheck({
       kind: "endsWith",
       value: value2,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
-  min(minLength, message) {
+  min(minLength, message2) {
     return this._addCheck({
       kind: "min",
       value: minLength,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
-  max(maxLength, message) {
+  max(maxLength, message2) {
     return this._addCheck({
       kind: "max",
       value: maxLength,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
-  length(len, message) {
+  length(len, message2) {
     return this._addCheck({
       kind: "length",
       value: len,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
   /**
    * Equivalent to `.min(1)`
    */
-  nonempty(message) {
-    return this.min(1, errorUtil.errToObj(message));
+  nonempty(message2) {
+    return this.min(1, errorUtil.errToObj(message2));
   }
   trim() {
     return new _ZodString({
@@ -18476,19 +18484,19 @@ var ZodNumber = class _ZodNumber extends ZodType {
     }
     return { status: status.value, value: input.data };
   }
-  gte(value2, message) {
-    return this.setLimit("min", value2, true, errorUtil.toString(message));
+  gte(value2, message2) {
+    return this.setLimit("min", value2, true, errorUtil.toString(message2));
   }
-  gt(value2, message) {
-    return this.setLimit("min", value2, false, errorUtil.toString(message));
+  gt(value2, message2) {
+    return this.setLimit("min", value2, false, errorUtil.toString(message2));
   }
-  lte(value2, message) {
-    return this.setLimit("max", value2, true, errorUtil.toString(message));
+  lte(value2, message2) {
+    return this.setLimit("max", value2, true, errorUtil.toString(message2));
   }
-  lt(value2, message) {
-    return this.setLimit("max", value2, false, errorUtil.toString(message));
+  lt(value2, message2) {
+    return this.setLimit("max", value2, false, errorUtil.toString(message2));
   }
-  setLimit(kind, value2, inclusive, message) {
+  setLimit(kind, value2, inclusive, message2) {
     return new _ZodNumber({
       ...this._def,
       checks: [
@@ -18497,7 +18505,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
           kind,
           value: value2,
           inclusive,
-          message: errorUtil.toString(message)
+          message: errorUtil.toString(message2)
         }
       ]
     });
@@ -18508,68 +18516,68 @@ var ZodNumber = class _ZodNumber extends ZodType {
       checks: [...this._def.checks, check2]
     });
   }
-  int(message) {
+  int(message2) {
     return this._addCheck({
       kind: "int",
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  positive(message) {
+  positive(message2) {
     return this._addCheck({
       kind: "min",
       value: 0,
       inclusive: false,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  negative(message) {
+  negative(message2) {
     return this._addCheck({
       kind: "max",
       value: 0,
       inclusive: false,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  nonpositive(message) {
+  nonpositive(message2) {
     return this._addCheck({
       kind: "max",
       value: 0,
       inclusive: true,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  nonnegative(message) {
+  nonnegative(message2) {
     return this._addCheck({
       kind: "min",
       value: 0,
       inclusive: true,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  multipleOf(value2, message) {
+  multipleOf(value2, message2) {
     return this._addCheck({
       kind: "multipleOf",
       value: value2,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  finite(message) {
+  finite(message2) {
     return this._addCheck({
       kind: "finite",
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  safe(message) {
+  safe(message2) {
     return this._addCheck({
       kind: "min",
       inclusive: true,
       value: Number.MIN_SAFE_INTEGER,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     })._addCheck({
       kind: "max",
       inclusive: true,
       value: Number.MAX_SAFE_INTEGER,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
   get minValue() {
@@ -18692,19 +18700,19 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
     });
     return INVALID;
   }
-  gte(value2, message) {
-    return this.setLimit("min", value2, true, errorUtil.toString(message));
+  gte(value2, message2) {
+    return this.setLimit("min", value2, true, errorUtil.toString(message2));
   }
-  gt(value2, message) {
-    return this.setLimit("min", value2, false, errorUtil.toString(message));
+  gt(value2, message2) {
+    return this.setLimit("min", value2, false, errorUtil.toString(message2));
   }
-  lte(value2, message) {
-    return this.setLimit("max", value2, true, errorUtil.toString(message));
+  lte(value2, message2) {
+    return this.setLimit("max", value2, true, errorUtil.toString(message2));
   }
-  lt(value2, message) {
-    return this.setLimit("max", value2, false, errorUtil.toString(message));
+  lt(value2, message2) {
+    return this.setLimit("max", value2, false, errorUtil.toString(message2));
   }
-  setLimit(kind, value2, inclusive, message) {
+  setLimit(kind, value2, inclusive, message2) {
     return new _ZodBigInt({
       ...this._def,
       checks: [
@@ -18713,7 +18721,7 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
           kind,
           value: value2,
           inclusive,
-          message: errorUtil.toString(message)
+          message: errorUtil.toString(message2)
         }
       ]
     });
@@ -18724,43 +18732,43 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
       checks: [...this._def.checks, check2]
     });
   }
-  positive(message) {
+  positive(message2) {
     return this._addCheck({
       kind: "min",
       value: BigInt(0),
       inclusive: false,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  negative(message) {
+  negative(message2) {
     return this._addCheck({
       kind: "max",
       value: BigInt(0),
       inclusive: false,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  nonpositive(message) {
+  nonpositive(message2) {
     return this._addCheck({
       kind: "max",
       value: BigInt(0),
       inclusive: true,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  nonnegative(message) {
+  nonnegative(message2) {
     return this._addCheck({
       kind: "min",
       value: BigInt(0),
       inclusive: true,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  multipleOf(value2, message) {
+  multipleOf(value2, message2) {
     return this._addCheck({
       kind: "multipleOf",
       value: value2,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
   get minValue() {
@@ -18883,18 +18891,18 @@ var ZodDate = class _ZodDate extends ZodType {
       checks: [...this._def.checks, check2]
     });
   }
-  min(minDate, message) {
+  min(minDate, message2) {
     return this._addCheck({
       kind: "min",
       value: minDate.getTime(),
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  max(maxDate, message) {
+  max(maxDate, message2) {
     return this._addCheck({
       kind: "max",
       value: maxDate.getTime(),
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
   get minDate() {
@@ -19126,26 +19134,26 @@ var ZodArray = class _ZodArray extends ZodType {
   get element() {
     return this._def.type;
   }
-  min(minLength, message) {
+  min(minLength, message2) {
     return new _ZodArray({
       ...this._def,
-      minLength: { value: minLength, message: errorUtil.toString(message) }
+      minLength: { value: minLength, message: errorUtil.toString(message2) }
     });
   }
-  max(maxLength, message) {
+  max(maxLength, message2) {
     return new _ZodArray({
       ...this._def,
-      maxLength: { value: maxLength, message: errorUtil.toString(message) }
+      maxLength: { value: maxLength, message: errorUtil.toString(message2) }
     });
   }
-  length(len, message) {
+  length(len, message2) {
     return new _ZodArray({
       ...this._def,
-      exactLength: { value: len, message: errorUtil.toString(message) }
+      exactLength: { value: len, message: errorUtil.toString(message2) }
     });
   }
-  nonempty(message) {
-    return this.min(1, message);
+  nonempty(message2) {
+    return this.min(1, message2);
   }
 };
 ZodArray.create = (schema, params) => {
@@ -19288,17 +19296,17 @@ var ZodObject = class _ZodObject extends ZodType {
   get shape() {
     return this._def.shape();
   }
-  strict(message) {
+  strict(message2) {
     errorUtil.errToObj;
     return new _ZodObject({
       ...this._def,
       unknownKeys: "strict",
-      ...message !== void 0 ? {
+      ...message2 !== void 0 ? {
         errorMap: (issue, ctx) => {
           const defaultError = this._def.errorMap?.(issue, ctx).message ?? ctx.defaultError;
           if (issue.code === "unrecognized_keys")
             return {
-              message: errorUtil.errToObj(message).message ?? defaultError
+              message: errorUtil.errToObj(message2).message ?? defaultError
             };
           return {
             message: defaultError
@@ -20054,23 +20062,23 @@ var ZodSet = class _ZodSet extends ZodType {
       return finalizeSet(elements2);
     }
   }
-  min(minSize, message) {
+  min(minSize, message2) {
     return new _ZodSet({
       ...this._def,
-      minSize: { value: minSize, message: errorUtil.toString(message) }
+      minSize: { value: minSize, message: errorUtil.toString(message2) }
     });
   }
-  max(maxSize, message) {
+  max(maxSize, message2) {
     return new _ZodSet({
       ...this._def,
-      maxSize: { value: maxSize, message: errorUtil.toString(message) }
+      maxSize: { value: maxSize, message: errorUtil.toString(message2) }
     });
   }
-  size(size2, message) {
-    return this.min(size2, message).max(size2, message);
+  size(size2, message2) {
+    return this.min(size2, message2).max(size2, message2);
   }
-  nonempty(message) {
-    return this.min(1, message);
+  nonempty(message2) {
+    return this.min(1, message2);
   }
 };
 ZodSet.create = (valueType, params) => {
@@ -31661,9 +31669,9 @@ var VFile = class {
    *   Message.
    */
   fail(causeOrReason, optionsOrParentOrPlace, origin) {
-    const message = this.message(causeOrReason, optionsOrParentOrPlace, origin);
-    message.fatal = true;
-    throw message;
+    const message2 = this.message(causeOrReason, optionsOrParentOrPlace, origin);
+    message2.fatal = true;
+    throw message2;
   }
   /**
    * Create an info message for `reason` associated with the file.
@@ -31724,9 +31732,9 @@ var VFile = class {
    *   Message.
    */
   info(causeOrReason, optionsOrParentOrPlace, origin) {
-    const message = this.message(causeOrReason, optionsOrParentOrPlace, origin);
-    message.fatal = void 0;
-    return message;
+    const message2 = this.message(causeOrReason, optionsOrParentOrPlace, origin);
+    message2.fatal = void 0;
+    return message2;
   }
   /**
    * Create a message for `reason` associated with the file.
@@ -31787,19 +31795,19 @@ var VFile = class {
    *   Message.
    */
   message(causeOrReason, optionsOrParentOrPlace, origin) {
-    const message = new VFileMessage(
+    const message2 = new VFileMessage(
       // @ts-expect-error: the overloads are fine.
       causeOrReason,
       optionsOrParentOrPlace,
       origin
     );
     if (this.path) {
-      message.name = this.path + ":" + message.name;
-      message.file = this.path;
+      message2.name = this.path + ":" + message2.name;
+      message2.file = this.path;
     }
-    message.fatal = false;
-    this.messages.push(message);
-    return message;
+    message2.fatal = false;
+    this.messages.push(message2);
+    return message2;
   }
   /**
    * Serialize the file.
@@ -34125,104 +34133,104 @@ ZodError2.create = (issues) => {
 
 // node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/locales/en.js
 var errorMap2 = (issue, _ctx) => {
-  let message;
+  let message2;
   switch (issue.code) {
     case ZodIssueCode2.invalid_type:
       if (issue.received === ZodParsedType2.undefined) {
-        message = "Required";
+        message2 = "Required";
       } else {
-        message = `Expected ${issue.expected}, received ${issue.received}`;
+        message2 = `Expected ${issue.expected}, received ${issue.received}`;
       }
       break;
     case ZodIssueCode2.invalid_literal:
-      message = `Invalid literal value, expected ${JSON.stringify(issue.expected, util2.jsonStringifyReplacer)}`;
+      message2 = `Invalid literal value, expected ${JSON.stringify(issue.expected, util2.jsonStringifyReplacer)}`;
       break;
     case ZodIssueCode2.unrecognized_keys:
-      message = `Unrecognized key(s) in object: ${util2.joinValues(issue.keys, ", ")}`;
+      message2 = `Unrecognized key(s) in object: ${util2.joinValues(issue.keys, ", ")}`;
       break;
     case ZodIssueCode2.invalid_union:
-      message = `Invalid input`;
+      message2 = `Invalid input`;
       break;
     case ZodIssueCode2.invalid_union_discriminator:
-      message = `Invalid discriminator value. Expected ${util2.joinValues(issue.options)}`;
+      message2 = `Invalid discriminator value. Expected ${util2.joinValues(issue.options)}`;
       break;
     case ZodIssueCode2.invalid_enum_value:
-      message = `Invalid enum value. Expected ${util2.joinValues(issue.options)}, received '${issue.received}'`;
+      message2 = `Invalid enum value. Expected ${util2.joinValues(issue.options)}, received '${issue.received}'`;
       break;
     case ZodIssueCode2.invalid_arguments:
-      message = `Invalid function arguments`;
+      message2 = `Invalid function arguments`;
       break;
     case ZodIssueCode2.invalid_return_type:
-      message = `Invalid function return type`;
+      message2 = `Invalid function return type`;
       break;
     case ZodIssueCode2.invalid_date:
-      message = `Invalid date`;
+      message2 = `Invalid date`;
       break;
     case ZodIssueCode2.invalid_string:
       if (typeof issue.validation === "object") {
         if ("includes" in issue.validation) {
-          message = `Invalid input: must include "${issue.validation.includes}"`;
+          message2 = `Invalid input: must include "${issue.validation.includes}"`;
           if (typeof issue.validation.position === "number") {
-            message = `${message} at one or more positions greater than or equal to ${issue.validation.position}`;
+            message2 = `${message2} at one or more positions greater than or equal to ${issue.validation.position}`;
           }
         } else if ("startsWith" in issue.validation) {
-          message = `Invalid input: must start with "${issue.validation.startsWith}"`;
+          message2 = `Invalid input: must start with "${issue.validation.startsWith}"`;
         } else if ("endsWith" in issue.validation) {
-          message = `Invalid input: must end with "${issue.validation.endsWith}"`;
+          message2 = `Invalid input: must end with "${issue.validation.endsWith}"`;
         } else {
           util2.assertNever(issue.validation);
         }
       } else if (issue.validation !== "regex") {
-        message = `Invalid ${issue.validation}`;
+        message2 = `Invalid ${issue.validation}`;
       } else {
-        message = "Invalid";
+        message2 = "Invalid";
       }
       break;
     case ZodIssueCode2.too_small:
       if (issue.type === "array")
-        message = `Array must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `more than`} ${issue.minimum} element(s)`;
+        message2 = `Array must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `more than`} ${issue.minimum} element(s)`;
       else if (issue.type === "string")
-        message = `String must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `over`} ${issue.minimum} character(s)`;
+        message2 = `String must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `over`} ${issue.minimum} character(s)`;
       else if (issue.type === "number")
-        message = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
+        message2 = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
       else if (issue.type === "bigint")
-        message = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
+        message2 = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
       else if (issue.type === "date")
-        message = `Date must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${new Date(Number(issue.minimum))}`;
+        message2 = `Date must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${new Date(Number(issue.minimum))}`;
       else
-        message = "Invalid input";
+        message2 = "Invalid input";
       break;
     case ZodIssueCode2.too_big:
       if (issue.type === "array")
-        message = `Array must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `less than`} ${issue.maximum} element(s)`;
+        message2 = `Array must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `less than`} ${issue.maximum} element(s)`;
       else if (issue.type === "string")
-        message = `String must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `under`} ${issue.maximum} character(s)`;
+        message2 = `String must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `under`} ${issue.maximum} character(s)`;
       else if (issue.type === "number")
-        message = `Number must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
+        message2 = `Number must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
       else if (issue.type === "bigint")
-        message = `BigInt must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
+        message2 = `BigInt must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
       else if (issue.type === "date")
-        message = `Date must be ${issue.exact ? `exactly` : issue.inclusive ? `smaller than or equal to` : `smaller than`} ${new Date(Number(issue.maximum))}`;
+        message2 = `Date must be ${issue.exact ? `exactly` : issue.inclusive ? `smaller than or equal to` : `smaller than`} ${new Date(Number(issue.maximum))}`;
       else
-        message = "Invalid input";
+        message2 = "Invalid input";
       break;
     case ZodIssueCode2.custom:
-      message = `Invalid input`;
+      message2 = `Invalid input`;
       break;
     case ZodIssueCode2.invalid_intersection_types:
-      message = `Intersection results could not be merged`;
+      message2 = `Intersection results could not be merged`;
       break;
     case ZodIssueCode2.not_multiple_of:
-      message = `Number must be a multiple of ${issue.multipleOf}`;
+      message2 = `Number must be a multiple of ${issue.multipleOf}`;
       break;
     case ZodIssueCode2.not_finite:
-      message = "Number must be finite";
+      message2 = "Number must be finite";
       break;
     default:
-      message = _ctx.defaultError;
+      message2 = _ctx.defaultError;
       util2.assertNever(issue);
   }
-  return { message };
+  return { message: message2 };
 };
 var en_default2 = errorMap2;
 
@@ -34348,8 +34356,8 @@ var isAsync2 = (x) => typeof Promise !== "undefined" && x instanceof Promise;
 // node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil2;
 (function(errorUtil3) {
-  errorUtil3.errToObj = (message) => typeof message === "string" ? { message } : message || {};
-  errorUtil3.toString = (message) => typeof message === "string" ? message : message?.message;
+  errorUtil3.errToObj = (message2) => typeof message2 === "string" ? { message: message2 } : message2 || {};
+  errorUtil3.toString = (message2) => typeof message2 === "string" ? message2 : message2?.message;
 })(errorUtil2 || (errorUtil2 = {}));
 
 // node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/types.js
@@ -34401,16 +34409,16 @@ function processCreateParams2(params) {
   if (errorMap3)
     return { errorMap: errorMap3, description: description2 };
   const customMap = (iss, ctx) => {
-    const { message } = params;
+    const { message: message2 } = params;
     if (iss.code === "invalid_enum_value") {
-      return { message: message ?? ctx.defaultError };
+      return { message: message2 ?? ctx.defaultError };
     }
     if (typeof ctx.data === "undefined") {
-      return { message: message ?? required_error ?? ctx.defaultError };
+      return { message: message2 ?? required_error ?? ctx.defaultError };
     }
     if (iss.code !== "invalid_type")
       return { message: ctx.defaultError };
-    return { message: message ?? invalid_type_error ?? ctx.defaultError };
+    return { message: message2 ?? invalid_type_error ?? ctx.defaultError };
   };
   return { errorMap: customMap, description: description2 };
 }
@@ -34536,14 +34544,14 @@ var ZodType2 = class {
     const result = await (isAsync2(maybeAsyncResult) ? maybeAsyncResult : Promise.resolve(maybeAsyncResult));
     return handleResult2(ctx, result);
   }
-  refine(check2, message) {
+  refine(check2, message2) {
     const getIssueProperties = (val) => {
-      if (typeof message === "string" || typeof message === "undefined") {
-        return { message };
-      } else if (typeof message === "function") {
-        return message(val);
+      if (typeof message2 === "string" || typeof message2 === "undefined") {
+        return { message: message2 };
+      } else if (typeof message2 === "function") {
+        return message2(val);
       } else {
-        return message;
+        return message2;
       }
     };
     return this._refinement((val, ctx) => {
@@ -35079,11 +35087,11 @@ var ZodString2 = class _ZodString extends ZodType2 {
     }
     return { status: status.value, value: input.data };
   }
-  _regex(regex, validation, message) {
+  _regex(regex, validation, message2) {
     return this.refinement((data2) => regex.test(data2), {
       validation,
       code: ZodIssueCode2.invalid_string,
-      ...errorUtil2.errToObj(message)
+      ...errorUtil2.errToObj(message2)
     });
   }
   _addCheck(check2) {
@@ -35092,37 +35100,37 @@ var ZodString2 = class _ZodString extends ZodType2 {
       checks: [...this._def.checks, check2]
     });
   }
-  email(message) {
-    return this._addCheck({ kind: "email", ...errorUtil2.errToObj(message) });
+  email(message2) {
+    return this._addCheck({ kind: "email", ...errorUtil2.errToObj(message2) });
   }
-  url(message) {
-    return this._addCheck({ kind: "url", ...errorUtil2.errToObj(message) });
+  url(message2) {
+    return this._addCheck({ kind: "url", ...errorUtil2.errToObj(message2) });
   }
-  emoji(message) {
-    return this._addCheck({ kind: "emoji", ...errorUtil2.errToObj(message) });
+  emoji(message2) {
+    return this._addCheck({ kind: "emoji", ...errorUtil2.errToObj(message2) });
   }
-  uuid(message) {
-    return this._addCheck({ kind: "uuid", ...errorUtil2.errToObj(message) });
+  uuid(message2) {
+    return this._addCheck({ kind: "uuid", ...errorUtil2.errToObj(message2) });
   }
-  nanoid(message) {
-    return this._addCheck({ kind: "nanoid", ...errorUtil2.errToObj(message) });
+  nanoid(message2) {
+    return this._addCheck({ kind: "nanoid", ...errorUtil2.errToObj(message2) });
   }
-  cuid(message) {
-    return this._addCheck({ kind: "cuid", ...errorUtil2.errToObj(message) });
+  cuid(message2) {
+    return this._addCheck({ kind: "cuid", ...errorUtil2.errToObj(message2) });
   }
-  cuid2(message) {
-    return this._addCheck({ kind: "cuid2", ...errorUtil2.errToObj(message) });
+  cuid2(message2) {
+    return this._addCheck({ kind: "cuid2", ...errorUtil2.errToObj(message2) });
   }
-  ulid(message) {
-    return this._addCheck({ kind: "ulid", ...errorUtil2.errToObj(message) });
+  ulid(message2) {
+    return this._addCheck({ kind: "ulid", ...errorUtil2.errToObj(message2) });
   }
-  base64(message) {
-    return this._addCheck({ kind: "base64", ...errorUtil2.errToObj(message) });
+  base64(message2) {
+    return this._addCheck({ kind: "base64", ...errorUtil2.errToObj(message2) });
   }
-  base64url(message) {
+  base64url(message2) {
     return this._addCheck({
       kind: "base64url",
-      ...errorUtil2.errToObj(message)
+      ...errorUtil2.errToObj(message2)
     });
   }
   jwt(options) {
@@ -35152,8 +35160,8 @@ var ZodString2 = class _ZodString extends ZodType2 {
       ...errorUtil2.errToObj(options?.message)
     });
   }
-  date(message) {
-    return this._addCheck({ kind: "date", message });
+  date(message2) {
+    return this._addCheck({ kind: "date", message: message2 });
   }
   time(options) {
     if (typeof options === "string") {
@@ -35169,14 +35177,14 @@ var ZodString2 = class _ZodString extends ZodType2 {
       ...errorUtil2.errToObj(options?.message)
     });
   }
-  duration(message) {
-    return this._addCheck({ kind: "duration", ...errorUtil2.errToObj(message) });
+  duration(message2) {
+    return this._addCheck({ kind: "duration", ...errorUtil2.errToObj(message2) });
   }
-  regex(regex, message) {
+  regex(regex, message2) {
     return this._addCheck({
       kind: "regex",
       regex,
-      ...errorUtil2.errToObj(message)
+      ...errorUtil2.errToObj(message2)
     });
   }
   includes(value2, options) {
@@ -35187,46 +35195,46 @@ var ZodString2 = class _ZodString extends ZodType2 {
       ...errorUtil2.errToObj(options?.message)
     });
   }
-  startsWith(value2, message) {
+  startsWith(value2, message2) {
     return this._addCheck({
       kind: "startsWith",
       value: value2,
-      ...errorUtil2.errToObj(message)
+      ...errorUtil2.errToObj(message2)
     });
   }
-  endsWith(value2, message) {
+  endsWith(value2, message2) {
     return this._addCheck({
       kind: "endsWith",
       value: value2,
-      ...errorUtil2.errToObj(message)
+      ...errorUtil2.errToObj(message2)
     });
   }
-  min(minLength, message) {
+  min(minLength, message2) {
     return this._addCheck({
       kind: "min",
       value: minLength,
-      ...errorUtil2.errToObj(message)
+      ...errorUtil2.errToObj(message2)
     });
   }
-  max(maxLength, message) {
+  max(maxLength, message2) {
     return this._addCheck({
       kind: "max",
       value: maxLength,
-      ...errorUtil2.errToObj(message)
+      ...errorUtil2.errToObj(message2)
     });
   }
-  length(len, message) {
+  length(len, message2) {
     return this._addCheck({
       kind: "length",
       value: len,
-      ...errorUtil2.errToObj(message)
+      ...errorUtil2.errToObj(message2)
     });
   }
   /**
    * Equivalent to `.min(1)`
    */
-  nonempty(message) {
-    return this.min(1, errorUtil2.errToObj(message));
+  nonempty(message2) {
+    return this.min(1, errorUtil2.errToObj(message2));
   }
   trim() {
     return new _ZodString({
@@ -35419,19 +35427,19 @@ var ZodNumber2 = class _ZodNumber extends ZodType2 {
     }
     return { status: status.value, value: input.data };
   }
-  gte(value2, message) {
-    return this.setLimit("min", value2, true, errorUtil2.toString(message));
+  gte(value2, message2) {
+    return this.setLimit("min", value2, true, errorUtil2.toString(message2));
   }
-  gt(value2, message) {
-    return this.setLimit("min", value2, false, errorUtil2.toString(message));
+  gt(value2, message2) {
+    return this.setLimit("min", value2, false, errorUtil2.toString(message2));
   }
-  lte(value2, message) {
-    return this.setLimit("max", value2, true, errorUtil2.toString(message));
+  lte(value2, message2) {
+    return this.setLimit("max", value2, true, errorUtil2.toString(message2));
   }
-  lt(value2, message) {
-    return this.setLimit("max", value2, false, errorUtil2.toString(message));
+  lt(value2, message2) {
+    return this.setLimit("max", value2, false, errorUtil2.toString(message2));
   }
-  setLimit(kind, value2, inclusive, message) {
+  setLimit(kind, value2, inclusive, message2) {
     return new _ZodNumber({
       ...this._def,
       checks: [
@@ -35440,7 +35448,7 @@ var ZodNumber2 = class _ZodNumber extends ZodType2 {
           kind,
           value: value2,
           inclusive,
-          message: errorUtil2.toString(message)
+          message: errorUtil2.toString(message2)
         }
       ]
     });
@@ -35451,68 +35459,68 @@ var ZodNumber2 = class _ZodNumber extends ZodType2 {
       checks: [...this._def.checks, check2]
     });
   }
-  int(message) {
+  int(message2) {
     return this._addCheck({
       kind: "int",
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
-  positive(message) {
+  positive(message2) {
     return this._addCheck({
       kind: "min",
       value: 0,
       inclusive: false,
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
-  negative(message) {
+  negative(message2) {
     return this._addCheck({
       kind: "max",
       value: 0,
       inclusive: false,
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
-  nonpositive(message) {
+  nonpositive(message2) {
     return this._addCheck({
       kind: "max",
       value: 0,
       inclusive: true,
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
-  nonnegative(message) {
+  nonnegative(message2) {
     return this._addCheck({
       kind: "min",
       value: 0,
       inclusive: true,
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
-  multipleOf(value2, message) {
+  multipleOf(value2, message2) {
     return this._addCheck({
       kind: "multipleOf",
       value: value2,
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
-  finite(message) {
+  finite(message2) {
     return this._addCheck({
       kind: "finite",
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
-  safe(message) {
+  safe(message2) {
     return this._addCheck({
       kind: "min",
       inclusive: true,
       value: Number.MIN_SAFE_INTEGER,
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     })._addCheck({
       kind: "max",
       inclusive: true,
       value: Number.MAX_SAFE_INTEGER,
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
   get minValue() {
@@ -35635,19 +35643,19 @@ var ZodBigInt2 = class _ZodBigInt extends ZodType2 {
     });
     return INVALID2;
   }
-  gte(value2, message) {
-    return this.setLimit("min", value2, true, errorUtil2.toString(message));
+  gte(value2, message2) {
+    return this.setLimit("min", value2, true, errorUtil2.toString(message2));
   }
-  gt(value2, message) {
-    return this.setLimit("min", value2, false, errorUtil2.toString(message));
+  gt(value2, message2) {
+    return this.setLimit("min", value2, false, errorUtil2.toString(message2));
   }
-  lte(value2, message) {
-    return this.setLimit("max", value2, true, errorUtil2.toString(message));
+  lte(value2, message2) {
+    return this.setLimit("max", value2, true, errorUtil2.toString(message2));
   }
-  lt(value2, message) {
-    return this.setLimit("max", value2, false, errorUtil2.toString(message));
+  lt(value2, message2) {
+    return this.setLimit("max", value2, false, errorUtil2.toString(message2));
   }
-  setLimit(kind, value2, inclusive, message) {
+  setLimit(kind, value2, inclusive, message2) {
     return new _ZodBigInt({
       ...this._def,
       checks: [
@@ -35656,7 +35664,7 @@ var ZodBigInt2 = class _ZodBigInt extends ZodType2 {
           kind,
           value: value2,
           inclusive,
-          message: errorUtil2.toString(message)
+          message: errorUtil2.toString(message2)
         }
       ]
     });
@@ -35667,43 +35675,43 @@ var ZodBigInt2 = class _ZodBigInt extends ZodType2 {
       checks: [...this._def.checks, check2]
     });
   }
-  positive(message) {
+  positive(message2) {
     return this._addCheck({
       kind: "min",
       value: BigInt(0),
       inclusive: false,
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
-  negative(message) {
+  negative(message2) {
     return this._addCheck({
       kind: "max",
       value: BigInt(0),
       inclusive: false,
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
-  nonpositive(message) {
+  nonpositive(message2) {
     return this._addCheck({
       kind: "max",
       value: BigInt(0),
       inclusive: true,
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
-  nonnegative(message) {
+  nonnegative(message2) {
     return this._addCheck({
       kind: "min",
       value: BigInt(0),
       inclusive: true,
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
-  multipleOf(value2, message) {
+  multipleOf(value2, message2) {
     return this._addCheck({
       kind: "multipleOf",
       value: value2,
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
   get minValue() {
@@ -35826,18 +35834,18 @@ var ZodDate2 = class _ZodDate extends ZodType2 {
       checks: [...this._def.checks, check2]
     });
   }
-  min(minDate, message) {
+  min(minDate, message2) {
     return this._addCheck({
       kind: "min",
       value: minDate.getTime(),
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
-  max(maxDate, message) {
+  max(maxDate, message2) {
     return this._addCheck({
       kind: "max",
       value: maxDate.getTime(),
-      message: errorUtil2.toString(message)
+      message: errorUtil2.toString(message2)
     });
   }
   get minDate() {
@@ -36069,26 +36077,26 @@ var ZodArray2 = class _ZodArray extends ZodType2 {
   get element() {
     return this._def.type;
   }
-  min(minLength, message) {
+  min(minLength, message2) {
     return new _ZodArray({
       ...this._def,
-      minLength: { value: minLength, message: errorUtil2.toString(message) }
+      minLength: { value: minLength, message: errorUtil2.toString(message2) }
     });
   }
-  max(maxLength, message) {
+  max(maxLength, message2) {
     return new _ZodArray({
       ...this._def,
-      maxLength: { value: maxLength, message: errorUtil2.toString(message) }
+      maxLength: { value: maxLength, message: errorUtil2.toString(message2) }
     });
   }
-  length(len, message) {
+  length(len, message2) {
     return new _ZodArray({
       ...this._def,
-      exactLength: { value: len, message: errorUtil2.toString(message) }
+      exactLength: { value: len, message: errorUtil2.toString(message2) }
     });
   }
-  nonempty(message) {
-    return this.min(1, message);
+  nonempty(message2) {
+    return this.min(1, message2);
   }
 };
 ZodArray2.create = (schema, params) => {
@@ -36231,17 +36239,17 @@ var ZodObject2 = class _ZodObject extends ZodType2 {
   get shape() {
     return this._def.shape();
   }
-  strict(message) {
+  strict(message2) {
     errorUtil2.errToObj;
     return new _ZodObject({
       ...this._def,
       unknownKeys: "strict",
-      ...message !== void 0 ? {
+      ...message2 !== void 0 ? {
         errorMap: (issue, ctx) => {
           const defaultError = this._def.errorMap?.(issue, ctx).message ?? ctx.defaultError;
           if (issue.code === "unrecognized_keys")
             return {
-              message: errorUtil2.errToObj(message).message ?? defaultError
+              message: errorUtil2.errToObj(message2).message ?? defaultError
             };
           return {
             message: defaultError
@@ -36997,23 +37005,23 @@ var ZodSet2 = class _ZodSet extends ZodType2 {
       return finalizeSet(elements2);
     }
   }
-  min(minSize, message) {
+  min(minSize, message2) {
     return new _ZodSet({
       ...this._def,
-      minSize: { value: minSize, message: errorUtil2.toString(message) }
+      minSize: { value: minSize, message: errorUtil2.toString(message2) }
     });
   }
-  max(maxSize, message) {
+  max(maxSize, message2) {
     return new _ZodSet({
       ...this._def,
-      maxSize: { value: maxSize, message: errorUtil2.toString(message) }
+      maxSize: { value: maxSize, message: errorUtil2.toString(message2) }
     });
   }
-  size(size2, message) {
-    return this.min(size2, message).max(size2, message);
+  size(size2, message2) {
+    return this.min(size2, message2).max(size2, message2);
   }
-  nonempty(message) {
-    return this.min(1, message);
+  nonempty(message2) {
+    return this.min(1, message2);
   }
 };
 ZodSet2.create = (valueType, params) => {
@@ -37944,6 +37952,7 @@ var list4 = (group, site) => html8`${group.items.length > 0 && html8`<ul class="
 var arcade = {
   name: "arcade",
   description: "An 8-bit game where each section is a level",
+  uses: ["fun"],
   defaults: {
     color: "#ffd60a",
     font: "jetbrains-mono",
@@ -37994,6 +38003,7 @@ var list5 = (group, site) => html8`${group.items.length > 0 && html8`<ul class="
 var bento = {
   name: "bento",
   description: "Pastel tiles of different sizes, one for each section",
+  uses: ["few"],
   defaults: {
     color: "#2f221a",
     font: "plus-jakarta-sans",
@@ -38031,6 +38041,7 @@ var list6 = (group, site) => html8`${group.items.length > 0 && html8`<ul class="
 var board = {
   name: "board",
   description: "A board with one column of cards for each section",
+  uses: ["tools"],
   defaults: {
     color: "#2563eb",
     font: "inter",
@@ -38053,6 +38064,92 @@ ${site.groups.map(
 ${empty3}
 </main>
 </div>`
+};
+
+// raw:src/client/chat.js?raw
+var chat_default = '(()=>{const n=(t,e=document)=>e.querySelector(t),i=(t,e=document)=>[...e.querySelectorAll(t)],d=n("[data-chat]"),I=n("[data-talk]"),y=n("[data-entries]"),l=i("[data-item]"),h=t=>n("[data-link]",t).getAttribute("href"),O=()=>!matchMedia("(min-width: 60rem)").matches,x=`awwwesome:known:${location.pathname.replace(/index\\.html$/,"")}`;let c=null;try{const t=JSON.parse(localStorage.getItem(x));Array.isArray(t)&&(c=new Set(t))}catch{}const f=new Set(c?l.filter(t=>!c.has(h(t))):[]),S=()=>{const t=l.map(h).filter(e=>c.has(e));try{localStorage.setItem(x,JSON.stringify([...new Set(t)]))}catch{}};c??=new Set(l.map(h)),S();const o=i("[data-sheet]").map(t=>({sheet:t,entry:n(`[data-open][href="#${CSS.escape(t.id)}"]`,y),news:i("[data-item]",t).filter(e=>f.has(e)),isRead:!1})),w=({news:t,isRead:e})=>e?0:t.length;for(const{sheet:t,entry:e,news:a}of o){if(a.length===0)continue;const u=document.createElement("ul");for(const p of a){p.setAttribute("data-new","");const B=p.closest("[data-part]")?.dataset.part;if(B){const v=document.createElement("span");v.className="part",v.textContent=B,n(".bubble",p).prepend(v)}u.append(p)}const r=document.createElement("p");r.className="line";const s=document.createElement("span");s.textContent=`${a.length} new since your last visit`,r.append(s);const m=document.createElement("section");m.setAttribute("data-group",""),m.setAttribute("data-news",""),m.append(r,u),n(".messages",t).append(m),n("[data-last]",e).textContent=a.at(-1).dataset.name}o.sort((t,e)=>!!e.news.length-!!t.news.length);const g=n("[data-next]");for(const{sheet:t,entry:e}of o)y.append(e.closest("li")),I.insertBefore(t,g);const k=()=>{for(const t of o){const e=w(t),a=n("[data-unread]",t.entry);a.hidden=e===0,a.textContent=e,a.title=`${e} new`,t.entry.toggleAttribute("data-has-news",e>0)}},A=()=>o.find(({sheet:t})=>t.hasAttribute("data-active"));let b;const E=()=>{const t=A();if(!t||O()&&!d.hasAttribute("data-reading"))return;if(!t.isRead&&t.news.length>0){t.isRead=!0;for(const s of t.news)c.add(h(s));S(),k()}const a=o.filter(s=>s!==t&&!s.sheet.hidden).find(s=>w(s)>0)??o.slice(o.indexOf(t)+1).find(({sheet:s})=>!s.hidden);if(g.hidden=!a,a&&(n("[data-next-label]").textContent=w(a)>0?"Next with news:":"Next:",n("[data-next-name]").textContent=n("h2",a.sheet).textContent,n("button",g).onclick=()=>a.entry.click()),b===t)return;b=t;const u=n(".messages",t.sheet),r=n("[data-news]:not([hidden])",t.sheet);u.scrollTop=r?r.offsetTop-80:0};document.addEventListener("list:update",E);const C=()=>{d.setAttribute("data-reading",""),E()},N=()=>{d.removeAttribute("data-reading"),A()?.entry.focus(),b=void 0};for(const{entry:t,sheet:e}of o)t.addEventListener("click",()=>{setTimeout(()=>{C(),n("h2",e).focus({preventScroll:!0})})});for(const t of i("[data-back]"))t.addEventListener("click",()=>{history.replaceState(null,"",location.pathname+location.search),N()});addEventListener("hashchange",()=>{location.hash?C():N()}),document.getElementById(decodeURIComponent(location.hash.slice(1)))&&d.setAttribute("data-reading","");const L=i("[data-view]");n("[data-views]").hidden=f.size===0,n("[data-news-total]").textContent=new Set([...f].map(t=>t.dataset.item)).size;const $=t=>{for(const e of L)e.setAttribute("aria-pressed",String(e.dataset.view===t));for(const e of l)e.toggleAttribute("data-left-out",t==="new"&&!f.has(e))};for(const t of L)t.addEventListener("click",()=>{$(t.dataset.view),n("[data-search]").dispatchEvent(new Event("input"))});n("[data-clear]").addEventListener("click",()=>$("all")),k()})();';
+
+// src/themes/chat.ts
+init_html();
+
+// raw:src/themes/chat.css?raw
+var chat_default2 = `:root{--ink: light-dark(#2b1a30, #f0e6f4);--soft: light-dark(#665568, #bbaac2);--line: light-dark(#e2d8dd, #3d2d46);--paper: light-dark(#faf6ee, #17101b);--side: light-dark(#f3ede7, #1e1523);--page: light-dark(#fff, #2a1e31);--card: light-dark(#f8f4f0, #1e1523);--chosen: light-dark(#ebe0f7, #3b2a4a);--tint: .12;--radius: .875rem}:root:has([data-colors=green]){--ink: light-dark(#14231c, #e8f3ec);--soft: light-dark(#4a5e53, #a3b8ad);--line: light-dark(#d3ddd2, #28392f);--paper: light-dark(#efe9df, #0d1613);--side: light-dark(#fff, #121e1a);--page: light-dark(#e2f7d9, #1b3a2d);--card: light-dark(#d2edc7, #14291f);--chosen: light-dark(#e4efe6, #22352c)}:root:has([data-colors=blue]){--ink: light-dark(#132238, #e8f0fa);--soft: light-dark(#4e6078, #a3b4ca);--line: light-dark(#d0dbe8, #2a3a50);--paper: light-dark(#e9f0f7, #0d141e);--side: light-dark(#fff, #131c29);--page: light-dark(#fff, #1c2c42);--card: light-dark(#eff5fb, #132033);--chosen: light-dark(#dce9fb, #21395a)}:root:has([data-colors=mono]){--ink: light-dark(#111, #f2f2f2);--soft: light-dark(#595959, #adadad);--line: light-dark(#dcdcdc, #353535);--paper: light-dark(#f4f4f4, #0e0e0e);--side: light-dark(#fff, #151515);--page: light-dark(#fff, #232323);--card: light-dark(#f2f2f2, #181818);--chosen: light-dark(#e6e6e6, #303030);--tint: 0}:root:has([data-colors=green]:not([data-own-color])){--accent: #14804a;--on-accent: #fff;--accent-ink: light-dark(#0f6b3d, #5fd699)}:root:has([data-colors=blue]:not([data-own-color])){--accent: #1f66c7;--on-accent: #fff;--accent-ink: light-dark(#1a58ad, #8abaff)}:root:has([data-colors=mono]:not([data-own-color])){--accent: #d0342c;--on-accent: #fff;--accent-ink: light-dark(#b52a23, #ff9088)}body{background:var(--paper);color:var(--ink)}.list{background:var(--side)}.list header{display:grid;gap:.75rem;padding:1.25rem 1.25rem .75rem;border-bottom:1px solid var(--line)}h1{font-size:1.375rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.about{margin-top:-.5rem;color:var(--soft);font-size:.9375rem;line-height:1.4}.actions{display:flex;flex-wrap:wrap;gap:.5rem}.search,.repository,.export,.mode,.filter,.views button,.empty button{min-height:2.5rem;padding:.375rem .875rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:1.25rem;font-size:.875rem;font-weight:600;text-decoration:none}:is(.repository,.export,.mode,.filter,.views button):hover{border-color:var(--soft)}.repository{display:inline-flex;align-items:center}.mode{display:grid;place-items:center;width:2.5rem;padding:0}.search{width:100%;font-size:1rem;font-weight:400}.search::placeholder{color:var(--soft);opacity:1}.filters-row,.filters,.views{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}.count{color:var(--soft);font-size:.875rem}.filter,.views button{min-height:2.25rem}.filter[aria-pressed=true],.views [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--side)}nav{padding:.5rem}nav a{display:flex;align-items:center;gap:.75rem;min-height:4rem;padding:.5rem .75rem;border-radius:var(--radius);text-decoration:none}nav a:hover{background:color-mix(in srgb,var(--chosen) 50%,#0000)}.badge{display:grid;flex:none;place-items:center;width:2.75rem;height:2.75rem;background:oklch(.47 var(--tint) var(--hue));color:#fff;border-radius:50%;font-size:.875rem;font-weight:700}.entry{flex:1;min-width:0}.entry b,.last{display:block;overflow:hidden;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}.last,.number{color:var(--soft);font-size:.875rem}.unread{display:grid;place-items:center;min-width:1.5rem;height:1.5rem;padding-inline:.4375rem;background:var(--accent);color:var(--on-accent);border-radius:.75rem;font-size:.8125rem;font-weight:700}[data-has-news] .number{display:none}[data-has-news] .last{color:var(--ink);font-weight:600}.talk-top{display:flex;align-items:center;gap:.75rem;min-height:4.25rem;padding:.625rem 1.25rem;background:var(--side);border-bottom:1px solid var(--line)}.talk-top>div{min-width:0}.talk-top p{color:var(--soft);font-size:.875rem;line-height:1.3}h2{font-size:1.125rem;font-weight:700;line-height:1.3}h2:focus-visible{outline:none}.back{width:2.75rem;height:2.75rem;margin-left:-.75rem;background:none;border:0;border-radius:50%;font-size:1.375rem}.messages{position:relative;padding:1.25rem}.messages li{max-width:36rem;margin-bottom:.75rem;padding-left:.5rem}.bubble{display:grid;gap:.5rem;padding:.5rem;background:var(--page);border:1px solid var(--line);border-radius:0 var(--radius) var(--radius)}.bubble:before{content:"";position:absolute;top:0;left:0;width:calc(.5rem + 1px);height:.5rem;background:var(--page);border:inherit;border-width:1px 0 0 1px;border-top-left-radius:.1875rem;transform:skew(45deg);transform-origin:top}.messages li:hover .bubble{border-color:var(--soft)}.card{display:grid;padding:.5rem .75rem;background:var(--card);border-radius:.5rem}.cover{font-weight:700;text-decoration:none}.messages li:hover .cover{text-decoration:underline;text-underline-offset:3px}.cover:focus-visible{outline:none}.messages li:has(.cover:focus-visible) .bubble{outline:2px solid var(--accent-ink);outline-offset:2px}.host{color:var(--soft);font-size:.875rem}.text,.markers,.part{padding-inline:.75rem}.text{padding-bottom:.25rem}.markers{display:flex;flex-wrap:wrap;gap:0 .75rem;padding-bottom:.25rem;color:var(--soft);font-size:.875rem}.part{padding-top:.125rem;color:var(--soft);font-size:.875rem;font-weight:600}h3{margin:1.25rem 0 .75rem;font-size:.875rem;font-weight:600;text-align:center}h3 span{display:inline-block;padding:.25rem .875rem;background:var(--side);border:1px solid var(--line);border-radius:1rem;color:var(--soft)}.line{display:flex;align-items:center;margin:1.5rem 0 1rem;color:var(--accent-ink);font-size:.875rem;font-weight:700}.line span{padding:.25rem .875rem;background:var(--paper);border:1px solid currentColor;border-radius:1rem}.line:before,.line:after{content:"";flex:1;height:1px;background:currentColor}[data-new] .bubble:after{content:"";position:absolute;top:1rem;right:.75rem;width:.625rem;height:.625rem;background:var(--accent-ink);border-radius:50%}[data-new] .card{padding-right:1.75rem}.next{padding:.75rem 1.25rem;background:var(--side);border-top:1px solid var(--line);text-align:right}.next button{max-width:100%;min-height:2.75rem;padding:.375rem 1.25rem;background:var(--accent);color:var(--on-accent);border:0;border-radius:1.375rem;font-size:.9375rem}.next button:hover{filter:brightness(1.1)}.empty{display:grid;justify-items:center;gap:.75rem;padding:2rem 1rem;text-align:center}main{position:relative}main>*{position:relative}[data-pattern=doodles] main:before{content:"";position:absolute;inset:0;background:var(--ink);opacity:.1;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath transform='translate(34 38) rotate(-12)' d='M-8-12h16v24l-8-6-8 6z'/%3E%3Cpath transform='translate(104 24) rotate(10)' d='M0-12l3.6 7.6 8.4 1-6.2 5.7 1.7 8.3-7.5-4.2-7.5 4.2 1.7-8.3-6.2-5.7 8.4-1z'/%3E%3Cpath transform='translate(172 46)' d='M-3 3l6-6M-1-6l4-4a5.6 5.6 0 0 1 8 8l-4 4M1 6l-4 4a5.6 5.6 0 0 1-8-8l4-4'/%3E%3Cpath transform='translate(246 30) rotate(8)' d='M-13-10h26v20h-26zM-13-4h26M-9.500-7h.1M-6-7h.1'/%3E%3Cpath transform='translate(300 76)' d='M0-8v16M-7-4l14 8M-7 4l14-8'/%3E%3Cpath transform='translate(72 92) rotate(-8)' d='M-11-9h22v14h-13l-5 5v-5h-4z'/%3E%3Cpath transform='translate(128 78)' d='M0-5v10M-5 0h10'/%3E%3Cpath transform='translate(214 96) rotate(6)' d='M-7-10l15 7-6.5 2.3-2.5 6.7z'/%3E%3Cpath transform='translate(268 118)' d='M4 0a4 4 0 1 1-8 0a4 4 0 1 1 8 0z'/%3E%3Cpath transform='translate(20 140) rotate(10)' d='M-10-7h.1M-5-7h15M-10 0h.1M-5 0h11M-10 7h.1M-5 7h15'/%3E%3Cpath transform='translate(118 136) rotate(-6)' d='M-3-9l-3 18M6-9l-3 18M-9-3h18M-10 4h18'/%3E%3Cpath transform='translate(174 148) rotate(12)' d='M0 9c-13-9-9-18-4-18 3 0 4 3 4 4 0-1 1-4 4-4 5 0 9 9-4 18z'/%3E%3Cpath transform='translate(-6 166) rotate(-10)' d='M0-7c-4-3-9-3-12-2v15c3-1 8-1 12 2 4-3 9-3 12-2v-15c-3-1-8-1-12 2zM0-7v15'/%3E%3Cpath transform='translate(314 166) rotate(-10)' d='M0-7c-4-3-9-3-12-2v15c3-1 8-1 12 2 4-3 9-3 12-2v-15c-3-1-8-1-12 2zM0-7v15'/%3E%3Cpath transform='translate(236 168)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(62 194) rotate(-14)' d='M0-12l3.6 7.6 8.4 1-6.2 5.7 1.7 8.3-7.5-4.2-7.5 4.2 1.7-8.3-6.2-5.7 8.4-1z'/%3E%3Cpath transform='translate(94 168)' d='M0 0h.1'/%3E%3Cpath transform='translate(136 206) rotate(-10)' d='M-13-10h26v20h-26zM-13-4h26M-9.500-7h.1M-6-7h.1'/%3E%3Cpath transform='translate(194 204) rotate(20)' d='M0-5v10M-5 0h10'/%3E%3Cpath transform='translate(274 222) rotate(14)' d='M-8-12h16v24l-8-6-8 6z'/%3E%3Cpath transform='translate(20 236)' d='M4 0a4 4 0 1 1-8 0a4 4 0 1 1 8 0z'/%3E%3Cpath transform='translate(90 250) rotate(40)' d='M-3 3l6-6M-1-6l4-4a5.6 5.6 0 0 1 8 8l-4 4M1 6l-4 4a5.6 5.6 0 0 1-8-8l4-4'/%3E%3Cpath transform='translate(212 256) rotate(8)' d='M-11-9h22v14h-13l-5 5v-5h-4z'/%3E%3Cpath transform='translate(156 266) rotate(15)' d='M0-8v16M-7-4l14 8M-7 4l14-8'/%3E%3Cpath transform='translate(44 290) rotate(-10)' d='M-7-10l15 7-6.5 2.3-2.5 6.7z'/%3E%3Cpath transform='translate(276 284) rotate(-8)' d='M-10-7h.1M-5-7h15M-10 0h.1M-5 0h11M-10 7h.1M-5 7h15'/%3E%3Cpath transform='translate(116 -14) rotate(-10)' d='M0 9c-13-9-9-18-4-18 3 0 4 3 4 4 0-1 1-4 4-4 5 0 9 9-4 18z'/%3E%3Cpath transform='translate(116 306) rotate(-10)' d='M0 9c-13-9-9-18-4-18 3 0 4 3 4 4 0-1 1-4 4-4 5 0 9 9-4 18z'/%3E%3Cpath transform='translate(180 -2) rotate(8)' d='M-3-9l-3 18M6-9l-3 18M-9-3h18M-10 4h18'/%3E%3Cpath transform='translate(180 318) rotate(8)' d='M-3-9l-3 18M6-9l-3 18M-9-3h18M-10 4h18'/%3E%3Cpath transform='translate(240 300)' d='M0 0h.1'/%3E%3Cpath transform='translate(-2 -4) rotate(10)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(-2 316) rotate(10)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(318 -4) rotate(10)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(318 316) rotate(10)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(204 18)' d='M0 0h.1'/%3E%3Cpath transform='translate(160 104)' d='M0 0h.1'/%3E%3C/svg%3E") 0 0 / 20rem;pointer-events:none}.js .chat{display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);height:100dvh}.js .list{overflow-y:auto}.js main{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}.js .talk[data-active]{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0}.js .messages{overflow-y:auto;overscroll-behavior:contain}@media(min-width:60rem){.js .chat{grid-template-columns:24.5rem minmax(0,1fr)}.js .list{border-right:1px solid var(--line)}nav a[aria-current]{background:var(--chosen)}.back{display:none}.messages{padding-inline:2rem}}@media(max-width:59.99rem){.js .chat[data-reading] .list,.js .chat:not([data-reading]) main{display:none}.messages{padding:1rem .75rem}.next button{width:100%}}`;
+
+// src/themes/chat.ts
+init_parts();
+var CHAT_COLORS = {
+  plum: "#c8382a",
+  green: "#14804a",
+  blue: "#1f66c7",
+  mono: "#d0342c"
+};
+var PATTERNS = ["doodles", "none"];
+function initialsOf(title) {
+  const words = title.match(/[\p{L}\p{N}]+/gu) ?? [];
+  const [first2 = "#", second] = words;
+  const letters = second ? [...first2].slice(0, 1).concat([...second].slice(0, 1)) : [...first2].slice(0, 2);
+  return letters.join("").toUpperCase();
+}
+var itemsOf = ({ items, children }) => [
+  ...items,
+  ...children.flatMap(itemsOf)
+];
+var badge = (title, index2) => html8`<span class="badge" style="${hue(index2)}" aria-hidden="true">${initialsOf(title)}</span>`;
+var message = (item, site) => {
+  const text8 = description(item);
+  return html8`<li ${itemAttributes(item, site)}><div class="bubble"><div class="card">${link3(item, "cover")}<span class="host">${item.host}</span></div>${text8 && html8`<p class="text">${text8}</p>`}${markerList(item)}</div></li>`;
+};
+var messages = (items, site) => items.length > 0 && html8`<ul>${items.map((item) => message(item, site))}</ul>`;
+var chat = {
+  name: "chat",
+  description: "Conversations with messages, which show what is new",
+  uses: ["read", "fun"],
+  defaults: {
+    color: CHAT_COLORS.plum,
+    font: "plus-jakarta-sans",
+    mode: "auto",
+    groupBy: "section",
+    sortBy: "original"
+  },
+  extras: {
+    colors: external_exports2.enum(Object.keys(CHAT_COLORS)).default("plum"),
+    pattern: external_exports2.enum(PATTERNS).default(PATTERNS[0])
+  },
+  surfaces: { light: "#ffffff", dark: "#2a1e31" },
+  css: chat_default2,
+  render: (site, { colors, color: color2, pattern }) => {
+    const isOwn = color2.toLowerCase() !== CHAT_COLORS.plum;
+    return html8`<div class="chat" data-chat data-colors="${colors}" data-pattern="${pattern}"${isOwn && raw2(" data-own-color")}>
+<div class="list">
+<header>
+<h1>${site.title}</h1>
+${site.description && html8`<p class="about">${site.description}</p>`}
+<div class="actions">${repositoryLink(site)}${exportButton}${modeToggle}</div>
+${searchField("Search messages\u2026")}
+<div class="filters-row"><div class="views" role="group" aria-label="Show" data-views hidden><button type="button" data-view="all" aria-pressed="true">All</button><button type="button" data-view="new" aria-pressed="false">New <b data-news-total></b></button></div>${count(site)}${markerFilters(site)}</div>
+</header>
+<nav aria-label="Conversations"><ul data-entries>${site.groups.map(
+      (group, index2) => html8`<li><a href="#${group.id}" data-open>${badge(group.title, index2)}<span class="entry"><b>${group.title}</b><span class="last" data-last>${itemsOf(group).at(-1)?.title}</span></span><span class="number" data-open-count>${group.count}</span><span class="unread" data-unread hidden></span></a></li>`
+    )}</ul></nav>
+${empty3}
+</div>
+<main data-talk>
+${site.groups.map(
+      (group, index2) => html8`<section class="talk" id="${group.id}" data-group data-sheet>
+<div class="talk-top"><button type="button" class="back" data-back data-js aria-label="Back to the conversations">←</button>${badge(group.title, index2)}<div><h2 tabindex="-1">${group.title}</h2><p><span data-group-count>${group.count}</span> ${group.count === 1 ? "link" : "links"}</p></div></div>
+<div class="messages">
+${messages(group.items, site)}
+${flattenPaths(group.children).map(
+        ({ id, path: path4, items }) => html8`<section id="${id}" data-group data-part="${path4}"><h3><span>${path4}</span></h3>${messages(items, site)}</section>`
+      )}
+</div>
+</section>`
+    )}
+<div class="next" data-next data-js hidden><button type="button"><span data-next-label></span> <b data-next-name></b> <span aria-hidden="true">→</span></button></div>
+</main>
+</div>
+<script>${raw2(chat_default)}</script>`;
+  }
 };
 
 // src/themes/classic.ts
@@ -38078,6 +38175,7 @@ var cards = (group, site) => group.items.length > 0 && html8`<ul class="grid">${
 var classic = {
   name: "classic",
   description: "A grid of cards under a header with search and filters",
+  uses: ["tools"],
   defaults: {
     color: "#3b82f6",
     font: "inter",
@@ -38140,6 +38238,7 @@ var list7 = (group, site) => html8`${group.items.length > 0 && html8`<ul class="
 var columns = {
   name: "columns",
   description: "Three panes: sections, links and details",
+  uses: ["long"],
   defaults: {
     color: "#f97316",
     font: "inter",
@@ -38196,6 +38295,7 @@ var list8 = (group, site) => html8`${group.items.length > 0 && html8`<ul class="
 var comic = {
   name: "comic",
   description: "A comic book page with panels and speech bubbles",
+  uses: ["fun"],
   defaults: {
     color: "#ffd60a",
     font: "plus-jakarta-sans",
@@ -38236,6 +38336,7 @@ var list9 = (group, site) => html8`${group.items.length > 0 && html8`<ul class="
 var desktop = {
   name: "desktop",
   description: "A computer of the nineties: folders, windows and a taskbar",
+  uses: ["fun"],
   defaults: {
     color: "#000080",
     font: "tahoma",
@@ -40915,6 +41016,7 @@ ${used.map(
 var dex = {
   name: "dex",
   description: "Creatures to discover, for lists of up to 150 links",
+  uses: ["fun"],
   defaults: {
     color: "#e4572e",
     font: "nunito",
@@ -41058,6 +41160,7 @@ var block = (group, numbers, site) => html8`<section id="${group.id}" data-group
 var elements = {
   name: "elements",
   description: "A periodic table where each link is an element",
+  uses: ["fun"],
   defaults: {
     color: "#1e293b",
     font: "inter",
@@ -41109,6 +41212,7 @@ ${group.children.map((child) => section(child, site, depth + 1))}
 var guide = {
   name: "guide",
   description: "A side menu of sections and one line for each link",
+  uses: ["learn", "long"],
   defaults: {
     color: "#0f6b4f",
     font: "plus-jakarta-sans",
@@ -41155,6 +41259,7 @@ var list10 = (group, site) => html8`${group.items.length > 0 && html8`<ul class=
 var minimal = {
   name: "minimal",
   description: "Only text and blue links, like the first pages of the web",
+  uses: ["read", "long"],
   defaults: {
     color: "#0000ee",
     font: "serif",
@@ -41196,6 +41301,7 @@ var widthOf = (group, site) => !isGrouped(site) || group.count > 14 ? 3 : group.
 var newspaper = {
   name: "newspaper",
   description: "A front page with headlines, columns and short news",
+  uses: ["read"],
   defaults: {
     color: "#b91c1c",
     font: "serif",
@@ -41316,6 +41422,7 @@ var widthOf2 = (text8) => [...text8.toUpperCase()].reduce(
 var poster = {
   name: "poster",
   description: "A huge title and a band of solid color for each section",
+  uses: ["read"],
   defaults: {
     color: "#1d4ed8",
     font: "archivo",
@@ -41582,6 +41689,7 @@ var links2 = ({ items, children }, site) => html8`${items.length > 0 && (areProf
 var profile = {
   name: "profile",
   description: "A photo and big buttons, for the links of a person or a project",
+  uses: ["few"],
   defaults: {
     color: "#6d28d9",
     font: "plus-jakarta-sans",
@@ -41610,6 +41718,118 @@ ${site.groups.map(
   )}
 </main>
 </div>`
+};
+
+// raw:src/client/progress.js?raw
+var progress_default = 'const progress=(()=>{const c=t=>document.querySelector(t),u=t=>[...document.querySelectorAll(t)],k=location.pathname.replace(/index\\.html$/,""),d={done:`awwwesome:done:${k}`,skipped:`awwwesome:skipped:${k}`},o={done:new Set,skipped:new Set},g=()=>{for(const[t,e]of Object.entries(d))try{const n=JSON.parse(localStorage.getItem(e));o[t]=new Set(Array.isArray(n)?n:[])}catch{}};g();const l=u("[data-item]"),i=t=>t.querySelector("[data-link]").getAttribute("href"),a=t=>{const e=i(t);return o.done.has(e)?"done":o.skipped.has(e)?"skipped":"todo"},r=t=>new Set(l.filter(e=>t==="all"||a(e)===t).map(e=>e.dataset.item)).size,p=u("[data-state]"),s=c("[data-restart]"),b=s.textContent;let y=()=>{};const f=()=>{for(const t of p)t.querySelector("b").textContent=r(t.dataset.state);s.hidden=r("todo")===r("all"),s.textContent=b,y()},h=()=>{for(const[t,e]of Object.entries(d))try{localStorage.setItem(e,JSON.stringify([...o[t]]))}catch{}f()},m=(t,e)=>{const n=i(t);o.done.delete(n),o.skipped.delete(n),o[e]?.add(n),h()},w=(...t)=>{for(const e of t)o[e].clear();h()},S=t=>{for(const e of p)e.setAttribute("aria-pressed",String(e.dataset.state===t));for(const e of l)e.toggleAttribute("data-left-out",t!=="all"&&a(e)!==t)};for(const t of p)t.addEventListener("click",()=>{S(t.dataset.state),c("[data-search]").dispatchEvent(new Event("input"))});return c("[data-clear]").addEventListener("click",()=>S("all")),s.addEventListener("click",()=>{const t="Clear your progress?";if(s.textContent!==t){s.textContent=t;return}w("done","skipped"),scrollTo({top:0})}),addEventListener("storage",t=>{t.key&&!Object.values(d).includes(t.key)||(g(),f())}),{stops:l,addressOf:i,stateOf:a,amountOf:r,set:m,toggle:(t,e)=>m(t,a(t)===e?"todo":e),clear:w,onChange:t=>{y=t,f()}}})();';
+
+// raw:src/client/roadmap.js?raw
+var roadmap_default = '(()=>{const a=(t,e=document)=>e.querySelector(t),r=(t,e=document)=>[...e.querySelectorAll(t)],b=a("[data-diagram]"),i=a("[data-panel]"),d=r("[data-section]"),m=()=>!matchMedia("(min-width: 60rem)").matches;let n;progress.onChange(()=>{for(const t of progress.stops){const e=progress.stateOf(t);t.dataset.progress=e,a("[data-done-toggle]",t).setAttribute("aria-pressed",String(e==="done"))}for(const t of d){const e=r("[data-item]",t),s=o=>e.filter(u=>progress.stateOf(u)===o).length;a("[data-done-in]",t).textContent=s("done");for(const o of[t,a(`[data-bar="${t.id}"]`)])o.style.setProperty("--done",s("done")/e.length),o.style.setProperty("--skipped",s("skipped")/e.length)}a("[data-done-total]").textContent=progress.amountOf("done");for(const t of r("[data-set]"))t.setAttribute("aria-pressed",String(!!n&&t.dataset.set===progress.stateOf(n)))});const g=a("[data-fold]"),p=t=>!t.hasAttribute("data-closed"),c=(t,e)=>{t.toggleAttribute("data-closed",!e),a("[data-node]",t).setAttribute("aria-expanded",String(e)),g&&(g.textContent=d.some(p)?"Close all":"Open all")},h=()=>d.find(({id:t})=>`#${t}`===location.hash);for(const[t,e]of d.entries())c(e,!m()||t===0||e===h()),a("[data-node]",e).addEventListener("click",()=>{b.hasAttribute("data-filtering")||c(e,!p(e))});addEventListener("hashchange",()=>h()&&c(h(),!0)),g?.addEventListener("click",()=>{const t=!d.some(p);for(const e of d)c(e,t)});for(const t of r("[data-more]")){const e=t.closest("[data-branch]"),{label:s}=t.dataset;t.textContent=s,t.addEventListener("click",()=>{const o=e.toggleAttribute("data-whole");t.textContent=o?"Show fewer":s,t.setAttribute("aria-expanded",String(o)),o||e.scrollIntoView({block:"nearest"})})}const f=()=>{n?.removeAttribute("data-chosen"),n=void 0,i.hidden=!0},x=t=>{f(),n=t,t.setAttribute("data-chosen","");const e=[a(".node-title",t.closest("[data-section]")),a("h3",t.closest("[data-branch]"))?.firstChild];a("[data-panel-path]").textContent=e.flatMap(l=>l?[l.textContent.trim()]:[]).join(" / "),a("[data-panel-title]").textContent=t.dataset.name,a("[data-panel-text]").replaceChildren(...a(".text",t).cloneNode(!0).childNodes),a("[data-panel-host]").textContent=t.dataset.host,a("[data-panel-link]").href=progress.addressOf(t);for(const l of r("[data-set]"))l.setAttribute("aria-pressed",String(l.dataset.set===progress.stateOf(t)));const{left:s,top:o}=t.getBoundingClientRect();i.toggleAttribute("data-at-left",s>innerWidth/2),i.hidden=!1;const u=innerHeight-i.offsetHeight-16;i.style.setProperty("--top",`${Math.max(16,Math.min(o-16,u))}px`),m()&&t.scrollIntoView({block:"start"}),a("[data-panel-title]").focus({preventScroll:!0})};for(const t of progress.stops)a("[data-done-toggle]",t).addEventListener("click",()=>progress.toggle(t,"done")),a("[data-link]",t).addEventListener("click",e=>{e.metaKey||e.ctrlKey||e.shiftKey||(e.preventDefault(),t===n?f():x(t))});for(const t of r("[data-set]"))t.addEventListener("click",()=>progress.set(n,t.dataset.set));const k=()=>{const t=n;f(),a("[data-link]",t).focus({preventScroll:!0})};a("[data-panel-close]").addEventListener("click",k),document.addEventListener("keydown",t=>{t.key==="Escape"&&n&&!a("dialog[open]")&&k()}),document.addEventListener("list:update",()=>{b.toggleAttribute("data-filtering",progress.stops.some(t=>t.hidden)),n?.hidden&&f()})})();';
+
+// src/themes/roadmap.ts
+init_html();
+init_parts();
+
+// raw:src/themes/roadmap.css?raw
+var roadmap_default2 = `:root{--ink: light-dark(#14264a, #f2f6ff);--soft: light-dark(#4d5d7c, #b4c6e8);--line: light-dark(#c3cde0, #3c5a8f);--paper: light-dark(#f5f7fb, #0d2143);--page: light-dark(#fff, #12294f);--trace: light-dark(#6f86ae, #7d9fd8);--chosen: light-dark(#c8371b, #ff8a6b);--radius: .1875rem;--gutter: 6rem;--joint: 1.25rem;--gap: 1rem}body{background:radial-gradient(light-dark(#cdd6e6,#24427a) 1px,#0000 1.25px) 0 0 / 1rem 1rem var(--paper);color:var(--ink)}body>header,.status,.tools,.diagram{width:min(74rem,100% - 2rem);margin-inline:auto}h1,.node,h3,.status,.more,.states,.count,.panel-top,.choice{font-family:var(--display)}body>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 2rem;padding:1.25rem 0 1rem}h1{font-size:clamp(1.25rem,4vw,1.625rem);font-weight:700;line-height:1.2;letter-spacing:-.02em}.title p{color:var(--soft)}.actions{display:flex;flex-wrap:wrap;gap:.5rem}.search,.repository,.export,.mode,.filter,.fold,.status button,.empty button{min-height:2.5rem;padding:.375rem .875rem;background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);font-size:.9375rem;font-weight:500;text-decoration:none}:is(.repository,.export,.mode,.filter,.fold,.status button):hover{border-color:var(--ink)}.repository{display:inline-flex;align-items:center}.search{width:14rem}.search::placeholder{color:var(--soft);opacity:1}.mode{display:grid;place-items:center;width:2.5rem;padding:0}.status{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.5rem .875rem;min-height:3.5rem;background:var(--page);border:1px solid var(--line);border-radius:var(--radius);font-size:.9375rem}.bar{display:flex;flex:1 1 12rem;gap:2px}.bar span,.node-line{--done: 0;--skipped: 0;min-width:2px;height:.625rem;background:linear-gradient(var(--fill) 0 0) 0 0 / calc(var(--done) * 100%) 100% no-repeat,repeating-linear-gradient(135deg,var(--fill) 0 1px,#0000 1px 4px) 0 0 / calc((var(--done) + var(--skipped)) * 100%) 100% no-repeat,var(--rest)}.bar span{--fill: light-dark(var(--accent-ink), var(--ink));--rest: var(--line)}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding-block:.75rem 1.5rem;color:var(--soft);font-size:.9375rem}.fold{margin-left:auto}.states{display:flex;background:var(--page);border:1px solid var(--line);border-radius:var(--radius)}.states button{display:flex;align-items:center;gap:.5rem;min-height:2.375rem;padding:.25rem .75rem;background:none;border:0;color:var(--ink);font-size:.875rem}.states button:focus-visible{outline-offset:-3px}.states b{font-weight:400;opacity:.8}.states [aria-pressed=true],.filter[aria-pressed=true],.choice [aria-pressed=true]{background:var(--accent);color:var(--on-accent)}.filters{display:flex;flex-wrap:wrap;gap:.5rem}.mark,.states [data-state=todo]:before,.states [data-state=done]:before,.states [data-state=skipped]:before{flex:none;width:1rem;height:1rem;padding:0;background:none;border:1.5px solid currentColor;border-radius:.125rem}.states button:before{content:""}.states [data-state=all]:before{content:none}.states [data-state=done]:before,[data-progress=done] .mark{background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l3 3L12.5 5' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") border-box,linear-gradient(#000 0 0) border-box;mask-composite:exclude}.states [data-state=skipped]:before,[data-progress=skipped] .mark{background:linear-gradient(to top right,#0000 calc(50% - 1px),currentColor calc(50% - 1px) calc(50% + 1px),#0000 calc(50% + 1px))}.section{position:relative;padding-bottom:2.75rem;scroll-margin-top:1rem}.section:before{content:"";position:absolute;inset-block:0;left:calc(50% - 1px);width:2px;background:var(--trace)}.section:not(:has(~.section:not([hidden]))):before{content:none}h2{position:relative;display:grid;justify-items:center}.node{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.375rem 1.5rem;width:min(24rem,100%);min-height:3.25rem;padding:.625rem 1rem;background:var(--accent);color:var(--on-accent);border:1px solid light-dark(var(--accent),var(--trace));border-radius:var(--radius);font-size:1.0625rem;font-weight:700;line-height:1.3;text-align:left}.node:hover{filter:brightness(1.12)}.node-count{font-size:.9375rem;font-weight:400;white-space:nowrap}.node-count:after{content:"\\2013";display:inline-block;width:1ch;margin-left:1ch}.node-line{--fill: currentColor;--rest: color-mix(in srgb, currentColor 25%, #0000);grid-column:1 / -1;height:.25rem}.section>h2 .node-line{--done: inherit;--skipped: inherit}.js .diagram:not([data-filtering]) [data-closed]{padding-bottom:1rem;.sides{display:none}.node-count:after{content:"+"}}.sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gutter)}.branch{--reach: calc(var(--gutter) / 2 - 1rem);position:relative;padding-top:var(--gap)}.branch:before,.branch:after{content:"";position:absolute;top:0;right:calc(var(--reach) * -1);width:var(--reach);border:0 solid var(--trace)}.branch:before{bottom:0;border-right-width:1.5px}.branch:not(:has(~.branch:not([hidden]))):before{content:none}.branch:after{height:calc(var(--gap) + var(--joint));border-width:0 1.5px 1.5px 0;border-bottom-right-radius:.625rem}.side+.side .branch:before,.side+.side .branch:after{right:auto;left:calc(var(--reach) * -1)}.side+.side .branch:before{border-width:0 0 0 1.5px}.side+.side .branch:after{border-width:0 0 1.5px 1.5px;border-radius:0 0 0 .625rem}.box{position:relative;padding:.5rem;background:var(--page);border:1px solid var(--trace);border-radius:var(--radius)}.box:before{content:"";position:absolute;z-index:1;top:calc(var(--joint) - 5px);right:-4px;width:7px;height:7px;background:var(--trace);border-radius:50%}.side+.side .box:before{right:auto;left:-4px}h3{display:flex;justify-content:space-between;gap:1rem;margin:0 .5rem .375rem;padding:.125rem 0 .5rem;border-bottom:1px solid var(--line);font-size:.9375rem;font-weight:700;line-height:1.4}h3 span{color:var(--soft);font-weight:400}.box li{display:flex;gap:.625rem;padding:.3125rem .5rem;border-radius:var(--radius);font-size:.9375rem;line-height:1.4;scroll-margin-block:5rem}.box li:hover{background:light-dark(#eaeff8,#1d3a6d)}.mark{margin-top:.15625rem;color:light-dark(var(--accent-ink),var(--ink))}.mark:after{content:"";position:absolute;inset:-.4375rem -.5rem}.row{flex:1;min-width:0}.cover{font-weight:500;text-decoration:none}.cover:focus-visible{outline:none}.box li:has(.cover:focus-visible){outline:2px solid var(--accent-ink)}.js .row .text{display:none}.text{color:var(--soft)}.markers{display:inline-flex;flex-wrap:wrap;gap:0 .5rem;margin-left:.5rem;color:var(--soft);font-size:.875rem}[data-progress=done] .cover,[data-progress=skipped] .cover{color:var(--soft);font-weight:400}[data-progress=skipped] .cover{text-decoration:line-through}.box li[data-chosen]{background:color-mix(in srgb,var(--chosen) 12%,var(--page));outline:2px solid var(--chosen);outline-offset:-1px}.more{width:calc(100% - 1rem);min-height:2.25rem;margin:.375rem .5rem .25rem;padding:.25rem .75rem;background:none;border:1px dashed var(--trace);border-radius:var(--radius);font-size:.875rem;text-align:left}.more:hover{border-style:solid}.js .diagram:not([data-filtering]) .branch:not([data-whole]) [data-extra],.diagram[data-filtering] .more,.diagram[data-filtering] .node-count:after,.js body:has([data-filtering]) .fold{display:none}.panel{position:fixed;z-index:5;top:var(--top, 1rem);left:calc(50% + var(--gutter) / 2 + 1rem);display:grid;gap:.625rem;width:min(26rem,50% - var(--gutter) / 2 - 2rem);max-height:calc(100dvh - 2rem);padding:1rem 1.25rem 1.25rem;overflow-y:auto;background:var(--page);border:2px solid var(--chosen);border-radius:var(--radius);box-shadow:0 .5rem 2rem #050f2840;overflow-wrap:anywhere}.panel[data-at-left]{right:calc(50% + var(--gutter) / 2 + 1rem);left:auto}.panel-top{display:flex;align-items:start;justify-content:space-between;gap:1rem;color:var(--chosen);font-size:.875rem}.panel-top button{flex:none;width:2.25rem;height:2.25rem;margin:-.375rem -.5rem 0 0;background:none;border:0;color:var(--ink)}.panel h2{display:block;font-size:1.25rem;line-height:1.3;outline:none}.panel p:empty{display:none}.panel-host{color:var(--soft);font-size:.9375rem}.go{display:grid;place-items:center;min-height:2.75rem;background:var(--accent);color:var(--on-accent);border:1px solid light-dark(var(--accent),var(--trace));border-radius:var(--radius);font-weight:700;text-decoration:none}.go:hover{filter:brightness(1.12)}.choice{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--trace);border-radius:var(--radius)}.choice button{min-height:2.5rem;padding:.25rem;background:none;border:0;font-size:.875rem}.choice button+button{border-left:1px solid var(--trace)}.empty{display:grid;justify-items:center;gap:.75rem;padding:3rem 1rem;text-align:center}@media(max-width:59.99rem){.search,.states{flex:1 1 100%}.states button{flex:1 1 auto;justify-content:center;gap:.375rem;padding-inline:.25rem}.states button:before{display:none}.section{padding-bottom:1.25rem}.section:before{left:.75rem}.node{width:100%}.sides{grid-template-columns:minmax(0,1fr);gap:0;padding-left:1.75rem}.branch{--reach: 1rem}.side .branch:before{right:auto;left:calc(var(--reach) * -1);border-width:0 0 0 2px}.side:has(+.side .branch:not([hidden])) .branch:before{content:""}.side .branch:after{right:auto;left:calc(var(--reach) * -1);border-width:0 0 1.5px 2px;border-radius:0 0 0 .625rem}.side .box:before{right:auto;left:-4px}.box li{padding-block:.625rem}.more{min-height:2.75rem}.panel,.panel[data-at-left]{inset:auto 0 0;width:auto;max-height:60dvh;padding-bottom:calc(1rem + env(safe-area-inset-bottom));border-width:2px 0 0;border-radius:0}body:has(.panel:not([hidden])){padding-bottom:60dvh}}`;
+
+// src/themes/roadmap.ts
+var MAX_ROWS = 5;
+var MIN_DIVIDED = 4;
+var isLong = ({ items }) => items.length > MAX_ROWS + 1;
+function toBranches(section2) {
+  const parts = flattenPaths(section2.children).map(
+    ({ path: path4, items: items2 }) => ({ title: path4, items: items2 })
+  );
+  const { items } = section2;
+  if (items.length === 0) return parts;
+  if (parts.length > 0 || items.length < MIN_DIVIDED) {
+    return [{ items }, ...parts];
+  }
+  const half = Math.ceil(items.length / 2);
+  return [{ items: items.slice(0, half) }, { items: items.slice(half) }];
+}
+function toSides(branches) {
+  const heightOf = (side) => side.reduce(
+    (sum2, branch) => sum2 + (isLong(branch) ? MAX_ROWS + 1 : branch.items.length) + (branch.title ? 2.5 : 1.5),
+    0
+  );
+  let best = [branches, []];
+  let least = Number.POSITIVE_INFINITY;
+  for (let size2 = 1; size2 <= branches.length; size2++) {
+    const sides = [
+      branches.slice(0, size2),
+      branches.slice(size2)
+    ];
+    const difference = Math.abs(heightOf(sides[0]) - heightOf(sides[1]));
+    if (difference < least) [best, least] = [sides, difference];
+  }
+  return best;
+}
+var roadmap = {
+  name: "roadmap",
+  description: "A whole subject as a diagram, for lists with subsections",
+  uses: ["learn"],
+  defaults: {
+    color: "#1d4480",
+    font: "inter",
+    mode: "auto",
+    groupBy: "section",
+    sortBy: "original"
+  },
+  extras: {},
+  display: "jetbrains-mono",
+  surfaces: { light: "#ffffff", dark: "#12294f" },
+  css: roadmap_default2,
+  render: (site) => {
+    const row14 = (item, isExtra) => html8`<li ${itemAttributes(item, site)}${isExtra && raw2(" data-extra")}>
+<button type="button" class="mark" data-done-toggle data-js aria-pressed="false" aria-label="${item.title}: done" title="Mark as done"></button>
+<div class="row">${link3(item, "cover")}<p class="text">${description(item)}</p>${markerList(item)}</div>
+</li>`;
+    const box = (branch) => html8`<div class="branch" data-group data-branch><div class="box">
+${branch.title && html8`<h3>${branch.title} <span>${branch.items.length}</span></h3>`}
+<ul>${branch.items.map((item, index2) => row14(item, isLong(branch) && index2 >= MAX_ROWS))}</ul>
+${isLong(branch) && html8`<button type="button" class="more" data-more data-js aria-expanded="false" data-label="+ ${branch.items.length - MAX_ROWS} more"></button>`}
+</div></div>`;
+    return html8`<header>
+<div class="title"><h1>${site.title}</h1>${site.description && html8`<p>${site.description}</p>`}</div>
+<div class="actions">${searchField()}${repositoryLink(site)}${exportButton}${modeToggle}</div>
+</header>
+<div class="status" data-js>
+<p aria-live="polite"><b><span data-done-total>0</span> of ${site.items.length}</b> done</p>
+<div class="bar" aria-hidden="true">${site.groups.map(
+      ({ id, title, count: length }) => html8`<span style="flex-grow:${length}" title="${title}" data-bar="${id}"></span>`
+    )}</div>
+<button type="button" data-restart hidden>Start over</button>
+</div>
+<div class="tools">${stateFilters()}${count(site)}${markerFilters(site)}${site.groups.length > 1 && html8`<button type="button" class="fold" data-fold data-js>Close all</button>`}</div>
+<main class="diagram" data-diagram>
+${site.groups.map(
+      (group) => html8`<section class="section" id="${group.id}" data-group data-section>
+<h2><button type="button" class="node" data-node aria-expanded="true"><span class="node-title">${group.title}</span><span class="node-count"><span data-js><span data-done-in>0</span> of </span>${group.count}</span><span class="node-line" data-js aria-hidden="true"></span></button></h2>
+<div class="sides">${toSides(toBranches(group)).map(
+        (side) => html8`<div class="side">${side.map(box)}</div>`
+      )}</div>
+</section>`
+    )}
+</main>
+${empty3}
+<aside class="panel" data-panel aria-label="Chosen link" hidden>
+<div class="panel-top"><p data-panel-path></p><button type="button" data-panel-close aria-label="Close">✕</button></div>
+<h2 data-panel-title tabindex="-1"></h2>
+<p data-panel-text></p>
+<p class="panel-host" data-panel-host></p>
+<a class="go" data-panel-link href="#" target="_blank" rel="noopener">Open</a>
+<div class="choice" role="group" aria-label="Your progress">${[
+      ["todo", "To do"],
+      ["done", "Done"],
+      ["skipped", "Skip"]
+    ].map(
+      ([value2, label]) => html8`<button type="button" data-set="${value2}" aria-pressed="false">${label}</button>`
+    )}</div>
+</aside>
+<script>${raw2(progress_default + roadmap_default)}</script>`;
+  }
 };
 
 // src/themes/swatch.ts
@@ -41823,7 +42043,7 @@ var calculatedPalette = (sizes, color2) => targets(sizes, color2).map(
   (scale) => scale.map((target) => ({ color: fromOklch(target) }))
 );
 function wadaPalette(sizes, color2) {
-  const isLong = sizes.reduce((sum2, size2) => sum2 + size2, 0) > WADA.length;
+  const isLong2 = sizes.reduce((sum2, size2) => sum2 + size2, 0) > WADA.length;
   const shared = [...WADA];
   const take = (target, free) => {
     const [l, a, b] = toOklab(fromOklch(target));
@@ -41842,7 +42062,7 @@ function wadaPalette(sizes, color2) {
       const target = scale[index2];
       if (!target) return;
       if (index2 % TONES2 === 0) own11[place] = [...WADA];
-      const free = isLong ? own11[place] : shared;
+      const free = isLong2 ? own11[place] : shared;
       if (free) chosen[place]?.push(take(target, free));
     });
   }
@@ -41870,16 +42090,16 @@ var swatch_default = ':root{--radius: 2px;--page: light-dark(#fafafa, #111111);-
 // src/themes/swatch.ts
 var PALETTES = ["oklch", "wada"];
 var columnsFor = (size2) => [5, 6, 9].includes(size2) ? 3 : Math.min(size2, 4);
-var itemsOf = ({ items, children }) => [
+var itemsOf2 = ({ items, children }) => [
   ...items,
-  ...children.flatMap(itemsOf)
+  ...children.flatMap(itemsOf2)
 ];
 var sectionOf = ({ sections }) => sections[0]?.id ?? "";
 function paint(site, palette, color2) {
   const scales = new Map(
     site.sections.map(({ id }) => [id, /* @__PURE__ */ new Set()])
   );
-  for (const item of site.groups.flatMap(itemsOf)) {
+  for (const item of site.groups.flatMap(itemsOf2)) {
     const id = sectionOf(item);
     scales.set(id, (scales.get(id) ?? /* @__PURE__ */ new Set()).add(item.id));
   }
@@ -41906,6 +42126,7 @@ var card2 = (item, swatch2, site) => html8`<li ${itemAttributes(item, site)} sty
 var swatch = {
   name: "swatch",
   description: "Paint samples, with a scale of tones for each section",
+  uses: ["tools"],
   defaults: {
     color: "#e11d48",
     font: "inter",
@@ -41954,6 +42175,7 @@ var list12 = (group, site) => html8`${group.items.length > 0 && html8`<ul class=
 var swiss = {
   name: "swiss",
   description: "A strict grid with heavy type and numbered sections",
+  uses: ["read"],
   defaults: {
     color: "#e00000",
     font: "archivo",
@@ -42003,6 +42225,7 @@ ${withMarkers && html8`<td class="marker-cell">${markerList(item)}</td>`}
 var table2 = {
   name: "table",
   description: "A table with sortable columns, for long lists",
+  uses: ["long"],
   defaults: {
     color: "#0f766e",
     font: "inter",
@@ -42063,6 +42286,7 @@ var list13 = (group, site) => html8`<section id="${group.id}" ${group.children.l
 var terminal = {
   name: "terminal",
   description: "A keyboard-driven list with a panel for the details",
+  uses: ["long"],
   defaults: {
     color: "#f59e0b",
     font: "jetbrains-mono",
@@ -42227,6 +42451,7 @@ var card3 = (item, tile2, color2, site) => html8`<li ${itemAttributes(item, site
 var toolbox = {
   name: "toolbox",
   description: "A friendly catalog of tools, with an icon for each section",
+  uses: ["tools"],
   defaults: {
     color: "#15803d",
     font: "nunito",
@@ -42294,14 +42519,14 @@ ${markerFilters(site)}
 };
 
 // raw:src/client/trail.js?raw
-var trail_default = '(()=>{const a=(t,e=document)=>e.querySelector(t),l=(t,e=document)=>[...e.querySelectorAll(t)],x=`awwwesome:done:${location.pathname.replace(/index\\.html$/,"")}`,g=l("[data-item]"),y=t=>a("[data-link]",t).getAttribute("href"),f=t=>r.has(y(t)),k=t=>new Set(t.map(e=>e.dataset.item)).size,b=k(g);let r=new Set;try{const t=JSON.parse(localStorage.getItem(x));Array.isArray(t)&&(r=new Set(t))}catch{}const u=a("[data-profile]"),v=u.dataset.points.split(" ").map(Number),S=v.flatMap((t,e)=>e%2?[]:[[t,v[e+1]]]),A=l("[data-group]"),I=t=>{const e=Math.max(S.findIndex(([C])=>C>=t),1),[[s,i],[w,m]]=[S[e-1],S[e]];return i+(t-s)/(w-s)*(m-i)},q=t=>{if(!t)return 100;const e=t.closest("[data-group]"),s=l("[data-item]",e),i=s.indexOf(t)/s.length;return(A.indexOf(e)+i)/A.length*100},d=(t,e)=>{for(const s of l(t))s.textContent=e};let n;const $=()=>{const t=k(g.filter(f)),e=t===0;n=g.find(o=>!f(o));for(const o of g){const c=f(o);o.toggleAttribute("data-done",c),o.toggleAttribute("data-current",o===n),a("[data-done-toggle]",o).setAttribute("aria-pressed",String(c))}for(const o of A){const c=l("[data-item]",o),{length:p}=c.filter(f);o.toggleAttribute("data-complete",p===c.length);for(const J of l("[data-done-in]",o))J.textContent=p;const L=a(`[data-done-of="${o.id}"]`);L&&(L.textContent=p);const N=a(`[data-ring="${o.id}"]`);N?.style.setProperty("--part",p/c.length),N?.toggleAttribute("data-complete",p===c.length),a(`[data-step="${o.id}"]`)?.toggleAttribute("data-current",o.contains(n??null))}d("[data-done-total]",t),a("[data-done-line]").style.width=`${t/b*100}%`;const s=q(n);u.style.setProperty("--at",`${s}%`),u.style.setProperty("--height",`${I(s)}%`),u.toggleAttribute("data-near-end",s>85),u.toggleAttribute("data-near-start",s<15),a("[data-next]").hidden=!n,a("[data-jump]").hidden=!n,a("[data-restart]").hidden=e,a("[data-restart]").textContent="Start over",a("[data-summit]").toggleAttribute("data-reached",!n),d("[data-summit-title]",n?"The summit":"You reached the summit");const i=b-t;if(d("[data-summit-text]",n?`${i} ${i===1?"stop":"stops"} to go`:"All done!"),!n)return d("[data-stage-name]","You reached the summit");const w=n.closest("[data-group]"),m=a("h2",w)?.textContent,{number:C}=a("[data-number]",n).dataset;d("[data-stage-name]",m??""),d("[data-next-label]",e?"First stop":"Next stop"),d("[data-next-place]",`${C} of ${b}${m?` \\xB7 ${m}`:""}`),d("[data-next-title]",n.dataset.name),d("[data-next-description]",a(".text",n).textContent),d("[data-next-host]",n.dataset.host);const h=a("[data-next-link]");h.href=y(n),h.textContent=e?"Start":"Continue",h.setAttribute("aria-label",`${h.textContent}: ${n.dataset.name}`)},O=()=>{try{localStorage.setItem(x,JSON.stringify([...r]))}catch{}$()},E=t=>{const e=y(t);r.delete(e)||r.add(e),O()};for(const t of g)a("[data-done-toggle]",t).addEventListener("click",()=>E(t));a("[data-next-done]").addEventListener("click",()=>{E(n),n||a("[data-restart]").focus()}),a("[data-jump]").addEventListener("click",()=>{n.hidden&&a("[data-clear]").click(),n.scrollIntoView({block:"center"}),a("[data-link]",n).focus({preventScroll:!0})}),a("[data-restart]").addEventListener("click",({currentTarget:t})=>{const e="Clear your progress?";if(t.textContent!==e){t.textContent=e;return}r=new Set,O(),scrollTo({top:0})}),addEventListener("storage",t=>{if(t.key===x){try{r=new Set(JSON.parse(t.newValue)??[])}catch{}$()}}),$()})();';
+var trail_default = '(()=>{const e=(t,a=document)=>a.querySelector(t),l=(t,a=document)=>[...a.querySelectorAll(t)],{stops:f,addressOf:w}=progress,h=t=>progress.stateOf(t)==="done",u=t=>progress.stateOf(t)==="skipped",x=progress.amountOf("all"),g=e("[data-profile]"),C=g.dataset.points.split(" ").map(Number),b=C.flatMap((t,a)=>a%2?[]:[[t,C[a+1]]]),$=l("[data-group]"),L=t=>{const a=Math.max(b.findIndex(([A])=>A>=t),1),[[d,r],[c,m]]=[b[a-1],b[a]];return r+(t-d)/(c-d)*(m-r)},j=t=>{if(!t)return 100;const a=t.closest("[data-group]"),d=l("[data-item]",a),r=d.indexOf(t)/d.length;return($.indexOf(a)+r)/$.length*100},o=(t,a)=>{for(const d of l(t))d.textContent=a};let n;const I=()=>{const t=progress.amountOf("done"),a=progress.amountOf("skipped"),d=t+a===0;e("[data-undo]").replaceChildren(),n=f.find(s=>!h(s)&&!u(s));for(const s of f){const p=h(s);s.toggleAttribute("data-done",p),s.toggleAttribute("data-skipped",u(s));const i=e("[data-skip-toggle]",s);i.setAttribute("aria-pressed",String(u(s))),i.dataset.label=u(s)?"Unskip":"Skip",s.toggleAttribute("data-current",s===n),e("[data-done-toggle]",s).setAttribute("aria-pressed",String(p))}for(const s of $){const p=l("[data-item]",s),{length:i}=p.filter(h),v=i===p.length;s.toggleAttribute("data-complete",v);for(const q of l("[data-done-in]",s))q.textContent=i;const E=e(`[data-done-of="${s.id}"]`);E&&(E.textContent=i);const O=e(`[data-ring="${s.id}"]`);O?.style.setProperty("--part",i/p.length),O?.toggleAttribute("data-complete",v),e(`[data-step="${s.id}"]`)?.toggleAttribute("data-current",s.contains(n??null))}o("[data-done-total]",t),o("[data-show-skipped]",`${a} skipped`),e("[data-show-skipped]").hidden=a===0;const r=x-t-a;e("[data-done-line]").style.width=`${t/x*100}%`;const c=j(n);g.style.setProperty("--at",`${c}%`),g.style.setProperty("--height",`${L(c)}%`),g.toggleAttribute("data-near-end",c>85),g.toggleAttribute("data-near-start",c<15),e("[data-next]").hidden=!n,e("[data-jump]").hidden=!n,e("[data-summit]").toggleAttribute("data-reached",!n),o("[data-summit-title]",n?"The summit":"You reached the summit"),e("[data-unskip]").hidden=!!n||a===0;const m=s=>`${s} ${s===1?"stop":"stops"}`;if(o("[data-summit-text]",n?`${m(r)} to go`:a>0?`${m(a)} skipped on the way`:"All done!"),!n)return o("[data-stage-name]","You reached the summit");const A=n.closest("[data-group]"),y=e("h2",A)?.textContent,{number:P}=e("[data-number]",n).dataset;o("[data-stage-name]",y??""),o("[data-next-label]",d?"First stop":"Next stop"),o("[data-next-place]",`${P} of ${x}${y?` \\xB7 ${y}`:""}`),o("[data-next-title]",n.dataset.name),o("[data-next-description]",e(".text",n).textContent),o("[data-next-host]",n.dataset.host);const k=e("[data-next-link]");k.href=w(n),k.textContent=d?"Start":"Continue",k.setAttribute("aria-label",`${k.textContent}: ${n.dataset.name}`)},S=()=>{n||e("[data-summit] button:not([hidden])").focus()};for(const t of f)e("[data-done-toggle]",t).addEventListener("click",()=>progress.toggle(t,"done")),e("[data-skip-toggle]",t).addEventListener("click",()=>progress.toggle(t,"skipped"));e("[data-next-done]").addEventListener("click",()=>{progress.set(n,"done"),S()}),e("[data-next-skip]").addEventListener("click",()=>{const t=n;progress.set(t,"skipped"),S();const a=document.createElement("button");a.type="button",a.textContent="Undo",a.addEventListener("click",()=>{progress.set(t,"todo"),e("[data-next-skip]").focus()}),e("[data-undo]").append(`Skipped \\u201C${t.dataset.name}\\u201D. `,a)}),e("[data-show-skipped]").addEventListener("click",()=>{e("[data-clear]").click();const t=e(\'[data-state="skipped"]\');t.click(),t.focus({preventScroll:!0}),e(".tools").scrollIntoView()}),e("[data-unskip]").addEventListener("click",()=>{progress.clear("skipped"),e("[data-jump]").click()}),e("[data-jump]").addEventListener("click",()=>{n.hidden&&e("[data-clear]").click(),n.scrollIntoView({block:"center"}),e("[data-link]",n).focus({preventScroll:!0})}),progress.onChange(I)})();';
 
 // src/themes/trail.ts
 init_html();
 init_parts();
 
 // raw:src/themes/trail.css?raw
-var trail_default2 = `:root{--ink: light-dark(#2f261c, #f3ecdb);--soft: light-dark(#665947, #bdb9a6);--line: light-dark(#ddd3bd, #35463c);--paper: light-dark(#f4eedf, #101914);--page: light-dark(#fffdf6, #1a2620);--sign: light-dark(#1f4d3a, #1f4d3a);--on-sign: #fdf8ea;--done: light-dark(#1f6b4d, #6fc39b);--on-done: light-dark(#fff, #0e1813);--radius: .375rem;--rail: 3.5rem}body{background:var(--paper);color:var(--ink);font-size:1rem}body:before{content:"";position:fixed;inset:0;z-index:-1;background:light-dark(#d9c9a4,#24382e);opacity:.4;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' fill='none' stroke='black'%3E%3Cpath d='M597 480Q580 493 570 494Q560 496 550 494Q540 493 530 489Q520 486 516 483Q513 480 507 470Q501 460 500 458Q500 457 499 448Q498 440 499 430Q500 420 500 419Q500 419 504 409Q509 400 514 394Q520 389 530 388Q540 387 550 392Q560 397 561 398Q563 400 571 409Q580 419 580 419Q580 420 585 430Q590 440 594 450Q598 460 597 470L597 480M424 120Q420 131 417 135Q415 140 407 146Q400 153 390 153Q380 154 370 148Q360 142 359 141Q358 140 350 130Q343 120 341 117Q340 115 336 107Q333 100 331 90Q329 80 332 70Q335 60 337 57Q340 55 350 52Q360 49 370 49Q380 49 390 51Q400 54 406 57Q412 60 416 65Q420 70 422 75Q425 80 426 90Q427 100 425 110L424 120M600 511Q580 514 570 514Q560 515 550 515Q540 515 530 515Q520 515 510 514Q500 514 492 507Q484 500 482 496Q480 493 478 486Q476 480 474 470Q473 460 473 450Q473 440 474 430Q476 420 478 414Q480 409 481 404Q483 400 488 390Q494 380 497 377Q500 374 510 368Q520 363 530 364Q540 365 550 370Q560 375 562 377Q565 380 572 387Q580 395 581 397Q583 400 589 410Q596 420 598 423L600 427M444 120Q440 132 438 136Q437 140 431 150Q425 160 422 163Q420 167 410 172Q400 178 390 177Q380 177 370 171Q360 165 357 162Q355 160 347 151Q340 143 339 141Q338 140 332 130Q327 120 323 113Q320 106 318 103Q317 100 314 90Q312 80 311 70Q311 60 315 51Q320 43 322 41Q324 40 332 37Q340 34 350 33Q360 32 370 31Q380 31 390 31Q400 32 410 32Q420 33 429 36Q438 40 439 41Q440 42 444 51Q448 60 449 70Q450 80 449 90Q448 100 446 110L444 120M0 427Q7 440 11 450Q15 460 17 469Q20 478 20 479Q21 480 20 484Q20 489 19 494Q18 500 9 505L0 511M600 530Q580 530 570 530Q560 531 550 533Q540 535 532 537Q525 540 522 541Q520 542 510 551Q500 560 494 570Q488 580 485 590L483 600M428 600Q440 585 442 582Q445 580 448 570Q452 560 453 550Q454 540 453 530Q453 520 452 510Q452 500 450 490Q449 480 448 470Q448 460 448 450Q448 440 449 430Q451 420 455 410Q459 400 459 399Q460 398 464 389Q468 380 474 371Q480 363 481 361Q482 360 491 353Q500 346 510 344Q520 342 530 343Q540 345 550 350Q560 355 562 357Q565 360 572 367Q580 374 582 377Q584 380 591 390Q598 400 599 401L600 403M483 0Q481 20 480 24Q480 28 479 34Q479 40 477 50Q476 60 474 70Q473 80 471 90Q469 100 466 110Q463 120 461 124Q460 128 458 134Q456 140 451 150Q447 160 443 166Q440 172 436 176Q433 180 426 186Q420 193 411 196Q402 200 401 200Q400 201 395 200Q390 200 385 199Q380 199 370 194Q360 190 355 185Q351 180 345 174Q340 169 337 164Q335 160 329 150Q323 140 321 137Q320 135 316 127Q312 120 308 110Q304 100 302 95Q300 90 298 85Q296 80 294 70Q292 60 293 50Q294 40 297 36Q300 33 310 27Q320 22 326 21Q332 20 336 19Q340 19 350 18Q360 18 370 17Q380 16 390 14Q400 13 410 9Q420 5 424 2L428 0M351 340Q340 360 330 361Q320 362 317 361Q315 360 307 357Q300 354 291 347Q282 340 281 339Q280 338 274 329Q268 320 264 310Q261 300 261 290Q262 280 271 270Q280 260 290 259Q300 259 301 259Q302 260 311 264Q320 268 325 274Q331 280 335 286Q340 293 342 296Q344 300 347 310Q350 320 350 330L351 340M0 403Q10 420 15 429Q20 439 20 439Q20 440 25 450Q30 460 34 470Q39 480 39 483Q40 486 42 493Q44 500 43 510Q42 520 41 520Q40 521 30 524Q20 528 10 529L0 530M600 545Q580 545 570 546Q560 547 550 550Q540 554 535 557Q531 560 525 566Q520 573 517 576Q515 580 511 590L507 600M385 600Q400 593 408 586Q416 580 418 576Q420 573 423 566Q427 560 429 550Q431 540 431 530Q432 520 431 510Q431 500 429 490Q428 480 426 470Q425 460 423 450Q421 440 420 436Q420 433 419 426Q418 420 419 412Q420 405 420 402Q421 400 427 390Q434 380 437 377Q440 375 445 367Q450 360 455 354Q460 349 464 344Q468 340 474 334Q480 329 490 325Q500 321 510 321Q520 321 530 323Q540 325 550 330Q560 335 563 337Q566 340 573 346Q580 352 583 356Q586 360 593 370L600 380M600 193Q597 200 598 210L600 220M507 0Q503 20 502 30Q501 40 500 45Q500 50 499 55Q499 60 497 70Q496 80 494 90Q492 100 488 110Q485 120 482 125Q480 131 478 135Q476 140 471 150Q467 160 463 166Q460 173 458 176Q456 180 449 190Q443 200 441 202Q440 205 430 212Q421 220 420 220Q420 221 410 224Q400 228 390 229Q380 230 370 229Q360 229 354 224Q349 220 344 216Q340 212 338 206Q336 200 331 190Q326 180 323 174Q320 168 318 164Q317 160 312 150Q308 140 304 131Q300 123 299 121Q299 120 294 110Q290 100 286 90Q282 80 281 77Q280 75 277 67Q275 60 273 50Q271 40 273 30Q276 20 278 18Q280 16 290 12Q300 9 310 8Q320 7 330 6Q340 6 350 5Q360 5 370 3Q380 2 382 1L385 0M383 380Q380 382 370 385Q360 388 350 387Q340 387 330 384Q320 382 317 381Q315 380 307 377Q300 374 290 367Q280 361 279 360Q279 360 269 350Q260 340 254 330Q249 320 245 310Q242 300 241 290Q240 281 240 280Q240 280 240 279Q240 279 242 269Q244 260 252 250Q260 240 260 240Q261 240 270 236Q280 233 290 232Q300 231 310 231Q320 231 330 234Q340 237 341 238Q342 240 348 250Q354 260 357 266Q360 273 361 276Q363 280 366 290Q370 300 373 310Q376 320 378 328Q380 336 380 338Q381 340 383 350Q386 360 384 370L383 380M0 380Q12 400 16 407Q20 415 21 417Q23 420 28 430Q33 440 36 446Q40 453 42 456Q44 460 50 470Q56 480 58 484Q60 489 63 494Q67 500 72 510Q77 520 78 526Q80 533 81 536Q83 540 81 541Q80 543 70 546Q60 550 50 549Q40 549 30 548Q20 547 10 546L0 545M0 193Q20 184 30 187Q40 191 45 195Q51 200 55 206Q60 213 62 216Q64 220 64 230Q64 240 62 243Q60 247 50 251Q40 256 30 252Q20 248 16 244Q12 240 6 230L0 220M600 559Q580 558 575 559Q571 560 565 561Q560 563 550 569Q540 576 538 578Q536 580 530 590L525 600M525 0Q520 20 520 22Q520 24 519 32Q518 40 517 50Q517 60 517 70Q518 80 518 90Q518 100 517 110Q516 120 512 130Q508 140 504 144Q500 148 496 154Q493 160 486 169Q480 178 479 179Q479 180 474 190Q469 200 464 209Q460 218 459 219Q459 220 453 230Q447 240 443 245Q440 250 433 255Q426 260 423 263Q420 266 413 273Q407 280 407 290Q408 300 414 309Q420 319 430 316Q440 313 450 306Q460 300 460 300Q461 300 470 297Q480 294 490 294Q500 295 510 296Q520 298 524 299Q528 300 534 301Q540 303 550 306Q560 310 567 315Q574 320 577 322Q580 324 586 332Q592 340 596 346L600 352M600 156Q580 156 575 158Q571 160 567 170Q563 180 565 190Q567 200 570 210Q573 220 576 228Q580 237 580 238Q581 240 587 250Q593 260 596 264L600 269M228 0Q236 20 238 23Q240 26 242 33Q245 40 250 50Q255 60 257 64Q260 68 262 74Q265 80 270 90Q275 100 277 105Q280 111 282 115Q284 120 288 130Q292 140 295 150Q299 160 299 164Q300 168 301 174Q302 180 301 184Q300 188 296 194Q293 200 286 203Q280 206 270 210Q260 214 254 217Q248 220 244 222Q240 225 234 232Q228 240 225 250Q222 260 222 270Q222 280 223 290Q225 300 228 310Q232 320 236 328Q240 336 241 338Q242 340 249 350Q257 360 258 361Q260 363 270 371Q280 379 280 379Q281 380 290 385Q300 390 310 394Q320 398 322 399Q324 400 332 403Q340 406 350 409Q360 413 366 416Q372 420 376 422Q380 425 386 432Q393 440 396 445Q400 451 402 455Q404 460 407 470Q411 480 413 490Q415 500 415 510Q416 520 415 530Q414 540 411 550Q408 560 404 566Q400 572 396 576Q392 580 386 583Q380 587 370 589Q360 592 350 593Q340 594 330 593Q320 593 310 592Q300 592 290 591Q280 590 270 588Q260 587 250 587Q240 587 234 593L228 600M0 352Q4 360 9 370Q15 380 17 385Q20 390 22 395Q25 400 30 410Q35 420 37 424Q40 429 43 434Q47 440 53 450Q59 460 59 460Q60 461 67 470Q75 480 77 483Q80 487 87 493Q94 500 97 503Q100 507 109 513Q119 520 119 520Q120 521 130 527Q140 533 150 536Q160 539 161 539Q163 540 171 545Q180 550 187 555Q194 560 192 570Q191 580 185 582Q180 584 170 592L161 600M161 0Q160 0 150 4Q140 9 130 7Q120 6 114 3L108 0M108 600Q100 596 90 590Q80 585 76 582Q72 580 66 577Q60 574 50 570Q40 567 30 564Q20 562 15 561Q10 560 5 559L0 559M0 156Q20 159 21 159Q23 160 31 163Q40 167 50 172Q60 178 61 179Q62 180 71 190Q80 200 84 210Q89 220 90 230Q91 240 89 250Q87 260 83 265Q80 271 74 275Q68 280 64 282Q60 284 50 285Q40 286 30 284Q20 282 18 281Q16 280 8 274L0 269M600 572Q580 572 570 576Q560 580 559 580Q559 580 550 590L542 600M600 135Q580 129 571 124Q563 120 561 119Q560 118 552 109Q545 100 542 93Q540 87 539 83Q538 80 536 70Q534 60 533 50Q533 40 534 30Q536 20 538 13Q540 6 541 3L542 0M548 260Q540 266 530 265Q520 265 513 262Q507 260 503 257Q500 255 496 247Q492 240 492 230Q493 220 496 212Q500 205 503 202Q507 200 513 197Q520 194 523 197Q527 200 533 207Q540 214 541 217Q543 220 546 230Q549 240 548 250L548 260M70 0Q80 8 87 14Q94 20 97 23Q100 27 107 33Q115 40 117 43Q120 46 130 52Q140 59 144 59Q148 60 154 61Q160 62 162 61Q164 60 172 57Q180 55 190 52Q200 50 210 53Q220 56 222 58Q224 60 232 67Q240 75 241 77Q243 80 249 90Q256 100 258 103Q260 107 263 113Q266 120 269 130Q273 140 274 150Q276 160 271 170Q266 180 263 182Q260 184 250 189Q240 194 234 197Q228 200 224 203Q220 206 214 213Q208 220 205 230Q202 240 201 250Q201 260 202 270Q203 280 205 290Q207 300 210 310Q214 320 217 326Q220 333 221 336Q223 340 229 350Q235 360 237 363Q240 366 247 373Q255 380 257 382Q260 384 270 390Q280 396 284 398Q288 400 294 402Q300 405 310 409Q320 413 327 416Q335 420 337 421Q340 422 350 428Q360 434 364 437Q368 440 374 446Q380 453 382 456Q385 460 390 470Q395 480 397 490Q400 500 401 510Q402 520 401 527Q400 535 399 537Q399 540 394 550Q390 560 385 565Q380 570 370 574Q360 579 358 579Q356 580 348 581Q340 582 330 581Q320 581 318 580Q317 580 308 578Q300 577 290 573Q280 570 271 565Q263 560 261 559Q260 558 250 549Q241 540 240 539Q240 539 232 529Q224 520 222 517Q220 514 213 507Q206 500 203 497Q200 494 190 490Q180 487 170 488Q160 489 150 490Q140 492 130 490Q120 489 110 484Q101 480 100 480Q100 480 90 471Q80 463 79 461Q78 460 70 450Q62 440 61 439Q60 438 55 429Q50 420 45 411Q40 403 39 401Q39 400 34 390Q30 380 26 370Q23 360 21 352Q20 344 19 342Q19 340 19 337Q20 335 24 327Q28 320 34 317Q40 315 50 312Q60 310 70 306Q80 303 82 301Q85 300 92 293Q100 287 102 283Q105 280 109 270Q113 260 114 250Q115 240 114 230Q113 220 109 210Q106 200 103 196Q100 192 96 186Q92 180 86 175Q80 170 73 165Q66 160 63 158Q60 157 50 152Q40 148 30 144Q20 141 18 140Q16 140 8 137L0 135M70 600Q60 593 50 588Q40 583 36 581Q33 580 26 577Q20 575 10 573L0 572M600 586Q580 588 570 594L561 600M600 117Q580 106 576 103Q572 100 566 92Q560 85 558 82Q557 80 553 70Q550 60 549 50Q548 40 549 30Q551 20 555 10Q560 1 560 0L561 0M384 540Q380 547 374 553Q368 560 364 562Q360 565 350 567Q340 569 330 568Q320 567 310 564Q300 562 298 561Q296 560 288 555Q280 551 273 545Q267 540 263 536Q260 532 255 526Q250 520 245 512Q240 504 238 502Q237 500 231 490Q226 480 223 474Q220 469 216 464Q212 460 206 453Q200 447 190 444Q180 442 170 445Q160 449 150 453Q140 458 132 459Q124 460 122 460Q120 460 119 460Q119 460 109 457Q100 454 91 447Q82 440 81 439Q80 438 73 429Q67 420 63 414Q60 408 58 404Q56 400 52 390Q49 380 48 370Q48 360 54 350Q60 340 70 336Q80 332 90 327Q100 323 103 321Q106 320 113 314Q120 308 124 304Q128 300 133 290Q139 280 139 279Q140 278 148 269Q157 260 158 256Q160 253 161 256Q162 260 167 270Q173 280 176 285Q180 290 181 295Q183 300 187 310Q191 320 195 329Q200 339 200 339Q200 340 204 350Q209 360 214 368Q220 377 221 378Q222 380 231 388Q240 396 243 398Q247 400 253 403Q260 406 270 409Q280 413 290 416Q300 420 310 424Q320 428 330 433Q340 438 341 439Q343 440 351 446Q360 453 363 456Q366 460 372 470Q379 480 379 481Q380 482 383 491Q386 500 387 510Q388 520 386 530L384 540M44 0Q60 12 64 16Q69 20 74 26Q80 32 83 36Q87 40 93 49Q100 59 100 59Q101 60 107 70Q114 80 117 86Q120 93 123 96Q126 100 133 110Q140 120 140 120Q140 121 150 127Q160 134 170 131Q180 128 183 124Q186 120 193 115Q200 110 210 109Q220 108 226 114Q232 120 236 129Q240 138 240 139Q240 140 240 140Q240 141 230 149Q220 157 212 158Q204 160 202 160Q200 161 190 164Q180 168 174 174Q169 180 164 187Q160 194 150 187Q140 181 139 180Q139 180 129 170Q120 161 119 160Q119 160 109 155Q100 150 90 146Q80 143 75 141Q70 140 65 138Q60 137 50 134Q40 131 30 128Q20 125 13 122Q7 120 3 118L0 117M44 600Q40 598 30 593Q20 589 10 587L0 586M600 99Q580 83 578 81Q577 80 572 70Q567 60 565 50Q564 40 566 30Q569 20 574 13Q580 7 590 4L600 1M366 540Q360 546 350 550Q340 554 330 553Q320 553 310 549Q300 546 295 543Q291 540 285 535Q280 530 275 525Q271 520 265 511Q260 502 259 501Q258 500 254 490Q250 480 248 470Q246 460 248 450Q250 440 255 437Q260 434 270 433Q280 433 290 434Q300 436 305 438Q310 440 315 442Q320 444 330 449Q340 455 343 457Q346 460 353 467Q360 475 361 477Q363 480 367 490Q371 500 372 510Q373 520 369 530L366 540M142 400Q140 402 131 411Q122 420 121 420Q120 421 111 420Q102 420 101 420Q100 420 91 410Q83 400 81 391Q80 383 80 381Q80 380 80 379Q80 379 90 372Q100 365 110 363Q120 361 130 363Q140 366 144 373Q148 380 145 390L142 400M0 1Q20 5 30 10Q40 15 43 17Q47 20 53 26Q60 33 63 36Q66 40 72 50Q78 60 79 63Q80 66 82 73Q85 80 85 90Q85 100 82 103Q80 107 70 111Q60 115 50 114Q40 113 30 110Q20 108 10 104Q1 100 0 99L0 99M600 21Q585 40 587 50Q589 60 594 68L600 76M353 520Q340 535 330 535Q320 536 310 531Q300 526 297 523Q294 520 287 510Q280 501 279 500Q279 500 277 490Q275 480 277 471Q280 462 281 461Q283 460 291 458Q300 457 306 458Q313 460 316 461Q320 462 330 469Q340 477 341 478Q343 480 348 490Q353 500 353 510L353 520M0 21Q20 24 30 30Q40 37 41 38Q43 40 48 50Q54 60 54 70Q54 80 47 84Q40 89 30 88Q20 87 13 83Q6 80 3 78L0 76'/%3E%3C/svg%3E")}body>header,.profile,.next,.columns{width:min(76rem,100% - 2rem);margin-inline:auto}h1,h2,.next-title,.nav-title,.sign-number,.go{font-family:var(--display);font-stretch:75%}body>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 2rem;padding:1.25rem 0}h1{font-size:clamp(1.5rem,4vw,2rem);font-weight:800;line-height:1.15;color:light-dark(#1f4d3a,#f3ecdb)}.title p{color:var(--soft)}.actions{display:flex;flex-wrap:wrap;gap:.5rem}.search,.repository,.export,.mode,.filter,.next-actions button,.now button,.summit button,.empty button{min-height:2.5rem;padding:.375rem .875rem;background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);font-size:.9375rem;font-weight:600;text-decoration:none}.repository{display:inline-flex;align-items:center}.search{width:14rem;font-weight:400}.search::placeholder{color:var(--soft);opacity:1}.mode{display:grid;place-items:center;width:2.5rem;padding:0}:is(.repository,.export,.mode,.filter,.next button,.now button):hover{border-color:var(--ink)}.profile,.next,nav{background:var(--page);border:1px solid var(--line);border-radius:var(--radius)}.profile{--at: 0%;--height: 88%;position:relative;padding:1rem 1.25rem .75rem}.profile-count{color:var(--soft)}.profile-count b{color:var(--ink)}.mountain{position:relative;height:6.5rem;margin-top:1.25rem}.mountain svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.land{fill:light-dark(#e9dfc6,#25352c)}.way{fill:none;stroke:var(--accent-ink);stroke-width:2.5;stroke-dasharray:5 5;stroke-linejoin:round}.mountain .walked{overflow:hidden;clip-path:inset(-10px calc(100% - var(--at)) 0 0);transition:clip-path .5s}.walked .land{fill:light-dark(#1f4d3a,#2f7355)}.walked .way{stroke-width:4;stroke-dasharray:none}.here{position:absolute;left:var(--at);top:var(--height);width:1.125rem;height:1.125rem;margin:-.5625rem;background:var(--page);border:4px solid var(--accent-ink);border-radius:50%;transition:left .5s,top .5s}.here span{position:absolute;bottom:calc(100% + .5rem);left:50%;translate:-50%;padding:.0625rem .5rem;background:var(--accent);color:var(--on-accent);border-radius:1rem;font-size:.8125rem;font-weight:700;white-space:nowrap}[data-near-start] .here span{left:-.25rem;translate:0}[data-near-end] .here span{left:auto;right:-.25rem;translate:0}.profile ol{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;margin:0;padding:0;list-style:none;border-top:1px solid var(--line);font-size:.875rem;line-height:1.3}.profile li{padding:.5rem .5rem 0 .625rem;border-left:1px solid var(--line);color:var(--soft)}.profile li[data-current]{color:var(--accent-ink);font-weight:700}.only-numbers li span,.profile-stage{display:none}.profile .only-numbers li{padding-inline:.25rem;text-align:center}.only-numbers+.profile-stage{display:block;padding-top:.375rem;color:var(--accent-ink);font-size:.9375rem;font-weight:700;text-align:center}.next{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;margin-top:1rem;padding:1.25rem;border:2px solid var(--accent-ink)}.next-text{flex:1 1 20rem;min-width:0;overflow-wrap:anywhere}.next-label{color:var(--soft);font-size:.9375rem}.next-label b{margin-right:.375rem;color:var(--accent-ink)}.next-title{font-size:clamp(1.375rem,3vw,1.75rem);font-weight:800;line-height:1.2}.host{color:var(--soft);font-size:.875rem}.next-actions{display:flex;flex-wrap:wrap;gap:.625rem}.next-actions button{min-height:3rem}.go{display:grid;place-items:center;min-width:9rem;min-height:3rem;padding:.5rem 1.5rem;background:var(--accent);color:var(--on-accent);border-radius:var(--radius);font-size:1.25rem;font-weight:800;text-decoration:none}.go:hover{filter:brightness(1.08)}.columns{display:grid;grid-template-columns:minmax(0,1fr) 17rem;gap:2rem;margin-block:1rem 3rem}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;min-height:2.5rem;margin-bottom:.5rem;color:var(--soft)}.filters{display:flex;flex-wrap:wrap;gap:.5rem}.filter[aria-pressed=true]{background:var(--sign);color:var(--on-sign);border-color:var(--sign)}.stage{position:relative;padding-bottom:1.75rem;scroll-margin-top:.5rem}.stage:before{content:"";position:absolute;top:1rem;bottom:0;left:calc(var(--rail) / 2 - 2px);width:4px;background:repeating-linear-gradient(var(--accent-ink) 0 7px,#0000 0 13px);opacity:.75}.stage[data-complete]:before{background:var(--accent-ink);opacity:1}.stage li:before,h3:before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--rail) / 2 - 2px);width:4px}.stage li[data-done]:before,h3:has(+ul>[data-done]:first-child):before{background:var(--accent-ink)}.stage li[data-current]:before{bottom:50%;background:var(--accent-ink)}.stage:first-of-type li:first-child[data-current]:before{background:none}.sign{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.25rem;margin-bottom:.5rem;padding:.5rem 2.25rem .5rem 1rem;background:var(--sign);color:var(--on-sign);clip-path:polygon(.25rem 0,calc(100% - 1.25rem) 0,100% 50%,calc(100% - 1.25rem) 100%,.25rem 100%,0 calc(100% - .25rem),0 .25rem)}.sign-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .75rem}.sign-number{color:#cfe3d3;font-size:.9375rem;font-weight:700}h2{font-size:1.375rem;font-weight:800;line-height:1.2}.sign-count{flex:none;font-size:.9375rem;font-weight:700}h3{position:relative;padding:.875rem 0 .375rem var(--rail);font-size:.9375rem;font-weight:700}h3 span{display:inline-block;padding:.125rem .75rem;background:light-dark(#e9dfc6,#2b3d33);border-left:4px solid var(--done);border-radius:0 var(--radius) var(--radius) 0}.stage li{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);align-items:center;padding-block:.25rem;scroll-margin-block:5rem}.point{display:grid;place-items:center;justify-self:center;width:2.25rem;height:2.25rem;padding:0;background:var(--page);color:var(--accent-ink);border:2px solid var(--accent-ink);border-radius:50%;font-size:.875rem;font-weight:700}.point:before{content:attr(data-number);grid-area:1 / 1}.point svg{grid-area:1 / 1;opacity:0}.point:hover{border-color:var(--done);color:var(--done)}.point[aria-pressed=true]{background:var(--done);color:var(--on-done);border-color:var(--done)}.point:hover:before,.point[aria-pressed=true]:before{opacity:0}.point:hover svg,.point[aria-pressed=true] svg{opacity:1}.stop{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.25rem 1.5rem;padding:.625rem 1rem;background:var(--page);border:1px solid var(--line);border-radius:var(--radius)}li:hover>.stop{border-color:var(--accent-ink)}.stop .cover{font-weight:700;text-decoration:none}.stop:hover .cover{text-decoration:underline;text-underline-offset:3px}.stop .cover:focus-visible{outline:none}.stop:has(.cover:focus-visible){outline:2px solid var(--accent-ink);outline-offset:2px}.text{color:var(--soft);font-size:.9375rem}.text:empty,.next p:empty{display:none}.markers{display:flex;flex-wrap:wrap;gap:0 .75rem;font-size:.875rem}.stop .host{flex:none;max-width:14rem}[data-done] .stop{background:color-mix(in srgb,var(--page) 60%,#0000)}[data-done] .cover{color:var(--soft)}[data-current]>.stop{border:2px solid var(--accent-ink)}[data-current]>.point{width:2.75rem;height:2.75rem;border-width:4px;box-shadow:0 0 0 4px var(--paper)}.summit{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;min-height:3.5rem;padding:.625rem 1rem;border:2px dashed var(--line);border-radius:var(--radius);background:var(--page)}.summit svg{color:var(--accent-ink)}.summit p{flex:1}.summit p span{color:var(--soft)}.summit[data-reached]{background:var(--sign);color:var(--on-sign);border:2px solid var(--sign)}.summit[data-reached] :is(svg,p span){color:inherit}.empty{display:grid;justify-items:center;gap:.75rem;padding:3rem 1rem;text-align:center}aside{position:sticky;top:1rem;align-self:start;display:grid;gap:.75rem;max-height:calc(100vh - 2rem)}nav{min-height:0;padding:.75rem .5rem;overflow-y:auto}.nav-title{padding:0 .625rem .375rem;font-size:1.125rem;font-weight:800}nav a{display:flex;align-items:center;gap:.75rem;padding:.4375rem .625rem;border-radius:var(--radius);font-size:.9375rem;font-weight:600;line-height:1.3;text-decoration:none}nav a:hover,nav a[aria-current]{background:light-dark(#efe6d0,#2b3d33)}.nav-count{display:block;color:var(--soft);font-size:.875rem;font-weight:400}nav a[aria-current] .nav-count{color:var(--ink)}.ring{--part: 0;flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:conic-gradient(var(--accent-ink) calc(var(--part) * 1turn),var(--line) 0);mask:radial-gradient(closest-side,#0000 68%,#000 72%)}.ring[data-complete]{background:var(--done)}.now{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.5rem .75rem}.now button{grid-column:1 / -1}.now-line{height:.5rem;overflow:hidden;background:var(--line);border-radius:1rem}.now-line span{display:block;height:100%;background:var(--done);transition:width .5s}@media(max-width:60rem){:root{--rail: 3rem}body{padding-bottom:4rem}.columns{grid-template-columns:minmax(0,1fr);margin-bottom:2rem}nav{display:none}aside{position:static}.now{position:fixed;inset:auto 0 0;z-index:3;grid-template-columns:auto 1fr auto;padding:.5rem 1rem calc(.5rem + env(safe-area-inset-bottom));background:var(--page);border-top:1px solid var(--line)}.now button{grid-column:auto}.mountain{height:4.5rem}.profile li{padding-inline:.25rem;text-align:center}.profile li span{display:none}.profile-stage{display:block;padding-top:.375rem;color:var(--accent-ink);font-size:.9375rem;font-weight:700;text-align:center}.search{flex:1 1 100%}.stop{flex-direction:column;align-items:flex-start}.next-actions,.next-actions>*{flex:1 1 auto}}`;
+var trail_default2 = `:root{--ink: light-dark(#2f261c, #f3ecdb);--soft: light-dark(#665947, #bdb9a6);--line: light-dark(#ddd3bd, #35463c);--paper: light-dark(#f4eedf, #101914);--page: light-dark(#fffdf6, #1a2620);--sign: light-dark(#1f4d3a, #1f4d3a);--on-sign: #fdf8ea;--done: light-dark(#1f6b4d, #6fc39b);--on-done: light-dark(#fff, #0e1813);--radius: .375rem;--rail: 3.5rem}body{background:var(--paper);color:var(--ink);font-size:1rem}body:before{content:"";position:fixed;inset:0;z-index:-1;background:light-dark(#d9c9a4,#24382e);opacity:.4;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' fill='none' stroke='black'%3E%3Cpath d='M597 480Q580 493 570 494Q560 496 550 494Q540 493 530 489Q520 486 516 483Q513 480 507 470Q501 460 500 458Q500 457 499 448Q498 440 499 430Q500 420 500 419Q500 419 504 409Q509 400 514 394Q520 389 530 388Q540 387 550 392Q560 397 561 398Q563 400 571 409Q580 419 580 419Q580 420 585 430Q590 440 594 450Q598 460 597 470L597 480M424 120Q420 131 417 135Q415 140 407 146Q400 153 390 153Q380 154 370 148Q360 142 359 141Q358 140 350 130Q343 120 341 117Q340 115 336 107Q333 100 331 90Q329 80 332 70Q335 60 337 57Q340 55 350 52Q360 49 370 49Q380 49 390 51Q400 54 406 57Q412 60 416 65Q420 70 422 75Q425 80 426 90Q427 100 425 110L424 120M600 511Q580 514 570 514Q560 515 550 515Q540 515 530 515Q520 515 510 514Q500 514 492 507Q484 500 482 496Q480 493 478 486Q476 480 474 470Q473 460 473 450Q473 440 474 430Q476 420 478 414Q480 409 481 404Q483 400 488 390Q494 380 497 377Q500 374 510 368Q520 363 530 364Q540 365 550 370Q560 375 562 377Q565 380 572 387Q580 395 581 397Q583 400 589 410Q596 420 598 423L600 427M444 120Q440 132 438 136Q437 140 431 150Q425 160 422 163Q420 167 410 172Q400 178 390 177Q380 177 370 171Q360 165 357 162Q355 160 347 151Q340 143 339 141Q338 140 332 130Q327 120 323 113Q320 106 318 103Q317 100 314 90Q312 80 311 70Q311 60 315 51Q320 43 322 41Q324 40 332 37Q340 34 350 33Q360 32 370 31Q380 31 390 31Q400 32 410 32Q420 33 429 36Q438 40 439 41Q440 42 444 51Q448 60 449 70Q450 80 449 90Q448 100 446 110L444 120M0 427Q7 440 11 450Q15 460 17 469Q20 478 20 479Q21 480 20 484Q20 489 19 494Q18 500 9 505L0 511M600 530Q580 530 570 530Q560 531 550 533Q540 535 532 537Q525 540 522 541Q520 542 510 551Q500 560 494 570Q488 580 485 590L483 600M428 600Q440 585 442 582Q445 580 448 570Q452 560 453 550Q454 540 453 530Q453 520 452 510Q452 500 450 490Q449 480 448 470Q448 460 448 450Q448 440 449 430Q451 420 455 410Q459 400 459 399Q460 398 464 389Q468 380 474 371Q480 363 481 361Q482 360 491 353Q500 346 510 344Q520 342 530 343Q540 345 550 350Q560 355 562 357Q565 360 572 367Q580 374 582 377Q584 380 591 390Q598 400 599 401L600 403M483 0Q481 20 480 24Q480 28 479 34Q479 40 477 50Q476 60 474 70Q473 80 471 90Q469 100 466 110Q463 120 461 124Q460 128 458 134Q456 140 451 150Q447 160 443 166Q440 172 436 176Q433 180 426 186Q420 193 411 196Q402 200 401 200Q400 201 395 200Q390 200 385 199Q380 199 370 194Q360 190 355 185Q351 180 345 174Q340 169 337 164Q335 160 329 150Q323 140 321 137Q320 135 316 127Q312 120 308 110Q304 100 302 95Q300 90 298 85Q296 80 294 70Q292 60 293 50Q294 40 297 36Q300 33 310 27Q320 22 326 21Q332 20 336 19Q340 19 350 18Q360 18 370 17Q380 16 390 14Q400 13 410 9Q420 5 424 2L428 0M351 340Q340 360 330 361Q320 362 317 361Q315 360 307 357Q300 354 291 347Q282 340 281 339Q280 338 274 329Q268 320 264 310Q261 300 261 290Q262 280 271 270Q280 260 290 259Q300 259 301 259Q302 260 311 264Q320 268 325 274Q331 280 335 286Q340 293 342 296Q344 300 347 310Q350 320 350 330L351 340M0 403Q10 420 15 429Q20 439 20 439Q20 440 25 450Q30 460 34 470Q39 480 39 483Q40 486 42 493Q44 500 43 510Q42 520 41 520Q40 521 30 524Q20 528 10 529L0 530M600 545Q580 545 570 546Q560 547 550 550Q540 554 535 557Q531 560 525 566Q520 573 517 576Q515 580 511 590L507 600M385 600Q400 593 408 586Q416 580 418 576Q420 573 423 566Q427 560 429 550Q431 540 431 530Q432 520 431 510Q431 500 429 490Q428 480 426 470Q425 460 423 450Q421 440 420 436Q420 433 419 426Q418 420 419 412Q420 405 420 402Q421 400 427 390Q434 380 437 377Q440 375 445 367Q450 360 455 354Q460 349 464 344Q468 340 474 334Q480 329 490 325Q500 321 510 321Q520 321 530 323Q540 325 550 330Q560 335 563 337Q566 340 573 346Q580 352 583 356Q586 360 593 370L600 380M600 193Q597 200 598 210L600 220M507 0Q503 20 502 30Q501 40 500 45Q500 50 499 55Q499 60 497 70Q496 80 494 90Q492 100 488 110Q485 120 482 125Q480 131 478 135Q476 140 471 150Q467 160 463 166Q460 173 458 176Q456 180 449 190Q443 200 441 202Q440 205 430 212Q421 220 420 220Q420 221 410 224Q400 228 390 229Q380 230 370 229Q360 229 354 224Q349 220 344 216Q340 212 338 206Q336 200 331 190Q326 180 323 174Q320 168 318 164Q317 160 312 150Q308 140 304 131Q300 123 299 121Q299 120 294 110Q290 100 286 90Q282 80 281 77Q280 75 277 67Q275 60 273 50Q271 40 273 30Q276 20 278 18Q280 16 290 12Q300 9 310 8Q320 7 330 6Q340 6 350 5Q360 5 370 3Q380 2 382 1L385 0M383 380Q380 382 370 385Q360 388 350 387Q340 387 330 384Q320 382 317 381Q315 380 307 377Q300 374 290 367Q280 361 279 360Q279 360 269 350Q260 340 254 330Q249 320 245 310Q242 300 241 290Q240 281 240 280Q240 280 240 279Q240 279 242 269Q244 260 252 250Q260 240 260 240Q261 240 270 236Q280 233 290 232Q300 231 310 231Q320 231 330 234Q340 237 341 238Q342 240 348 250Q354 260 357 266Q360 273 361 276Q363 280 366 290Q370 300 373 310Q376 320 378 328Q380 336 380 338Q381 340 383 350Q386 360 384 370L383 380M0 380Q12 400 16 407Q20 415 21 417Q23 420 28 430Q33 440 36 446Q40 453 42 456Q44 460 50 470Q56 480 58 484Q60 489 63 494Q67 500 72 510Q77 520 78 526Q80 533 81 536Q83 540 81 541Q80 543 70 546Q60 550 50 549Q40 549 30 548Q20 547 10 546L0 545M0 193Q20 184 30 187Q40 191 45 195Q51 200 55 206Q60 213 62 216Q64 220 64 230Q64 240 62 243Q60 247 50 251Q40 256 30 252Q20 248 16 244Q12 240 6 230L0 220M600 559Q580 558 575 559Q571 560 565 561Q560 563 550 569Q540 576 538 578Q536 580 530 590L525 600M525 0Q520 20 520 22Q520 24 519 32Q518 40 517 50Q517 60 517 70Q518 80 518 90Q518 100 517 110Q516 120 512 130Q508 140 504 144Q500 148 496 154Q493 160 486 169Q480 178 479 179Q479 180 474 190Q469 200 464 209Q460 218 459 219Q459 220 453 230Q447 240 443 245Q440 250 433 255Q426 260 423 263Q420 266 413 273Q407 280 407 290Q408 300 414 309Q420 319 430 316Q440 313 450 306Q460 300 460 300Q461 300 470 297Q480 294 490 294Q500 295 510 296Q520 298 524 299Q528 300 534 301Q540 303 550 306Q560 310 567 315Q574 320 577 322Q580 324 586 332Q592 340 596 346L600 352M600 156Q580 156 575 158Q571 160 567 170Q563 180 565 190Q567 200 570 210Q573 220 576 228Q580 237 580 238Q581 240 587 250Q593 260 596 264L600 269M228 0Q236 20 238 23Q240 26 242 33Q245 40 250 50Q255 60 257 64Q260 68 262 74Q265 80 270 90Q275 100 277 105Q280 111 282 115Q284 120 288 130Q292 140 295 150Q299 160 299 164Q300 168 301 174Q302 180 301 184Q300 188 296 194Q293 200 286 203Q280 206 270 210Q260 214 254 217Q248 220 244 222Q240 225 234 232Q228 240 225 250Q222 260 222 270Q222 280 223 290Q225 300 228 310Q232 320 236 328Q240 336 241 338Q242 340 249 350Q257 360 258 361Q260 363 270 371Q280 379 280 379Q281 380 290 385Q300 390 310 394Q320 398 322 399Q324 400 332 403Q340 406 350 409Q360 413 366 416Q372 420 376 422Q380 425 386 432Q393 440 396 445Q400 451 402 455Q404 460 407 470Q411 480 413 490Q415 500 415 510Q416 520 415 530Q414 540 411 550Q408 560 404 566Q400 572 396 576Q392 580 386 583Q380 587 370 589Q360 592 350 593Q340 594 330 593Q320 593 310 592Q300 592 290 591Q280 590 270 588Q260 587 250 587Q240 587 234 593L228 600M0 352Q4 360 9 370Q15 380 17 385Q20 390 22 395Q25 400 30 410Q35 420 37 424Q40 429 43 434Q47 440 53 450Q59 460 59 460Q60 461 67 470Q75 480 77 483Q80 487 87 493Q94 500 97 503Q100 507 109 513Q119 520 119 520Q120 521 130 527Q140 533 150 536Q160 539 161 539Q163 540 171 545Q180 550 187 555Q194 560 192 570Q191 580 185 582Q180 584 170 592L161 600M161 0Q160 0 150 4Q140 9 130 7Q120 6 114 3L108 0M108 600Q100 596 90 590Q80 585 76 582Q72 580 66 577Q60 574 50 570Q40 567 30 564Q20 562 15 561Q10 560 5 559L0 559M0 156Q20 159 21 159Q23 160 31 163Q40 167 50 172Q60 178 61 179Q62 180 71 190Q80 200 84 210Q89 220 90 230Q91 240 89 250Q87 260 83 265Q80 271 74 275Q68 280 64 282Q60 284 50 285Q40 286 30 284Q20 282 18 281Q16 280 8 274L0 269M600 572Q580 572 570 576Q560 580 559 580Q559 580 550 590L542 600M600 135Q580 129 571 124Q563 120 561 119Q560 118 552 109Q545 100 542 93Q540 87 539 83Q538 80 536 70Q534 60 533 50Q533 40 534 30Q536 20 538 13Q540 6 541 3L542 0M548 260Q540 266 530 265Q520 265 513 262Q507 260 503 257Q500 255 496 247Q492 240 492 230Q493 220 496 212Q500 205 503 202Q507 200 513 197Q520 194 523 197Q527 200 533 207Q540 214 541 217Q543 220 546 230Q549 240 548 250L548 260M70 0Q80 8 87 14Q94 20 97 23Q100 27 107 33Q115 40 117 43Q120 46 130 52Q140 59 144 59Q148 60 154 61Q160 62 162 61Q164 60 172 57Q180 55 190 52Q200 50 210 53Q220 56 222 58Q224 60 232 67Q240 75 241 77Q243 80 249 90Q256 100 258 103Q260 107 263 113Q266 120 269 130Q273 140 274 150Q276 160 271 170Q266 180 263 182Q260 184 250 189Q240 194 234 197Q228 200 224 203Q220 206 214 213Q208 220 205 230Q202 240 201 250Q201 260 202 270Q203 280 205 290Q207 300 210 310Q214 320 217 326Q220 333 221 336Q223 340 229 350Q235 360 237 363Q240 366 247 373Q255 380 257 382Q260 384 270 390Q280 396 284 398Q288 400 294 402Q300 405 310 409Q320 413 327 416Q335 420 337 421Q340 422 350 428Q360 434 364 437Q368 440 374 446Q380 453 382 456Q385 460 390 470Q395 480 397 490Q400 500 401 510Q402 520 401 527Q400 535 399 537Q399 540 394 550Q390 560 385 565Q380 570 370 574Q360 579 358 579Q356 580 348 581Q340 582 330 581Q320 581 318 580Q317 580 308 578Q300 577 290 573Q280 570 271 565Q263 560 261 559Q260 558 250 549Q241 540 240 539Q240 539 232 529Q224 520 222 517Q220 514 213 507Q206 500 203 497Q200 494 190 490Q180 487 170 488Q160 489 150 490Q140 492 130 490Q120 489 110 484Q101 480 100 480Q100 480 90 471Q80 463 79 461Q78 460 70 450Q62 440 61 439Q60 438 55 429Q50 420 45 411Q40 403 39 401Q39 400 34 390Q30 380 26 370Q23 360 21 352Q20 344 19 342Q19 340 19 337Q20 335 24 327Q28 320 34 317Q40 315 50 312Q60 310 70 306Q80 303 82 301Q85 300 92 293Q100 287 102 283Q105 280 109 270Q113 260 114 250Q115 240 114 230Q113 220 109 210Q106 200 103 196Q100 192 96 186Q92 180 86 175Q80 170 73 165Q66 160 63 158Q60 157 50 152Q40 148 30 144Q20 141 18 140Q16 140 8 137L0 135M70 600Q60 593 50 588Q40 583 36 581Q33 580 26 577Q20 575 10 573L0 572M600 586Q580 588 570 594L561 600M600 117Q580 106 576 103Q572 100 566 92Q560 85 558 82Q557 80 553 70Q550 60 549 50Q548 40 549 30Q551 20 555 10Q560 1 560 0L561 0M384 540Q380 547 374 553Q368 560 364 562Q360 565 350 567Q340 569 330 568Q320 567 310 564Q300 562 298 561Q296 560 288 555Q280 551 273 545Q267 540 263 536Q260 532 255 526Q250 520 245 512Q240 504 238 502Q237 500 231 490Q226 480 223 474Q220 469 216 464Q212 460 206 453Q200 447 190 444Q180 442 170 445Q160 449 150 453Q140 458 132 459Q124 460 122 460Q120 460 119 460Q119 460 109 457Q100 454 91 447Q82 440 81 439Q80 438 73 429Q67 420 63 414Q60 408 58 404Q56 400 52 390Q49 380 48 370Q48 360 54 350Q60 340 70 336Q80 332 90 327Q100 323 103 321Q106 320 113 314Q120 308 124 304Q128 300 133 290Q139 280 139 279Q140 278 148 269Q157 260 158 256Q160 253 161 256Q162 260 167 270Q173 280 176 285Q180 290 181 295Q183 300 187 310Q191 320 195 329Q200 339 200 339Q200 340 204 350Q209 360 214 368Q220 377 221 378Q222 380 231 388Q240 396 243 398Q247 400 253 403Q260 406 270 409Q280 413 290 416Q300 420 310 424Q320 428 330 433Q340 438 341 439Q343 440 351 446Q360 453 363 456Q366 460 372 470Q379 480 379 481Q380 482 383 491Q386 500 387 510Q388 520 386 530L384 540M44 0Q60 12 64 16Q69 20 74 26Q80 32 83 36Q87 40 93 49Q100 59 100 59Q101 60 107 70Q114 80 117 86Q120 93 123 96Q126 100 133 110Q140 120 140 120Q140 121 150 127Q160 134 170 131Q180 128 183 124Q186 120 193 115Q200 110 210 109Q220 108 226 114Q232 120 236 129Q240 138 240 139Q240 140 240 140Q240 141 230 149Q220 157 212 158Q204 160 202 160Q200 161 190 164Q180 168 174 174Q169 180 164 187Q160 194 150 187Q140 181 139 180Q139 180 129 170Q120 161 119 160Q119 160 109 155Q100 150 90 146Q80 143 75 141Q70 140 65 138Q60 137 50 134Q40 131 30 128Q20 125 13 122Q7 120 3 118L0 117M44 600Q40 598 30 593Q20 589 10 587L0 586M600 99Q580 83 578 81Q577 80 572 70Q567 60 565 50Q564 40 566 30Q569 20 574 13Q580 7 590 4L600 1M366 540Q360 546 350 550Q340 554 330 553Q320 553 310 549Q300 546 295 543Q291 540 285 535Q280 530 275 525Q271 520 265 511Q260 502 259 501Q258 500 254 490Q250 480 248 470Q246 460 248 450Q250 440 255 437Q260 434 270 433Q280 433 290 434Q300 436 305 438Q310 440 315 442Q320 444 330 449Q340 455 343 457Q346 460 353 467Q360 475 361 477Q363 480 367 490Q371 500 372 510Q373 520 369 530L366 540M142 400Q140 402 131 411Q122 420 121 420Q120 421 111 420Q102 420 101 420Q100 420 91 410Q83 400 81 391Q80 383 80 381Q80 380 80 379Q80 379 90 372Q100 365 110 363Q120 361 130 363Q140 366 144 373Q148 380 145 390L142 400M0 1Q20 5 30 10Q40 15 43 17Q47 20 53 26Q60 33 63 36Q66 40 72 50Q78 60 79 63Q80 66 82 73Q85 80 85 90Q85 100 82 103Q80 107 70 111Q60 115 50 114Q40 113 30 110Q20 108 10 104Q1 100 0 99L0 99M600 21Q585 40 587 50Q589 60 594 68L600 76M353 520Q340 535 330 535Q320 536 310 531Q300 526 297 523Q294 520 287 510Q280 501 279 500Q279 500 277 490Q275 480 277 471Q280 462 281 461Q283 460 291 458Q300 457 306 458Q313 460 316 461Q320 462 330 469Q340 477 341 478Q343 480 348 490Q353 500 353 510L353 520M0 21Q20 24 30 30Q40 37 41 38Q43 40 48 50Q54 60 54 70Q54 80 47 84Q40 89 30 88Q20 87 13 83Q6 80 3 78L0 76'/%3E%3C/svg%3E")}body>header,.profile,.next,.columns{width:min(76rem,100% - 2rem);margin-inline:auto}h1,h2,.next-title,.nav-title,.sign-number,.go{font-family:var(--display);font-stretch:75%}body>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 2rem;padding:1.25rem 0}h1{font-size:clamp(1.5rem,4vw,2rem);font-weight:800;line-height:1.15;color:light-dark(#1f4d3a,#f3ecdb)}.title p{color:var(--soft)}.actions{display:flex;flex-wrap:wrap;gap:.5rem}.search,.repository,.export,.mode,.filter,.next-actions button,.now button,.summit button,.empty button{min-height:2.5rem;padding:.375rem .875rem;background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);font-size:.9375rem;font-weight:600;text-decoration:none}.repository{display:inline-flex;align-items:center}.search{width:14rem;font-weight:400}.search::placeholder{color:var(--soft);opacity:1}.mode{display:grid;place-items:center;width:2.5rem;padding:0}:is(.repository,.export,.mode,.filter,.next button,.now button):hover{border-color:var(--ink)}.profile,.next,nav{background:var(--page);border:1px solid var(--line);border-radius:var(--radius)}.profile{--at: 0%;--height: 88%;position:relative;padding:1rem 1.25rem .75rem}.profile-count{color:var(--soft)}.profile-count b{color:var(--ink)}.mountain{position:relative;height:6.5rem;margin-top:1.25rem}.mountain svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.land{fill:light-dark(#e9dfc6,#25352c)}.way{fill:none;stroke:var(--accent-ink);stroke-width:2.5;stroke-dasharray:5 5;stroke-linejoin:round}.mountain .walked{overflow:hidden;clip-path:inset(-10px calc(100% - var(--at)) 0 0);transition:clip-path .5s}.walked .land{fill:light-dark(#1f4d3a,#2f7355)}.walked .way{stroke-width:4;stroke-dasharray:none}.here{position:absolute;left:var(--at);top:var(--height);width:1.125rem;height:1.125rem;margin:-.5625rem;background:var(--page);border:4px solid var(--accent-ink);border-radius:50%;transition:left .5s,top .5s}.here span{position:absolute;bottom:calc(100% + .5rem);left:50%;translate:-50%;padding:.0625rem .5rem;background:var(--accent);color:var(--on-accent);border-radius:1rem;font-size:.8125rem;font-weight:700;white-space:nowrap}[data-near-start] .here span{left:-.25rem;translate:0}[data-near-end] .here span{left:auto;right:-.25rem;translate:0}.profile ol{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;margin:0;padding:0;list-style:none;border-top:1px solid var(--line);font-size:.875rem;line-height:1.3}.profile li{padding:.5rem .5rem 0 .625rem;border-left:1px solid var(--line);color:var(--soft)}.profile li[data-current]{color:var(--accent-ink);font-weight:700}.only-numbers li span,.profile-stage{display:none}.profile .only-numbers li{padding-inline:.25rem;text-align:center}.only-numbers+.profile-stage{display:block;padding-top:.375rem;color:var(--accent-ink);font-size:.9375rem;font-weight:700;text-align:center}.next{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;margin-top:1rem;padding:1.25rem;border:2px solid var(--accent-ink)}.next-text{flex:1 1 20rem;min-width:0;overflow-wrap:anywhere}.next-label{color:var(--soft);font-size:.9375rem}.next-label b{margin-right:.375rem;color:var(--accent-ink)}.next-title{font-size:clamp(1.375rem,3vw,1.75rem);font-weight:800;line-height:1.2}.host{color:var(--soft);font-size:.875rem}.next-actions{display:flex;flex-wrap:wrap;gap:.625rem}.next-actions button{min-height:3rem}.skipped-total,.undo button{padding:.125rem .25rem;background:none;border:0;color:var(--accent-ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}.undo{margin-top:.375rem;color:var(--soft);font-size:.9375rem}.states{display:flex;overflow:hidden;background:var(--page);border:1px solid var(--line);border-radius:var(--radius)}.states button{min-height:2.375rem;padding:.25rem .75rem;background:none;border:0;color:var(--ink);font-size:.9375rem;font-weight:600}.states button:focus-visible{outline-offset:-3px}.states b{color:var(--soft);font-weight:400}.states [aria-pressed=true],.states [aria-pressed=true] b{background:var(--sign);color:var(--on-sign)}.next-actions .skip{background:none;border-color:#0000;color:var(--soft);text-decoration:underline;text-underline-offset:3px}.go{display:grid;place-items:center;min-width:9rem;min-height:3rem;padding:.5rem 1.5rem;background:var(--accent);color:var(--on-accent);border-radius:var(--radius);font-size:1.25rem;font-weight:800;text-decoration:none}.go:hover{filter:brightness(1.08)}.columns{display:grid;grid-template-columns:minmax(0,1fr) 17rem;gap:2rem;margin-block:1rem 3rem}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;min-height:2.5rem;margin-bottom:.75rem;color:var(--soft);scroll-margin-top:1rem}.filters{display:flex;flex-wrap:wrap;gap:.5rem}.filter[aria-pressed=true]{background:var(--sign);color:var(--on-sign);border-color:var(--sign)}.stage{position:relative;padding-bottom:1.75rem;scroll-margin-top:.5rem}.stage:before{content:"";position:absolute;top:1rem;bottom:0;left:calc(var(--rail) / 2 - 2px);width:4px;background:repeating-linear-gradient(var(--accent-ink) 0 7px,#0000 0 13px);opacity:.75}.stage[data-complete]:before{background:var(--accent-ink);opacity:1}.stage li:before,h3:before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--rail) / 2 - 2px);width:4px}.stage li[data-done]:before,h3:has(+ul>[data-done]:first-child):before{background:var(--accent-ink)}.stage li[data-current]:before{bottom:50%;background:var(--accent-ink)}.stage:first-of-type li:first-child[data-current]:before{background:none}.sign{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.25rem;margin-bottom:.5rem;padding:.5rem 2.25rem .5rem 1rem;background:var(--sign);color:var(--on-sign);clip-path:polygon(.25rem 0,calc(100% - 1.25rem) 0,100% 50%,calc(100% - 1.25rem) 100%,.25rem 100%,0 calc(100% - .25rem),0 .25rem)}.sign-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .75rem}.sign-number{color:#cfe3d3;font-size:.9375rem;font-weight:700}h2{font-size:1.375rem;font-weight:800;line-height:1.2}.sign-count{flex:none;font-size:.9375rem;font-weight:700}h3{position:relative;padding:.875rem 0 .375rem var(--rail);font-size:.9375rem;font-weight:700}h3 span{display:inline-block;padding:.125rem .75rem;background:light-dark(#e9dfc6,#2b3d33);border-left:4px solid var(--done);border-radius:0 var(--radius) var(--radius) 0}.stage li{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);align-items:center;padding-block:.25rem;scroll-margin-block:5rem}.point{display:grid;place-items:center;justify-self:center;width:2.25rem;height:2.25rem;padding:0;background:var(--page);color:var(--accent-ink);border:2px solid var(--accent-ink);border-radius:50%;font-size:.875rem;font-weight:700}.point:before{content:attr(data-number);grid-area:1 / 1}.point svg{grid-area:1 / 1;opacity:0}.point:hover{border-color:var(--done);color:var(--done)}.point[aria-pressed=true]{background:var(--done);color:var(--on-done);border-color:var(--done)}.point:hover:before,.point[aria-pressed=true]:before{opacity:0}.point:hover svg,.point[aria-pressed=true] svg{opacity:1}.stop{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.25rem 1.5rem;padding:.625rem 1rem;background:var(--page);border:1px solid var(--line);border-radius:var(--radius)}li:hover>.stop{border-color:var(--accent-ink)}.stop .cover{font-weight:700;text-decoration:none}.stop:hover .cover{text-decoration:underline;text-underline-offset:3px}.stop .cover:focus-visible{outline:none}.stop:has(.cover:focus-visible){outline:2px solid var(--accent-ink);outline-offset:2px}.text{color:var(--soft);font-size:.9375rem}.text:empty,.next p:empty{display:none}.markers{display:flex;flex-wrap:wrap;gap:0 .75rem;font-size:.875rem}.stop-end{display:flex;flex:none;align-items:center;gap:.75rem;max-width:20rem}.stop-skip{min-width:4.25rem;min-height:2rem;padding:.125rem .5rem;background:var(--page);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);font-size:.875rem;font-weight:600}.stop-skip:before{content:attr(data-label)}.stop-skip:hover{border-color:var(--ink)}[data-done] .stop-skip{visibility:hidden}@media(hover:hover){.stop-skip[aria-pressed=false]{opacity:0}.stop:hover .stop-skip,.stop:focus-within .stop-skip,[data-current] .stop-skip{opacity:1}}[data-done] .stop{background:color-mix(in srgb,var(--page) 60%,#0000)}[data-done] .cover{color:var(--soft)}[data-skipped] .point{background:var(--paper);color:var(--soft);border:2px dashed var(--soft)}[data-skipped] .stop{background:none;border-style:dashed}[data-skipped] .cover{color:var(--soft);font-weight:600}[data-skipped] .host:before{content:"Skipped \\b7  ";font-weight:700}[data-current]>.stop{border:2px solid var(--accent-ink)}[data-current]>.point{width:2.75rem;height:2.75rem;border-width:4px;box-shadow:0 0 0 4px var(--paper)}.summit{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;min-height:3.5rem;padding:.625rem 1rem;border:2px dashed var(--line);border-radius:var(--radius);background:var(--page)}.summit svg{color:var(--accent-ink)}.summit p{flex:1}.summit p span{color:var(--soft)}.summit[data-reached]{background:var(--sign);color:var(--on-sign);border:2px solid var(--sign)}.summit[data-reached] :is(svg,p span){color:inherit}.empty{display:grid;justify-items:center;gap:.75rem;padding:3rem 1rem;text-align:center}aside{position:sticky;top:1rem;align-self:start;display:grid;gap:.75rem;max-height:calc(100vh - 2rem)}nav{min-height:0;padding:.75rem .5rem;overflow-y:auto}.nav-title{padding:0 .625rem .375rem;font-size:1.125rem;font-weight:800}nav a{display:flex;align-items:center;gap:.75rem;padding:.4375rem .625rem;border-radius:var(--radius);font-size:.9375rem;font-weight:600;line-height:1.3;text-decoration:none}nav a:hover,nav a[aria-current]{background:light-dark(#efe6d0,#2b3d33)}.nav-count{display:block;color:var(--soft);font-size:.875rem;font-weight:400}nav a[aria-current] .nav-count{color:var(--ink)}.ring{--part: 0;flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:conic-gradient(var(--accent-ink) calc(var(--part) * 1turn),var(--line) 0);mask:radial-gradient(closest-side,#0000 68%,#000 72%)}.ring[data-complete]{background:var(--done)}.now{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.5rem .75rem}.now button{grid-column:1 / -1}.now-line{height:.5rem;overflow:hidden;background:var(--line);border-radius:1rem}.now-line span{display:block;height:100%;background:var(--done);transition:width .5s}@media(max-width:60rem){:root{--rail: 3rem}body{padding-bottom:4rem}.columns{grid-template-columns:minmax(0,1fr);margin-bottom:2rem}nav{display:none}aside{position:static}.now{position:fixed;inset:auto 0 0;z-index:3;grid-template-columns:auto 1fr auto;padding:.5rem 1rem calc(.5rem + env(safe-area-inset-bottom));background:var(--page);border-top:1px solid var(--line)}.now button{grid-column:auto}.mountain{height:4.5rem}.profile li{padding-inline:.25rem;text-align:center}.profile li span{display:none}.profile-stage{display:block;padding-top:.375rem;color:var(--accent-ink);font-size:.9375rem;font-weight:700;text-align:center}.search{flex:1 1 100%}.stop{flex-direction:column;align-items:stretch}.stop-end{justify-content:space-between;max-width:none}.stop-skip{min-height:2.25rem}[data-done] .stop-skip{display:none}.states{flex:1 1 100%}.states button{flex:1 1 auto;padding-inline:.25rem}.next-actions,.next-actions>*{flex:1 1 auto}}`;
 
 // src/themes/trail.ts
 var MAX_NAMES = 6;
@@ -42320,6 +42545,7 @@ var tick = raw2(
 var trail2 = {
   name: "trail",
   description: "A path to follow in order, for lists of things to learn",
+  uses: ["learn"],
   defaults: {
     color: "#c2410c",
     font: "nunito",
@@ -42347,7 +42573,7 @@ var trail2 = {
     );
     const stop = (item) => html8`<li ${itemAttributes(item, site)}>
 <button type="button" class="point" data-done-toggle data-js aria-pressed="false" aria-label="${item.title}: done" title="Mark as done" data-number="${numbers.get(item.id)}">${tick}</button>
-<div class="stop"><div class="stop-text">${link3(item, "cover")}<p class="text">${description(item)}</p>${markerList(item)}</div><span class="host">${item.host}</span></div>
+<div class="stop"><div class="stop-text">${link3(item, "cover")}<p class="text">${description(item)}</p>${markerList(item)}</div><div class="stop-end"><span class="host">${item.host}</span><button type="button" class="stop-skip" data-skip-toggle data-js aria-pressed="false" aria-label="Skip ${item.title}"></button></div></div>
 </li>`;
     const stage = (group, index2) => html8`<section class="stage" id="${group.id}" data-group>
 ${hasStages && html8`<div class="sign"><div class="sign-text"><span class="sign-number">Stage ${index2 + 1}</span><h2>${group.title}</h2></div><span class="sign-count" data-js><span data-done-in>0</span> of ${group.count}</span></div>`}
@@ -42360,22 +42586,22 @@ ${flatten([group]).map(
 <div class="actions">${searchField("Search the trail\u2026")}${repositoryLink(site)}${exportButton}${modeToggle}</div>
 </header>
 <div class="profile" data-profile data-points="${points.flat().join(" ")}" data-js>
-<p class="profile-count" aria-live="polite"><b><span data-done-total>0</span> of ${total}</b> done</p>
+<p class="profile-count" aria-live="polite"><b><span data-done-total>0</span> of ${total}</b> done <button type="button" class="skipped-total" data-show-skipped hidden></button></p>
 <div class="mountain" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${mountain}</svg><svg class="walked" viewBox="0 0 100 100" preserveAspectRatio="none">${mountain}</svg><span class="here"><span>You are here</span></span></div>
 ${hasStages && html8`<ol class="${site.groups.length > MAX_NAMES && "only-numbers"}" aria-hidden="true">${site.groups.map(
       ({ id, title }, index2) => html8`<li data-step="${id}" title="${title}"><b>${index2 + 1}</b> <span>${title}</span></li>`
     )}</ol><p class="profile-stage" data-stage-name></p>`}
 </div>
 <section class="next" data-next data-js aria-label="Next stop">
-<div class="next-text"><p class="next-label"><b data-next-label>Next stop</b> <span data-next-place></span></p><p class="next-title" data-next-title></p><p class="next-description" data-next-description></p><p class="host" data-next-host></p></div>
-<div class="next-actions"><a class="go" data-next-link href="#" target="_blank" rel="noopener">Continue</a><button type="button" data-next-done>Mark as done</button></div>
+<div class="next-text"><p class="next-label"><b data-next-label>Next stop</b> <span data-next-place></span></p><p class="next-title" data-next-title></p><p class="next-description" data-next-description></p><p class="host" data-next-host></p><p class="undo" data-undo role="status"></p></div>
+<div class="next-actions"><a class="go" data-next-link href="#" target="_blank" rel="noopener">Continue</a><button type="button" data-next-done>Mark as done</button><button type="button" class="skip" data-next-skip>Skip</button></div>
 </section>
 <div class="columns">
 <main>
-<div class="tools">${count(site)}${markerFilters(site)}</div>
+<div class="tools">${count(site)}${stateFilters()}${markerFilters(site)}</div>
 ${site.groups.map(stage)}
 ${empty3}
-<div class="summit" data-summit data-js><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 21V3l11 4-11 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b data-summit-title>The summit</b> <span data-summit-text></span></p><button type="button" data-restart hidden>Start over</button></div>
+<div class="summit" data-summit data-js><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 21V3l11 4-11 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b data-summit-title>The summit</b> <span data-summit-text></span></p><button type="button" data-unskip hidden>Go back to skipped</button><button type="button" data-restart hidden>Start over</button></div>
 </main>
 <aside>
 ${hasStages && html8`<nav aria-label="Stages"><p class="nav-title">Stages</p><ul>${site.groups.map(
@@ -42384,7 +42610,7 @@ ${hasStages && html8`<nav aria-label="Stages"><p class="nav-title">Stages</p><ul
 <div class="now" data-now data-js><p><b><span data-done-total>0</span> of ${total}</b></p><span class="now-line" aria-hidden="true"><span data-done-line></span></span><button type="button" data-jump>Go to next stop</button></div>
 </aside>
 </div>
-<script>${raw2(trail_default)}</script>`;
+<script>${raw2(progress_default + trail_default)}</script>`;
   }
 };
 
@@ -42416,6 +42642,7 @@ var list15 = (group, site) => html8`${group.items.length > 0 && html8`<ul class=
 var wada = {
   name: "wada",
   description: "Vertical strips in a color combination by Sanzo Wada",
+  uses: ["few"],
   defaults: {
     color: "#f15a30",
     font: "plus-jakarta-sans",
@@ -42468,7 +42695,9 @@ var themes = [
   swatch,
   profile,
   dex,
-  trail2
+  trail2,
+  roadmap,
+  chat
 ];
 function findTheme(name) {
   const theme = themes.find((candidate) => candidate.name === name);
@@ -42495,9 +42724,9 @@ var hasTemplate = (config) => "file" in config.theme;
 function check(schema, input, prefix = []) {
   const result = schema.safeParse(input);
   if (result.success) return result.data;
-  const problems = result.error.issues.map(({ path: path4, message }) => {
+  const problems = result.error.issues.map(({ path: path4, message: message2 }) => {
     const place = [...prefix, ...path4].join(".");
-    return place ? `${place}: ${message}` : message;
+    return place ? `${place}: ${message2}` : message2;
   });
   throw new Error(problems.join("\n"));
 }

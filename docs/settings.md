@@ -63,6 +63,8 @@ See it in use in [Awesome List Tools](https://github.com/awesome-pages/awesome-l
 | `swatch` | Paint samples, with a scale of tones for each section. See [Paint samples](#paint-samples) |
 | `dex` | A game of creatures to discover, one for each link. See [Creatures to discover](#creatures-to-discover) |
 | `trail` | A path to follow in order, for lists of things to learn. See [A path to learn](#a-path-to-learn) |
+| `roadmap` | A whole subject as a diagram, for lists with subsections. See [A subject at a glance](#a-subject-at-a-glance) |
+| `chat` | Conversations with messages, which show what is new. See [What is new, as messages](#what-is-new-as-messages) |
 | `profile` | A photo and big buttons, for the links of a person or a project. See [A page for your own links](#a-page-for-your-own-links) |
 
 These settings mean the same in every theme, and each theme has its own defaults:
@@ -77,7 +79,7 @@ These settings mean the same in every theme, and each theme has its own defaults
 | `decorations` | `true` decorates the site for Halloween, in October, and for Christmas, from December 1 to January 6. `false` by default |
 | `head` | An HTML file with tags of your own for the `<head>` of the page. See [Your own tags in the head](#your-own-tags-in-the-head) |
 
-Some themes have settings of their own: `icon` in `classic` (an emoji), `bands` in `poster` (a list of colors), and the ones of [`toolbox`](#a-catalog-of-tools), [`swatch`](#paint-samples) and [`profile`](#a-page-for-your-own-links).
+Some themes have settings of their own: `icon` in `classic` (an emoji), `bands` in `poster` (a list of colors), and the ones of [`toolbox`](#a-catalog-of-tools), [`swatch`](#paint-samples), [`chat`](#what-is-new-as-messages) and [`profile`](#a-page-for-your-own-links).
 
 With `file` instead of `name`, the page is drawn by an HTML file that you write. See [Your own theme](own-theme.md).
 
@@ -149,11 +151,46 @@ theme:
   name: trail
 ```
 
-- Each section is a stage, and each link is a stop. The first stop that is not done is always at the top, with a button to go on.
+- Each section is a stage, and each link is a stop. The first stop that is neither done nor skipped is always at the top, with a button to go on.
 - Visitors mark each stop as done themselves, because opening a course is not finishing it.
+- A stop can also be skipped. It does not count as done, and a filter shows the ones that were skipped, to go back to them.
 - The progress is kept in the browser of each visitor, and nowhere else.
 - When a link changes of address, its stop is no longer marked as done.
 - A list without an order, such as a catalog of tools, looks better in another theme.
+
+## A subject at a glance
+
+The `roadmap` theme draws the list as a diagram: the sections are on a trunk, and their subsections are boxes at both sides of it, with the links inside. It suits lists about a field of study, in which a section such as Art is divided into 2D, 3D and Animation.
+
+```yaml
+theme:
+  name: roadmap
+```
+
+- A link opens its details beside it, with the button to visit the website.
+- Visitors mark each link as done or skipped, as in [`trail`](#a-path-to-learn). Changing from one theme to the other keeps the progress of everyone.
+- A box shows the first 5 links, and a button shows the others. A search shows everything that it finds.
+- The sections open and close. On a phone the diagram is a tree in one column, and only the first section starts open.
+- A list without subsections works too, but `trail` and `guide` say more about it.
+
+## What is new, as messages
+
+The `chat` theme shows the list as a messaging app: each section is a conversation, and each link is a message. When visitors come back, the links added since their last visit are unread messages. It suits lists that change often.
+
+```yaml
+theme:
+  name: chat
+  colors: green
+```
+
+| Setting | What it does |
+| --- | --- |
+| `colors` | The colors of the whole page: `plum`, `green`, `blue` or `mono`. `plum` by default. With `color`, the buttons and the news have a color of your own |
+| `pattern` | What is behind the messages: `doodles`, small drawings of things of a list, or `none`. `doodles` by default |
+
+- Conversations with news come first, and their new links are at the end, after a line. Opening a conversation marks its links as read.
+- What each visitor has seen is kept in their browser, and nowhere else. The first visit has nothing to compare with, so it shows no news.
+- When a link changes of address, it is new again.
 
 ## A page for your own links
 

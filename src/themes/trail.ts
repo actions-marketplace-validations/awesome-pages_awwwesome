@@ -1,3 +1,4 @@
+import progress from '../client/progress.js?raw';
 import script from '../client/trail.js?raw';
 import { html, raw } from '../html';
 import type { Group, Item } from '../site';
@@ -15,6 +16,7 @@ import {
 	modeToggle,
 	repositoryLink,
 	searchField,
+	stateFilters,
 } from './parts';
 import type { Theme } from './theme';
 import css from './trail.css?raw';
@@ -41,6 +43,7 @@ const tick = raw(
 export const trail: Theme = {
 	name: 'trail',
 	description: 'A path to follow in order, for lists of things to learn',
+	uses: ['learn'],
 	defaults: {
 		color: '#c2410c',
 		font: 'nunito',
@@ -72,7 +75,7 @@ export const trail: Theme = {
 		const stop = (item: Item) =>
 			html`<li ${itemAttributes(item, site)}>
 <button type="button" class="point" data-done-toggle data-js aria-pressed="false" aria-label="${item.title}: done" title="Mark as done" data-number="${numbers.get(item.id)}">${tick}</button>
-<div class="stop"><div class="stop-text">${link(item, 'cover')}<p class="text">${description(item)}</p>${markerList(item)}</div><span class="host">${item.host}</span></div>
+<div class="stop"><div class="stop-text">${link(item, 'cover')}<p class="text">${description(item)}</p>${markerList(item)}</div><div class="stop-end"><span class="host">${item.host}</span><button type="button" class="stop-skip" data-skip-toggle data-js aria-pressed="false" aria-label="Skip ${item.title}"></button></div></div>
 </li>`;
 
 		const stage = (group: Group, index: number) =>
@@ -93,7 +96,7 @@ ${flatten([group]).map(
 <div class="actions">${searchField('Search the trail…')}${repositoryLink(site)}${exportButton}${modeToggle}</div>
 </header>
 <div class="profile" data-profile data-points="${points.flat().join(' ')}" data-js>
-<p class="profile-count" aria-live="polite"><b><span data-done-total>0</span> of ${total}</b> done</p>
+<p class="profile-count" aria-live="polite"><b><span data-done-total>0</span> of ${total}</b> done <button type="button" class="skipped-total" data-show-skipped hidden></button></p>
 <div class="mountain" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${mountain}</svg><svg class="walked" viewBox="0 0 100 100" preserveAspectRatio="none">${mountain}</svg><span class="here"><span>You are here</span></span></div>
 ${
 	hasStages &&
@@ -104,15 +107,15 @@ ${
 }
 </div>
 <section class="next" data-next data-js aria-label="Next stop">
-<div class="next-text"><p class="next-label"><b data-next-label>Next stop</b> <span data-next-place></span></p><p class="next-title" data-next-title></p><p class="next-description" data-next-description></p><p class="host" data-next-host></p></div>
-<div class="next-actions"><a class="go" data-next-link href="#" target="_blank" rel="noopener">Continue</a><button type="button" data-next-done>Mark as done</button></div>
+<div class="next-text"><p class="next-label"><b data-next-label>Next stop</b> <span data-next-place></span></p><p class="next-title" data-next-title></p><p class="next-description" data-next-description></p><p class="host" data-next-host></p><p class="undo" data-undo role="status"></p></div>
+<div class="next-actions"><a class="go" data-next-link href="#" target="_blank" rel="noopener">Continue</a><button type="button" data-next-done>Mark as done</button><button type="button" class="skip" data-next-skip>Skip</button></div>
 </section>
 <div class="columns">
 <main>
-<div class="tools">${count(site)}${markerFilters(site)}</div>
+<div class="tools">${count(site)}${stateFilters()}${markerFilters(site)}</div>
 ${site.groups.map(stage)}
 ${empty}
-<div class="summit" data-summit data-js><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 21V3l11 4-11 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b data-summit-title>The summit</b> <span data-summit-text></span></p><button type="button" data-restart hidden>Start over</button></div>
+<div class="summit" data-summit data-js><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 21V3l11 4-11 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b data-summit-title>The summit</b> <span data-summit-text></span></p><button type="button" data-unskip hidden>Go back to skipped</button><button type="button" data-restart hidden>Start over</button></div>
 </main>
 <aside>
 ${
@@ -125,6 +128,6 @@ ${
 <div class="now" data-now data-js><p><b><span data-done-total>0</span> of ${total}</b></p><span class="now-line" aria-hidden="true"><span data-done-line></span></span><button type="button" data-jump>Go to next stop</button></div>
 </aside>
 </div>
-<script>${raw(script)}</script>`;
+<script>${raw(progress + script)}</script>`;
 	},
 };
