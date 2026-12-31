@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.20.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the roadmap theme (#33) ([959a26a](https://github.com/awesome-pages/awwwesome/commit/959a26a9234a63f7a4e5f7e3be0934d08c370d4e))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.19.0...v0.20.0)
+
 ## v0.19.0
 
 Released on 2026-12-31.
