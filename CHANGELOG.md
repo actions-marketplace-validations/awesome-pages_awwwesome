@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.21.0
+
+Released on 2026-12-31.
+
+### Features
+
+- suggest themes for each list, and find them by use (#34) ([ba53112](https://github.com/awesome-pages/awwwesome/commit/ba53112a033536e93a6cf48fed6d2c25c48f7e72))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.20.0...v0.21.0)
+
 ## v0.20.0
 
 Released on 2026-12-31.
