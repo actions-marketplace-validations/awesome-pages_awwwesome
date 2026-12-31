@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.15.1
+
+Released on 2026-12-31.
+
+### Bug Fixes
+
+- accept spaces in the comments that mark the list (#25) ([cca0efb](https://github.com/awesome-pages/awwwesome/commit/cca0efb7c4a136cd7e4c7a1a05cb598c6a76eb84))
+
+### Other Changes
+
+- docs: explain how to use only a part of the README (#24) ([9724f5e](https://github.com/awesome-pages/awwwesome/commit/9724f5e1dc45a6baef63a463073d24a77552a332))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.15.0...v0.15.1)
+
 ## v0.15.0
 
 Released on 2026-12-31.
