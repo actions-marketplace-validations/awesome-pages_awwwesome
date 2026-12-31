@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.22.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the chat theme, which shows what is new (#35) ([afafc68](https://github.com/awesome-pages/awwwesome/commit/afafc68bf4b3e985f6510310e7eaf049af7ccaaa))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.21.0...v0.22.0)
+
 ## v0.21.0
 
 Released on 2026-12-31.
