@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.17.2
+
+Released on 2026-12-31.
+
+### Bug Fixes
+
+- keep the creatures and the count of repeated links in the dex theme (#30) ([a53a3b2](https://github.com/awesome-pages/awwwesome/commit/a53a3b21bff51196643bd0827c0f2812941177e4))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.17.1...v0.17.2)
+
 ## v0.17.1
 
 Released on 2026-12-31.
