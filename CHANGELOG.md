@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.24.0
+
+Released on 2026-12-31.
+
+### Features
+
+- show site icons and preview images in the chat theme (#37) ([0fb66b9](https://github.com/awesome-pages/awwwesome/commit/0fb66b93f699760ddf1d8b83c7493a9c5d4adef9))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.23.0...v0.24.0)
+
 ## v0.23.0
 
 Released on 2026-12-31.
