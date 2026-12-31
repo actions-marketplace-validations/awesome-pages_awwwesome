@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.18.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the trail theme, a path to follow in lists of things to learn (#31) ([301a50b](https://github.com/awesome-pages/awwwesome/commit/301a50b9a381b9ea8e5ea2396cd909ec8273bdfa))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.17.2...v0.18.0)
+
 ## v0.17.2
 
 Released on 2026-12-31.
