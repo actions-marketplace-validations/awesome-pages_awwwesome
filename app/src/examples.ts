@@ -136,6 +136,13 @@ export const EXAMPLES: Example[] = [
 		site: 'https://teles.dev.br/awesome-colors/',
 	},
 	{
+		repository: 'gbadev-org/awesome-gbadev',
+		theme: 'dex',
+		title: 'Awesome GBA Dev',
+		description: 'Resources to make games for the Game Boy Advance',
+		hide: ['Introduction'],
+	},
+	{
 		repository: 'awesome-pages/awwwesome/tree/main/examples/profile',
 		theme: 'profile',
 		title: 'Awesome Pages',
