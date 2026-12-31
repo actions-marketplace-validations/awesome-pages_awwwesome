@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.26.0
+
+Released on 2026-12-31.
+
+### Features
+
+- keep pictures between builds and suggest better themes (#39) ([23648be](https://github.com/awesome-pages/awwwesome/commit/23648beef930392c7663c4731c7d29aa6da5e5e3))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.25.0...v0.26.0)
+
 ## v0.25.0
 
 Released on 2026-12-31.
