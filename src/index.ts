@@ -1,9 +1,21 @@
 export { type Config, readConfig } from './config';
 export { FONT_NAMES, type FontFile, type FontName, fontFiles } from './fonts';
+export {
+	COMMON_ICONS,
+	chosenIcon,
+	hasIcon,
+	type Icons,
+	loadIcons,
+	NO_ICON,
+	shapesOf,
+	suggestIcon,
+} from './icons';
 export { type RenderedSite, renderSite } from './render';
 export type { Settings } from './settings';
 export { themes } from './themes';
 export { BANDS } from './themes/poster';
 export { BACKGROUNDS, BUTTONS } from './themes/profile';
+export { PALETTES } from './themes/swatch';
 export type { Theme } from './themes/theme';
+export { TILES } from './themes/toolbox';
 export { type ConfigDraft, writeConfig } from './write';

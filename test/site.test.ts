@@ -1,7 +1,16 @@
+import { existsSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
-import { contrast, readable, textOn } from '../src/color';
+import {
+	contrast,
+	fromOklch,
+	hueOf,
+	readable,
+	textOn,
+	toOklab,
+} from '../src/color';
 import { readConfig } from '../src/config';
+import creatures from '../src/dex-creatures.json';
 import { renderSite } from '../src/render';
 import { describe as describeSite, seoFiles, toAddress } from '../src/seo';
 import type { Site } from '../src/site';
@@ -25,6 +34,16 @@ A list of <b>things</b>
 `;
 const SOURCE = 'github:owner/list@HEAD:README.md';
 const MARKERS = 'read:\n  markers: { "🔓": Open source, "💰": Paid }\n';
+
+const OFFER = `# L
+## One
+- [A](https://a.dev) - Text. 🔓
+- [B](https://b.dev) - Text.
+## Two
+- [C](https://c.dev) - Text. 💰
+## Three
+- [D](https://d.dev) - Text.
+`;
 
 const page = async (yaml = '', list = LIST) => {
 	const { html } = await renderSite(list, readConfig(yaml), SOURCE);
@@ -469,6 +488,463 @@ describe('the profile theme', () => {
 	});
 });
 
+describe('the toolbox theme', () => {
+	const toolbox = (extras = '') =>
+		`theme:\n  name: toolbox\n${extras.replace(/^/gm, '  ')}`;
+	const iconsOf = (document: Document, selector = '.tile use') =>
+		[...document.querySelectorAll(selector)].map((use) =>
+			use.getAttribute('href'),
+		);
+
+	it('should suggest an icon for each section and draw it once', async () => {
+		const document = await page(toolbox());
+
+		// "Editors" is inside "Tools"
+		expect(iconsOf(document)).toEqual([
+			'#icon-file-text',
+			'#icon-file-text',
+			'#icon-book-open',
+		]);
+		expect(iconsOf(document, '.sections use')).toEqual([
+			'#icon-wrench',
+			'#icon-book-open',
+		]);
+		const drawings = [...document.querySelectorAll('symbol')];
+		expect(drawings.map(({ id }) => id).sort()).toEqual([
+			'icon-book-open',
+			'icon-file-text',
+			'icon-wrench',
+		]);
+		expect(drawings.every(({ children }) => children.length > 0)).toBe(true);
+	});
+
+	it('should follow the icons that the owner chose', async () => {
+		const document = await page(
+			toolbox('icons: { "✏️ editors": pencil, Reading: none }'),
+		);
+
+		expect(iconsOf(document)).toEqual(['#icon-pencil', '#icon-pencil']);
+		expect(iconsOf(document, '.sections use')).toEqual(['#icon-wrench']);
+		expect(
+			document.querySelector<HTMLElement>('[data-name=Blog] .tile')?.dataset
+				.initials,
+		).toBe('Bl');
+	});
+
+	it('should explain that an icon does not exist', async () => {
+		await expect(page(toolbox('icons: { Tools: wrenhc }'))).rejects.toThrow(
+			'theme.icons.Tools: "wrenhc" is not an icon',
+		);
+	});
+
+	it('should show the note in the place of the description', async () => {
+		const textOf = async (extras?: string) =>
+			(await page(toolbox(extras))).querySelector('.finder p')?.textContent;
+
+		expect(await textOf('note: No signup')).toBe('No signup');
+		expect(await textOf()).toBe('A list of things');
+	});
+
+	it('should show the initials when there are no favicons', async () => {
+		const document = await page(toolbox('tile: favicon'));
+
+		expect(document.querySelectorAll('.tile[data-initials]')).toHaveLength(3);
+		expect(document.querySelector('main img')).toBeNull();
+	});
+
+	it('should give the same color to a section and to its cards', async () => {
+		const list = `# L\n## About\nText.\n${LIST.slice(LIST.indexOf('## Tools'))}`;
+		const document = await page(toolbox(), list);
+		const style = (selector: string) =>
+			document.querySelector(selector)?.getAttribute('style');
+
+		expect(style('.sections [value=reading]')).toMatch(/--hue/);
+		expect(style('[data-name=Blog]')).toBe(style('.sections [value=reading]'));
+	});
+
+	it('should keep the favorites in the browser', async () => {
+		const document = await page(toolbox());
+		const row = document.querySelector<HTMLElement>('[data-favorites]');
+		const star = document.querySelector<HTMLElement>(
+			'[data-name=Ace] [data-favorite]',
+		);
+		const storage = document.defaultView?.localStorage;
+		const key = 'awwwesome:favorites:/list/';
+		expect(row?.hidden).toBe(true);
+
+		star?.click();
+		expect(star?.getAttribute('aria-pressed')).toBe('true');
+		expect(row?.hidden).toBe(false);
+		expect(row?.querySelector('a')?.href).toBe('https://ace.dev/');
+		expect(storage?.getItem(key)).toBe('["https://ace.dev"]');
+
+		star?.click();
+		expect(row?.hidden).toBe(true);
+		expect(storage?.getItem(key)).toBe('[]');
+	});
+});
+
+it.each(['swatch', 'toolbox'])(
+	'should only offer the markers of the chosen section in %s',
+	async (name) => {
+		const document = await page(`${MARKERS}theme: { name: ${name} }`, OFFER);
+		const press = (selector: string) =>
+			document.querySelector<HTMLElement>(selector)?.click();
+		const offered = () =>
+			[...document.querySelectorAll<HTMLElement>('[data-marker]')]
+				.filter((button) => !button.closest('[hidden]'))
+				.map(({ textContent }) => textContent);
+		expect(offered()).toEqual(['🔓 Open source', '💰 Paid']);
+
+		press('[data-marker="1"]');
+		press('[data-section-filter][value=one]');
+		expect(offered()).toEqual(['🔓 Open source']);
+		// "Paid" was chosen, and there is none here
+		expect(names(document)).toEqual(['A', 'B']);
+
+		press('[data-section-filter][value=three]');
+		expect(offered()).toEqual([]);
+		expect(names(document)).toEqual(['D']);
+
+		press('[data-section-filter][value=""]');
+		expect(offered()).toEqual(['🔓 Open source', '💰 Paid']);
+		expect(names(document)).toEqual(['A', 'B', 'C', 'D']);
+	},
+);
+
+it('should convert colors from and to OKLCH', () => {
+	const [l, a, b] = toOklab('#15803d');
+	expect(l).toBeCloseTo(0.5273, 3);
+	expect(Math.hypot(a, b)).toBeCloseTo(0.1371, 3);
+	expect(hueOf('#15803d')).toBeCloseTo(150.07, 1);
+	expect(fromOklch([0.5273, 0.1371, 150.07])).toBe('#15803d');
+	// More vivid than any screen in sRGB: only the chroma changes
+	const vivid = fromOklch([0.7, 0.4, 150]);
+	expect(toOklab(vivid)[0]).toBeCloseTo(0.7, 1);
+	expect(Math.abs(hueOf(vivid) - 150)).toBeLessThan(2);
+});
+
+describe('the trail theme', () => {
+	const TRAIL = 'theme: { name: trail }';
+	const STAGES =
+		'# My list\n## One\n- [A](https://a.dev) - Text of A.\n- [B](https://b.dev)\n## Two\n- [C](https://c.dev)\n- [A again](https://a.dev)';
+	const textOf = (document: Document, selector: string) =>
+		document.querySelector(selector)?.textContent;
+	const click = (document: Document, selector: string) =>
+		document.querySelector<HTMLElement>(selector)?.click();
+
+	it('should start at the first stop', async () => {
+		const document = await page(TRAIL, STAGES);
+
+		expect(textOf(document, '[data-next-label]')).toBe('First stop');
+		expect(textOf(document, '[data-next-title]')).toBe('A');
+		expect(textOf(document, '[data-next-description]')).toBe('Text of A.');
+		expect(
+			document.querySelector('[data-next-link]')?.getAttribute('href'),
+		).toBe('https://a.dev');
+	});
+
+	it('should mark a stop as done only when the visitor says so', async () => {
+		const document = await page(TRAIL, STAGES);
+		click(document, '[data-link]');
+		expect(textOf(document, '[data-done-total]')).toBe('0');
+
+		click(document, '[data-done-toggle]');
+		// The same address is in two stops
+		expect(textOf(document, '[data-done-total]')).toBe('2');
+		expect(textOf(document, '[data-next-title]')).toBe('B');
+		expect(
+			document.defaultView?.localStorage.getItem('awwwesome:done:/list/'),
+		).toBe('["https://a.dev"]');
+
+		click(document, '[data-done-toggle]');
+		expect(textOf(document, '[data-done-total]')).toBe('0');
+	});
+
+	it('should reach the summit, and ask before starting over', async () => {
+		const document = await page(TRAIL, STAGES);
+		for (let stop = 0; stop < 3; stop++) click(document, '[data-next-done]');
+
+		const next = document.querySelector<HTMLElement>('[data-next]');
+		expect(next?.hidden).toBe(true);
+		expect(textOf(document, '[data-summit-title]')).toBe(
+			'You reached the summit',
+		);
+		click(document, '[data-restart]');
+		expect(textOf(document, '[data-done-total]')).toBe('4');
+		click(document, '[data-restart]');
+		expect(textOf(document, '[data-done-total]')).toBe('0');
+		expect(next?.hidden).toBe(false);
+	});
+
+	it('should have no signs when there is a single stage', async () => {
+		const document = await page(TRAIL, '# My list\n- [A](https://a.dev)');
+
+		expect(document.querySelector('.sign')).toBeNull();
+		expect(textOf(document, '[data-next-title]')).toBe('A');
+	});
+});
+
+describe('the dex theme', () => {
+	const DEX = 'theme: { name: dex }';
+	const list = (names: string[]) =>
+		`# My list\n## One\n${names.map((name) => `- [${name}](https://${name.toLowerCase().replaceAll(' ', '-')}.dev) - Text.\n`).join('')}`;
+	const homes = (html: string) =>
+		new Map(
+			[
+				...new JSDOM(html).window.document.querySelectorAll<HTMLElement>(
+					'[data-creature]',
+				),
+			].map(({ dataset }) => [dataset.name, dataset.creature]),
+		);
+	const render = (names: string[], previous = '') =>
+		renderSite(
+			list(names),
+			readConfig(DEX),
+			SOURCE,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			{ previousPage: async () => previous },
+		);
+	const familyOf = (slug = '') =>
+		creatures.find((creature) => creature.slug === slug)?.family;
+
+	it('should give another creature to each link, and repeat only after all', async () => {
+		const names = (length: number) =>
+			Array.from({ length }, (_, index) => `L${index}`);
+		const few = homes((await render(names(creatures.length))).html);
+		expect(new Set(few.values()).size).toBe(creatures.length);
+
+		const many = homes((await render(names(creatures.length + 5))).html);
+		expect(many.size).toBe(creatures.length + 5);
+		expect([...many.values()]).not.toContain(undefined);
+	});
+
+	it('should give a family to the links about the same subject', async () => {
+		const found = homes((await render(['Zed', 'Crawl one', 'Crawl two'])).html);
+		const families = [...found.values()].map(familyOf);
+
+		expect(families[1]).toBe(families[2]);
+		expect(families[0]).not.toBe(families[1]);
+	});
+
+	it('should keep the creature of each link when the list changes', async () => {
+		const before = await render(['B', 'C', 'D', 'E']);
+		const after = homes((await render(['A', 'B', 'D', 'E'], before.html)).html);
+
+		for (const name of ['B', 'D', 'E']) {
+			expect(after.get(name)).toBe(homes(before.html).get(name));
+		}
+		expect(new Set(after.values()).size).toBe(4);
+	});
+
+	describe('with an address twice in the list', () => {
+		const TWICE =
+			'# My list\n## One\n- [A](https://a.dev) - Text.\n## Two\n- [Also A](https://a.dev) - Text.\n- [B](https://b.dev) - Text.';
+
+		it('should keep the creature of both links', async () => {
+			const build = (previous: string) =>
+				renderSite(
+					TWICE,
+					readConfig(DEX),
+					SOURCE,
+					undefined,
+					undefined,
+					undefined,
+					undefined,
+					{ previousPage: async () => previous },
+				);
+			const before = await build('');
+
+			expect(homes((await build(before.html)).html)).toEqual(
+				homes(before.html),
+			);
+		});
+
+		it('should count both as found', async () => {
+			const document = await page(DEX, TWICE);
+			document.querySelector<HTMLElement>('[data-link]')?.click();
+			const amount = (state: string) =>
+				document.querySelector(`[data-state="${state}"] b`)?.textContent;
+
+			expect(document.querySelectorAll('[data-item][data-found]')).toHaveLength(
+				2,
+			);
+			expect(['all', 'found', 'missing'].map(amount)).toEqual(['3', '2', '1']);
+		});
+	});
+
+	it('should have nothing to visit when no link is shown', async () => {
+		const document = await page(DEX);
+		const aside = document.querySelector<HTMLElement>('aside');
+		const search = document.querySelector<HTMLInputElement>('[data-search]');
+		const type = async (value: string) => {
+			if (search) search.value = value;
+			search?.dispatchEvent(
+				new (document.defaultView as unknown as typeof globalThis).Event(
+					'input',
+				),
+			);
+			await new Promise((resolve) => setTimeout(resolve));
+		};
+
+		await type('nothing like this');
+		expect(aside?.hidden).toBe(true);
+		await type('');
+		expect(aside?.hidden).toBe(false);
+	});
+
+	it('should bring the drawings in use, and the credits of who made them', async () => {
+		const { html, files } = await render(['A', 'B']);
+		const used = [...homes(html).values()];
+
+		expect(files.map(({ path }) => path)).toEqual([
+			'creatures/walker.png',
+			...used.map((slug) => `creatures/${slug}.png`),
+			'credits.html',
+		]);
+		const credits = files.at(-1)?.content ?? '';
+		for (const slug of used) {
+			const { authors } = creatures.find((one) => one.slug === slug) ?? {};
+			expect(new JSDOM(credits).window.document.body.textContent).toContain(
+				authors,
+			);
+		}
+	});
+
+	it('should have the drawing and the credit of every creature', () => {
+		for (const { slug, authors, credit } of creatures) {
+			expect(existsSync(`assets/creatures/${slug}.png`)).toBe(true);
+			expect(authors && credit).toBeTruthy();
+		}
+	});
+
+	it('should remember the links already opened and show only them', async () => {
+		const document = await page(DEX);
+		const click = (selector: string) =>
+			document.querySelector<HTMLElement>(selector)?.click();
+		const text = (selector: string) =>
+			document.querySelector(selector)?.textContent;
+
+		click('[data-name="Ace"] [data-link]');
+		expect(text('[data-found-total]')).toBe('1');
+		expect(text('[data-state="missing"] b')).toBe('2');
+
+		click('[data-state="found"]');
+		expect(names(document)).toEqual(['Ace']);
+		click('[data-state="missing"]');
+		expect(names(document)).toEqual(['Zed', 'Blog']);
+		click('[data-clear]');
+		expect(names(document)).toEqual(['Zed', 'Ace', 'Blog']);
+
+		click('[data-name="Blog"] [data-link]');
+		expect(
+			document.querySelector('#reading')?.hasAttribute('data-complete'),
+		).toBe(true);
+	});
+
+	it('should be silent until the visitor asks for sounds', async () => {
+		const document = await page(DEX);
+		const speaker = document.querySelector<HTMLElement>('[data-sounds]');
+		const isOn = () => speaker?.getAttribute('aria-pressed');
+
+		expect(isOn()).toBe('false');
+		speaker?.click();
+		expect(isOn()).toBe('true');
+		expect(document.defaultView?.localStorage.getItem('awwwesome:sounds')).toBe(
+			'on',
+		);
+	});
+
+	it('should visit the selected link from the menu', async () => {
+		const document = await page(DEX);
+		const visit = () =>
+			document.querySelector('[data-visit]')?.getAttribute('aria-label');
+		await Promise.resolve();
+		expect(visit()).toBe('Visit Zed');
+	});
+});
+
+describe('the swatch theme', () => {
+	const swatch = (extras = '') => `theme: { name: swatch${extras} }`;
+	const list = (...sizes: number[]) =>
+		`# L\n${sizes.map((size, s) => `## S${s}\n${Array.from({ length: size }, (_, i) => `- [L${s}-${i}](https://a.dev/${s}/${i})\n`).join('')}`).join('')}`;
+	const samples = (document: Document) =>
+		[...document.querySelectorAll<HTMLElement>('main [data-item]')].map(
+			(item) => item.style.getPropertyValue('--sample'),
+		);
+	const nameOf = (item: Element) =>
+		item.querySelector<HTMLElement>('.code')?.dataset.color;
+
+	it('should give each section a scale from light to dark', async () => {
+		const colors = samples(await page(swatch(), list(3, 3)));
+
+		expect(new Set(colors).size).toBe(6);
+		expect(colors.every((color) => /^#[0-9a-f]{6}$/.test(color))).toBe(true);
+		const light = colors.map((color) => toOklab(color)[0]);
+		expect(light.slice(0, 3)).toEqual(light.slice(0, 3).sort().reverse());
+		expect(light.slice(3)).toEqual(light.slice(3).sort().reverse());
+	});
+
+	it('should start from the color that the owner chose', async () => {
+		const [color = ''] = samples(
+			await page(swatch(', color: "#2563eb"'), list(1, 1)),
+		);
+
+		expect(Math.abs(hueOf(color) - hueOf('#2563eb'))).toBeLessThan(3);
+	});
+
+	it('should number the samples and count a subsection with its section', async () => {
+		const document = await page(swatch());
+		const codes = [...document.querySelectorAll<HTMLElement>('.code')];
+
+		expect(codes.map(({ dataset }) => dataset.code)).toEqual([
+			'1.01',
+			'1.02',
+			'2.01',
+		]);
+	});
+
+	it('should use each color of Sanzo Wada once, with its name', async () => {
+		const document = await page(swatch(', palette: wada'), list(80, 79));
+		const items = [...document.querySelectorAll('main [data-item]')];
+
+		expect(new Set(items.map(nameOf)).size).toBe(159);
+		expect(items.map(nameOf)).not.toContain(undefined);
+	});
+
+	it('should repeat colors only far from each other in a long list', async () => {
+		const colors = samples(
+			await page(swatch(', palette: wada'), list(...Array(10).fill(24))),
+		);
+
+		expect(colors).toHaveLength(240);
+		for (let start = 0; start < colors.length; start += 8) {
+			expect(new Set(colors.slice(start, start + 8)).size).toBe(8);
+		}
+	});
+
+	it('should not find a link by the name of its color', async () => {
+		const document = await page(swatch(', palette: wada'), list(2, 2));
+		const item = document.querySelector('main [data-item]');
+		search(document, String(item && nameOf(item)));
+
+		expect(names(document)).toEqual([]);
+	});
+
+	it('should keep the colors of the sections with other groupings', async () => {
+		const colorOf = async (extras: string) =>
+			(await page(MARKERS + swatch(extras)))
+				.querySelector<HTMLElement>('[data-name=Blog]')
+				?.style.getPropertyValue('--sample');
+
+		expect(await colorOf(', groupBy: marker')).toBe(await colorOf(''));
+		expect(await colorOf(', groupBy: none')).toBe(await colorOf(''));
+	});
+});
+
 it('should not run anything written in the list', async () => {
 	const { html } = await renderSite(
 		`# <script>alert(1)</script> "x"
@@ -520,6 +996,9 @@ describe('configuration', () => {
 		['theme: { name: profile, avatar: me.png }', 'theme.avatar'],
 		['theme: { name: profile, avatar: "http://a.dev/b" }', 'https://'],
 		['theme: { name: profile, buttons: big }', 'theme.buttons'],
+		['theme: { name: toolbox, tile: photo }', 'theme.tile'],
+		['theme: { name: swatch, palette: neon }', 'theme.palette'],
+		['theme: { name: toolbox, icons: { A: 1 } }', 'theme.icons.A'],
 	])('should explain what is wrong in %j', (yaml, message) => {
 		expect(() => readConfig(yaml)).toThrow(message);
 	});

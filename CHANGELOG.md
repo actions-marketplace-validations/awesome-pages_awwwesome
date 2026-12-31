@@ -1,5 +1,89 @@
 # Changelog
 
+## v0.18.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the trail theme, a path to follow in lists of things to learn (#31) ([301a50b](https://github.com/awesome-pages/awwwesome/commit/301a50b9a381b9ea8e5ea2396cd909ec8273bdfa))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.17.2...v0.18.0)
+
+## v0.17.2
+
+Released on 2026-12-31.
+
+### Bug Fixes
+
+- keep the creatures and the count of repeated links in the dex theme (#30) ([a53a3b2](https://github.com/awesome-pages/awwwesome/commit/a53a3b21bff51196643bd0827c0f2812941177e4))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.17.1...v0.17.2)
+
+## v0.17.1
+
+Released on 2026-12-31.
+
+### Bug Fixes
+
+- join the header and the trail of the dex theme (#29) ([49fa59f](https://github.com/awesome-pages/awwwesome/commit/49fa59f1e1c356f00fb7c7e016572e2993252cfd))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.17.0...v0.17.1)
+
+## v0.17.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the dex theme, with a creature to discover in each link (#28) ([77376ea](https://github.com/awesome-pages/awwwesome/commit/77376eaa02c2a04a3bd9a8899033a934e1458034))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.16.1...v0.17.0)
+
+## v0.16.1
+
+Released on 2026-12-31.
+
+### Bug Fixes
+
+- read a flag as a single marker (#27) ([d1c5ff1](https://github.com/awesome-pages/awwwesome/commit/d1c5ff124dcb64fb3e4821cbf3518f89c4907c35))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.16.0...v0.16.1)
+
+## v0.16.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the swatch theme, with the links as paint samples (#26) ([5f650e4](https://github.com/awesome-pages/awwwesome/commit/5f650e44a1a7e3085288761c5eaab4973d48b26f))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.15.1...v0.16.0)
+
+## v0.15.1
+
+Released on 2026-12-31.
+
+### Bug Fixes
+
+- accept spaces in the comments that mark the list (#25) ([cca0efb](https://github.com/awesome-pages/awwwesome/commit/cca0efb7c4a136cd7e4c7a1a05cb598c6a76eb84))
+
+### Other Changes
+
+- docs: explain how to use only a part of the README (#24) ([9724f5e](https://github.com/awesome-pages/awwwesome/commit/9724f5e1dc45a6baef63a463073d24a77552a332))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.15.0...v0.15.1)
+
+## v0.15.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the toolbox theme, with an icon for each section (#23) ([1e0baec](https://github.com/awesome-pages/awwwesome/commit/1e0baec922df6af0aa80ed6d36b897ba502395c0))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.14.0...v0.15.0)
+
 ## v0.14.0
 
 Released on 2026-12-30.

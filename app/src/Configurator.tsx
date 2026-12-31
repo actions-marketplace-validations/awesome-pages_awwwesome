@@ -4,7 +4,9 @@ import {
 	BANDS,
 	BUTTONS,
 	FONT_NAMES,
+	PALETTES,
 	type Settings,
+	TILES,
 	themes,
 } from '../../src';
 import { type Draft, draftToYaml } from './draft';
@@ -14,6 +16,7 @@ import type { List } from './list';
 import { Preview } from './Preview';
 import { PublishPanel } from './Publish';
 import { Brand, CopyButton, Field, Panel, Segmented } from './parts';
+import { SectionIcons } from './SectionIcons';
 import { titleOf } from './Start';
 
 const SWATCHES = ['#2563eb', '#0f766e', '#d97706', '#e11d48', '#7c3aed'];
@@ -23,6 +26,7 @@ const FONTS: Record<string, string> = {
 	tahoma: 'Tahoma',
 	inter: 'Inter',
 	'plus-jakarta-sans': 'Plus Jakarta Sans',
+	nunito: 'Nunito',
 	'jetbrains-mono': 'JetBrains Mono',
 	archivo: 'Archivo',
 	'press-start-2p': 'Press Start 2P',
@@ -222,6 +226,66 @@ export function Configurator({
 							names={BACKGROUNDS}
 							value={draft.settings.background}
 							onChange={(name) => set('background', name)}
+						/>
+					)}
+					{'palette' in theme.extras && (
+						<Segmented
+							label="Colors of the samples"
+							options={[
+								['oklch', 'Calculated'],
+								['wada', 'Sanzo Wada'],
+							]}
+							value={
+								(draft.settings.palette ??
+									PALETTES[0]) as (typeof PALETTES)[number]
+							}
+							onChange={(palette) =>
+								set('palette', palette === PALETTES[0] ? undefined : palette)
+							}
+						/>
+					)}
+					{'note' in theme.extras && (
+						<Field label="Line under the search">
+							{(id) => (
+								<input
+									id={id}
+									className="input"
+									value={String(draft.settings.note ?? '')}
+									placeholder={draft.description || 'No signup · No download'}
+									onChange={(event) =>
+										set('note', event.target.value || undefined)
+									}
+								/>
+							)}
+						</Field>
+					)}
+					{'tile' in theme.extras && (
+						<Segmented
+							label="Card tile"
+							options={[
+								['section-icon', 'Section icon'],
+								['initials', 'Initials'],
+								['favicon', 'Site icon'],
+							]}
+							value={
+								(draft.settings.tile ?? TILES[0]) as (typeof TILES)[number]
+							}
+							onChange={(tile) =>
+								set('tile', tile === TILES[0] ? undefined : tile)
+							}
+						/>
+					)}
+					{'tile' in theme.extras && draft.settings.tile === 'favicon' && (
+						<p className="soft">
+							The icons of the websites are downloaded when your site is
+							published. Until then, the preview shows the initials.
+						</p>
+					)}
+					{'icons' in theme.extras && (
+						<SectionIcons
+							sections={[...new Set(available.map(({ title }) => title))]}
+							value={draft.settings.icons as Record<string, string> | undefined}
+							onChange={(icons) => set('icons', icons)}
 						/>
 					)}
 					{'bands' in theme.extras && (

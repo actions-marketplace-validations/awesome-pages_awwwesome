@@ -7,16 +7,20 @@ import { classic } from './classic';
 import { columns } from './columns';
 import { comic } from './comic';
 import { desktop } from './desktop';
+import { dex } from './dex';
 import { elements } from './elements';
 import { guide } from './guide';
 import { minimal } from './minimal';
 import { newspaper } from './newspaper';
 import { poster } from './poster';
 import { profile } from './profile';
+import { swatch } from './swatch';
 import { swiss } from './swiss';
 import { table } from './table';
 import { terminal } from './terminal';
 import type { Theme } from './theme';
+import { toolbox } from './toolbox';
+import { trail } from './trail';
 import { wada } from './wada';
 
 /** In the order they are offered. The first one is the default. */
@@ -37,7 +41,11 @@ export const themes = [
 	newspaper,
 	elements,
 	comic,
+	toolbox,
+	swatch,
 	profile,
+	dex,
+	trail,
 ] as Theme[];
 
 export function findTheme(name: string): Theme {

@@ -2,6 +2,7 @@ import { access, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hasTemplate, readConfig } from './config';
+import { downloadFavicons, type Favicon } from './favicons';
 import type { FontFile } from './fonts';
 import { isRemote, isWebPage, toRaw } from './remote';
 import { renderSite } from './render';
@@ -27,6 +28,32 @@ async function locate({ path: name, module }: FontFile) {
 		() => beside,
 		() => fileURLToPath(import.meta.resolve(module)),
 	);
+}
+
+/** Beside the script of the action, or in the folder of this package */
+async function locateAsset(name: string) {
+	const beside = fileURLToPath(new URL(name, import.meta.url));
+	return access(beside).then(
+		() => beside,
+		() => fileURLToPath(new URL(`../assets/${name}`, import.meta.url)),
+	);
+}
+
+const TIMEOUT = 10_000;
+
+/** What is online now. A site that is not published yet has no page. */
+async function readPublished(address?: string) {
+	if (!address) return '';
+	try {
+		const response = await fetch(address, {
+			signal: AbortSignal.timeout(TIMEOUT),
+		});
+		// The answer can also stop in the middle of the page
+		if (response.ok) return await response.text();
+		if (response.status === 404) return '';
+	} catch {}
+	console.warn(`${address} could not be read: creatures may change of link`);
+	return '';
 }
 
 export interface BuildOptions {
@@ -107,6 +134,7 @@ export async function build({
 		head = await readBeside(directory, file, 'theme.head: the file');
 	}
 
+	let favicons = new Map<string, Favicon>();
 	const site = await renderSite(
 		markdown,
 		config,
@@ -115,6 +143,15 @@ export async function build({
 		address,
 		template,
 		head,
+		{
+			async findFavicons(items) {
+				favicons = await downloadFavicons(items);
+				return new Map([...favicons].map(([host, { path }]) => [host, path]));
+			},
+			async previousPage() {
+				return (await readFirst(out, ['index.html'])) || readPublished(address);
+			},
+		},
 	);
 
 	await mkdir(out, { recursive: true });
@@ -128,6 +165,17 @@ export async function build({
 		const target = path.join(out, font.path);
 		await mkdir(path.dirname(target), { recursive: true });
 		await copyFile(await locate(font), target);
+	}
+	for (const { path: name, content } of site.files) {
+		const target = path.join(out, name);
+		await mkdir(path.dirname(target), { recursive: true });
+		if (content === undefined) await copyFile(await locateAsset(name), target);
+		else await writeFile(target, content);
+	}
+	for (const favicon of favicons.values()) {
+		const target = path.join(out, favicon.path);
+		await mkdir(path.dirname(target), { recursive: true });
+		await writeFile(target, favicon.content);
 	}
 	return { links: site.links, theme: config.theme.name };
 }

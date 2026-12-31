@@ -57,6 +57,7 @@
 		const shown = new Set();
 		for (const item of items) {
 			const visible =
+				!item.element.hasAttribute('data-left-out') &&
 				(!section || item.sections.includes(section)) &&
 				(chosen.size === 0 || item.markers.some((m) => chosen.has(m))) &&
 				words.every((word) => item.text.includes(word));
@@ -113,8 +114,26 @@
 
 	const select = one('select[data-section-filter]');
 	const tabs = all('button[data-section-filter]');
+	// Only the markers that the section has. One that goes away is not chosen
+	// anymore, or else it would leave the page empty
+	const offerMarkers = () => {
+		const found = new Set(
+			items
+				.filter(({ sections }) => !section || sections.includes(section))
+				.flatMap((item) => item.markers),
+		);
+		for (const button of markers) {
+			const { marker } = button.dataset;
+			button.hidden = !found.has(marker);
+			if (button.hidden) chosen.delete(marker);
+		}
+		press(markers, (b) => chosen.has(b.dataset.marker));
+		const group = markers[0]?.parentElement;
+		if (group) group.hidden = found.size === 0;
+	};
 	const showSection = (id) => {
 		section = id;
+		offerMarkers();
 		if (select) select.value = id;
 		press(tabs, (tab) => tab.value === id);
 		update();
@@ -197,6 +216,56 @@
 				setTimeout(() => delete button.dataset.copied, 1500);
 			} catch {}
 		});
+	}
+
+	// Favorites stay in this browser. Sites of an owner share the same storage,
+	// so each address has its own
+	const stars = all('[data-favorite]');
+	if (stars.length > 0) {
+		const key = `awwwesome:favorites:${location.pathname.replace(/index\.html$/, '')}`;
+		const row = one('[data-favorites]');
+		const linkOf = (element) => element.querySelector('[data-link]');
+		const addressOf = (star) =>
+			linkOf(star.closest('[data-item]')).getAttribute('href');
+		let favorites = [];
+		try {
+			const saved = JSON.parse(localStorage.getItem(key));
+			if (Array.isArray(saved)) favorites = saved;
+		} catch {}
+		const show = () => {
+			press(stars, (star) => favorites.includes(addressOf(star)));
+			const links = favorites.flatMap((address) => {
+				const item = items.find(
+					({ element }) => linkOf(element).getAttribute('href') === address,
+				);
+				if (!item) return [];
+				const link = document.createElement('a');
+				link.textContent = item.name;
+				Object.assign(link, {
+					href: address,
+					target: '_blank',
+					rel: 'noopener',
+				});
+				const entry = document.createElement('li');
+				entry.append(link);
+				return [entry];
+			});
+			row.hidden = links.length === 0;
+			row.querySelector('ul').replaceChildren(...links);
+		};
+		for (const star of stars) {
+			star.addEventListener('click', () => {
+				const address = addressOf(star);
+				favorites = favorites.includes(address)
+					? favorites.filter((other) => other !== address)
+					: [...favorites, address];
+				try {
+					localStorage.setItem(key, JSON.stringify(favorites));
+				} catch {}
+				show();
+			});
+		}
+		show();
 	}
 
 	const exporter = one('[data-exporter]');

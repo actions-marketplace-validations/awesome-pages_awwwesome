@@ -2,7 +2,25 @@ import type { ZodRawShape } from 'zod';
 import type { FontName } from '../fonts';
 import type { Html } from '../html';
 import type { Settings, ThemeDefaults } from '../settings';
-import type { Site } from '../site';
+import type { Item, Site } from '../site';
+
+/** What only the command line can do: a page in the browser cannot. */
+export interface Resources {
+	/** Downloads the icons of the websites. Gives the address of each, by host */
+	findFavicons?(items: Item[]): Promise<Map<string, string>>;
+	/** The page of the last build, for themes that keep what they chose */
+	previousPage?(): Promise<string>;
+	/** Address of the folder with the files, when it is not beside the page */
+	base?: string;
+}
+
+/** Something that the page of a theme needs beside it. */
+export interface ThemeFile {
+	/** Where it is served, relative to the page */
+	path: string;
+	/** Without it, the file is the one with the same path in "assets" */
+	content?: string;
+}
 
 export interface Theme<Extras = unknown> {
 	name: string;
@@ -18,5 +36,11 @@ export interface Theme<Extras = unknown> {
 	/** False for pages without search, filters and export, made for a few links */
 	hasTools?: boolean;
 	css: string;
-	render(site: Site, settings: Settings & Extras): Html;
+	/** What to put beside the page, given its HTML */
+	files?(page: string): ThemeFile[];
+	render(
+		site: Site,
+		settings: Settings & Extras,
+		resources: Resources,
+	): Html | Promise<Html>;
 }

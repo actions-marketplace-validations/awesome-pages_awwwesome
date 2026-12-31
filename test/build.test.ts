@@ -1,4 +1,11 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+	mkdir,
+	mkdtemp,
+	readdir,
+	readFile,
+	rm,
+	writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -90,6 +97,84 @@ describe('a theme that the owner of the list wrote', () => {
 	});
 });
 
+describe('icons of the websites', () => {
+	const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
+
+	it('should be downloaded once, beside the page', async () => {
+		await write(
+			'README.md',
+			'# L\n## S\n- [A](https://a.dev/x)\n- [B](https://a.dev/y)\n- [C](https://c.dev)\n- [D](https://d.dev)\n',
+		);
+		await write('awwwesome.yml', 'theme: { name: toolbox, tile: favicon }');
+		const answers: Record<string, BodyInit> = {
+			'https://a.dev/': '<link rel="icon" sizes="32x32" href="/a.png?x&amp;y">',
+			'https://a.dev/a.png?x&y': PNG,
+			// Not a picture, whatever it says
+			'https://c.dev/favicon.ico': '<svg onload="alert(1)"></svg>',
+		};
+		const download = vi.fn(async (url: string) =>
+			url in answers
+				? new Response(answers[url])
+				: new Response('', { status: 404 }),
+		);
+		vi.stubGlobal('fetch', download);
+
+		const html = await run();
+
+		expect(html.match(/src="favicons\/a\.dev\.png"/g)).toHaveLength(2);
+		expect(html).not.toMatch(/favicons\/[cd]\.dev/);
+		const folder = path.join(directory, 'out/favicons');
+		expect(await readdir(folder)).toEqual(['a.dev.png']);
+		expect(new Uint8Array(await readFile(`${folder}/a.dev.png`))).toEqual(PNG);
+		const asked = download.mock.calls.map(([url]) => url);
+		expect(asked.filter((url) => url === 'https://a.dev/')).toHaveLength(1);
+	});
+});
+
+describe('creatures of the links', () => {
+	const slugOf = (html: string) => html.match(/data-creature="([\w-]+)"/)?.[1];
+
+	it('should come with the page, and stay the ones that are online', async () => {
+		await write('README.md', LIST);
+		await write('awwwesome.yml', 'theme: { name: dex }');
+		const published =
+			'<li data-creature="tux"><a data-link href="https://a.dev">';
+		const download = vi.fn(async () => new Response(published));
+		vi.stubGlobal('fetch', download);
+
+		const html = await run({ url: 'https://example.com/list' });
+
+		expect(slugOf(html)).toBe('tux');
+		expect(download).toHaveBeenCalledTimes(1);
+		const files = await readdir(path.join(directory, 'out/creatures'));
+		expect(files.sort()).toEqual(['tux.png', 'walker.png']);
+		expect(
+			await readFile(path.join(directory, 'out/credits.html'), 'utf8'),
+		).toContain('Tux');
+	});
+
+	it('should be chosen again when the site is not online yet', async () => {
+		await write('README.md', LIST);
+		await write('awwwesome.yml', 'theme: { name: dex }');
+		vi.stubGlobal('fetch', async () => new Response('', { status: 404 }));
+
+		expect(slugOf(await run({ url: 'https://example.com' }))).toBeTruthy();
+	});
+
+	it('should be chosen again when the page online stops in the middle', async () => {
+		await write('README.md', LIST);
+		await write('awwwesome.yml', 'theme: { name: dex }');
+		const broken = new ReadableStream({
+			start: (stream) => stream.error(new Error('timeout')),
+		});
+		vi.stubGlobal('fetch', async () => new Response(broken));
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+		expect(slugOf(await run({ url: 'https://example.com' }))).toBeTruthy();
+		expect(warn).toHaveBeenCalledTimes(1);
+	});
+});
+
 describe('a file for the head of the page', () => {
 	it('should read the file beside the configuration', async () => {
 		await write('README.md', LIST);
@@ -118,4 +203,33 @@ describe('a file for the head of the page', () => {
 
 		expect(await run()).toBe('<head></head>L');
 	});
+});
+
+it('should read only what is between the comments of the README', async () => {
+	await write(
+		'README.md',
+		`# L
+
+> About it
+
+- [Badge](https://badge.dev)
+
+<!-- awesome-pages:start -->
+## S
+- [A](https://a.dev)
+<!--awesome-pages:ignore:start-->
+- [B](https://b.dev)
+<!--awesome-pages:ignore:end-->
+<!-- awesome-pages:end -->
+
+## Sponsors
+- [C](https://c.dev)
+`,
+	);
+
+	const html = await run();
+
+	expect(html.match(/data-name="[^"]*"/g)).toEqual(['data-name="A"']);
+	expect(html).toContain('<h1>L</h1>');
+	expect(html).toContain('content="About it"');
 });

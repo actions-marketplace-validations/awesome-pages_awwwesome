@@ -18,6 +18,27 @@ See it in use in [Awesome List Tools](https://github.com/awesome-pages/awesome-l
 
 `read` says how to understand the list, and `theme` how to show it. They are independent: any theme shows any list.
 
+## Only a part of the README
+
+`read.hide` leaves out whole sections. To choose exactly what goes to the site, put comments around it, which GitHub does not show:
+
+```markdown
+# Awesome Things
+
+> The title and the description can stay outside
+
+<!-- awesome-pages:start -->
+## Tools
+- [Name](https://example.com) - Description
+<!-- awesome-pages:end -->
+
+## Sponsors
+```
+
+- There can be more than one pair. Without any, the whole file is read.
+- To do the opposite, and leave something out, use `<!-- awesome-pages:ignore:start -->` and `<!-- awesome-pages:ignore:end -->`. They also work inside the first ones.
+- Each comment goes in a line of its own, without spaces before it.
+
 ## Themes
 
 | Name | Look |
@@ -38,6 +59,10 @@ See it in use in [Awesome List Tools](https://github.com/awesome-pages/awesome-l
 | `newspaper` | A front page with headlines, columns and short news |
 | `elements` | A periodic table where each link is an element |
 | `comic` | A comic book page with panels and speech bubbles |
+| `toolbox` | A friendly catalog of tools, with an icon for each section. See [A catalog of tools](#a-catalog-of-tools) |
+| `swatch` | Paint samples, with a scale of tones for each section. See [Paint samples](#paint-samples) |
+| `dex` | A game of creatures to discover, one for each link. See [Creatures to discover](#creatures-to-discover) |
+| `trail` | A path to follow in order, for lists of things to learn. See [A path to learn](#a-path-to-learn) |
 | `profile` | A photo and big buttons, for the links of a person or a project. See [A page for your own links](#a-page-for-your-own-links) |
 
 These settings mean the same in every theme, and each theme has its own defaults:
@@ -45,16 +70,90 @@ These settings mean the same in every theme, and each theme has its own defaults
 | Setting | Values |
 | --- | --- |
 | `color` | A hexadecimal color, between quotes |
-| `font` | `system`, `serif`, `tahoma`, `inter`, `plus-jakarta-sans`, `jetbrains-mono`, `archivo`, `press-start-2p`, `playfair-display`, `bangers` |
+| `font` | `system`, `serif`, `tahoma`, `inter`, `plus-jakarta-sans`, `nunito`, `jetbrains-mono`, `archivo`, `press-start-2p`, `playfair-display`, `bangers` |
 | `mode` | `light`, `dark`, `auto` |
 | `groupBy` | `section`, `marker`, `none` |
 | `sortBy` | `original`, `name` |
 | `decorations` | `true` decorates the site for Halloween, in October, and for Christmas, from December 1 to January 6. `false` by default |
 | `head` | An HTML file with tags of your own for the `<head>` of the page. See [Your own tags in the head](#your-own-tags-in-the-head) |
 
-Some themes have settings of their own: `icon` in `classic` (an emoji), `bands` in `poster` (a list of colors), and the ones of [`profile`](#a-page-for-your-own-links).
+Some themes have settings of their own: `icon` in `classic` (an emoji), `bands` in `poster` (a list of colors), and the ones of [`toolbox`](#a-catalog-of-tools), [`swatch`](#paint-samples) and [`profile`](#a-page-for-your-own-links).
 
 With `file` instead of `name`, the page is drawn by an HTML file that you write. See [Your own theme](own-theme.md).
+
+## A catalog of tools
+
+The `toolbox` theme is for lists of things to use, more than to read. Everything is in a single grid of cards, with a big search, a button for each section and an icon that tells the sections apart. Visitors can mark favorites, which stay only in their browser.
+
+```yaml
+theme:
+  name: toolbox
+  note: No signup · No download · No paywall
+  icons:
+    Regex: regex
+    Image manipulation: images
+    Other: none
+```
+
+| Setting | Values |
+| --- | --- |
+| `tile` | What each card shows: `section-icon`, `initials` (two letters of its name) or `favicon` (the icon of its website) |
+| `note` | The line under the search. Without it, the description of the list |
+| `icons` | An icon for each section, by its title. The names are the ones of [Lucide](https://lucide.dev/icons), and `none` leaves the section without one |
+
+- A section that is not in `icons` receives an icon that goes with its title, when there is one. The cards of a section without an icon show initials.
+- A subsection without an icon of its own uses the one of the section around it.
+- With `favicon`, the icons are downloaded when the site is generated, so visitors make no requests to other websites. A website without an icon in PNG, ICO, JPEG, GIF or WebP shows initials, and so does the preview of the configurator.
+
+## Paint samples
+
+The `swatch` theme turns each link into a paint sample. Each section has a hue, and its links go from the lightest tone to the darkest. It looks better with up to 12 sections and about 100 links, as the color takes most of each card.
+
+```yaml
+theme:
+  name: swatch
+  palette: wada
+```
+
+| Setting | Values |
+| --- | --- |
+| `palette` | `oklch` calculates the colors. `wada` uses the ones of _A Dictionary of Color Combinations_, by Sanzo Wada, and writes the name of each color in its sample |
+
+- `color` is the hue of the first section. The others are equally apart from it.
+- After eight links, the tones of a section start again.
+- With `wada`, each link receives the closest color of the dictionary, and none is used twice in a list of up to 159 links.
+
+## Creatures to discover
+
+In the `dex` theme, a creature lives in each link, and opening the link is finding it. It looks better with up to 12 sections and about 150 links.
+
+```yaml
+theme:
+  name: dex
+```
+
+- Each section is a habitat, with creatures of its own type. Links side by side that start with the same word, such as "Open Graph Debugger" and "Open Graph Preview", are a family.
+- Each section is also a house on the way at the top, and the explorer walks to the one being read.
+- The sounds start turned off, and each visitor can turn them on.
+- The links found are kept in the browser of each visitor, and nowhere else.
+- A link keeps its creature when the list changes: the build reads it from the site that is online, when it knows the address. The action always knows it, and the command needs `--url`.
+- There are 277 creatures. Longer lists repeat them.
+- The drawings are from [Tuxemon](https://www.tuxemon.org), an open source game, and their licenses ask for credit. The site comes with a page, `credits.html`, that names who drew each one. Keep the link to it.
+
+## A path to learn
+
+The `trail` theme turns a list of courses, tutorials or books into a trail on a map, to follow from the first link to the last one. It suits lists that are already in the order of study.
+
+```yaml
+theme:
+  name: trail
+```
+
+- Each section is a stage, and each link is a stop. The first stop that is not done is always at the top, with a button to go on.
+- Visitors mark each stop as done themselves, because opening a course is not finishing it.
+- The progress is kept in the browser of each visitor, and nowhere else.
+- When a link changes of address, its stop is no longer marked as done.
+- A list without an order, such as a catalog of tools, looks better in another theme.
 
 ## A page for your own links
 
