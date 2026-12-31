@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.17.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the dex theme, with a creature to discover in each link (#28) ([77376ea](https://github.com/awesome-pages/awwwesome/commit/77376eaa02c2a04a3bd9a8899033a934e1458034))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.16.1...v0.17.0)
+
 ## v0.16.1
 
 Released on 2026-12-31.
