@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.25.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the search theme, for very long lists (#38) ([86f7935](https://github.com/awesome-pages/awwwesome/commit/86f7935ad6c69a10e700d5cc36b8d195f0d99c6f))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.24.0...v0.25.0)
+
 ## v0.24.0
 
 Released on 2026-12-31.
