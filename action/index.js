@@ -38470,11 +38470,12 @@ var toRgb = (hex) => {
   return [value2 >> 16 & 255, value2 >> 8 & 255, value2 & 255];
 };
 var toHex = (rgb) => `#${rgb.map((c) => Math.round(c).toString(16).padStart(2, "0")).join("")}`;
+var toLinear = (channel) => {
+  const c = channel / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+};
 function luminance(hex) {
-  const [r, g, b] = toRgb(hex).map((channel) => {
-    const c = channel / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
+  const [r, g, b] = toRgb(hex).map(toLinear);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 function contrast(a, b) {
@@ -38491,6 +38492,47 @@ function readable(color2, background, ratio = 4.5) {
   }
   return textOn(background);
 }
+var fromLinear = (c) => 255 * (c <= 31308e-7 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+function toOklab(hex) {
+  const [r, g, b] = toRgb(hex).map(toLinear);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  ];
+}
+function hueOf(hex) {
+  const [, a, b] = toOklab(hex);
+  return (Math.atan2(b, a) * 180 / Math.PI + 360) % 360;
+}
+var oklchToLinear = ([lightness, chroma, hue2]) => {
+  const angle = hue2 * Math.PI / 180;
+  const [a, b] = [chroma * Math.cos(angle), chroma * Math.sin(angle)];
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+  ];
+};
+function fitToSrgb([lightness, chroma, hue2]) {
+  let c = chroma;
+  const isOutside = (channel) => channel < -5e-4 || channel > 1.0005;
+  while (c > 0 && oklchToLinear([lightness, c, hue2]).some(isOutside)) {
+    c = Math.max(0, c - 4e-3);
+  }
+  return [lightness, c, hue2];
+}
+var fromOklch = (color2) => toHex(
+  oklchToLinear(fitToSrgb(color2)).map(
+    (channel) => fromLinear(Math.min(1, Math.max(0, channel)))
+  )
+);
 
 // src/themes/poster.ts
 init_html();
@@ -38809,6 +38851,332 @@ ${site.groups.map(
 </div>`
 };
 
+// src/themes/swatch.ts
+init_html();
+
+// src/wada-colors.json
+var wada_colors_default = {
+  "Hermosa Pink": "#f9c1ce",
+  "Corinthian Pink": "#f8b6ba",
+  "Cameo Pink": "#e0b3b6",
+  Fawn: "#d1b0a7",
+  "Light Brown Drab": "#b59392",
+  "Coral Red": "#f58e84",
+  "Fresh Color": "#f6917e",
+  "Grenadine Pink": "#f48067",
+  "Eosine Pink": "#f37f94",
+  "Spinel Red": "#f27291",
+  "Old Rose": "#d46d7a",
+  "Eugenia Red A": "#e2625e",
+  "Eugenia Red B": "#da525d",
+  "Raw Sienna": "#bb7125",
+  "Vinaceous Tawny": "#c56127",
+  "Jasper Red": "#eb5324",
+  "Spectrum Red": "#e31f26",
+  "Red Orange": "#dd4027",
+  "Etruscan Red": "#c55347",
+  "Burnt Sienna": "#ae5224",
+  "Ochre Red": "#ab544d",
+  Scarlet: "#cb2f43",
+  Carmine: "#cc1236",
+  "Indian Lake": "#c53c69",
+  "Rosolanc Purple": "#b73f74",
+  "Pomegranite Purple": "#b71f57",
+  "Hydrangea Red": "#a94151",
+  "Brick Red": "#a84222",
+  "Carmine Red": "#a62c37",
+  "Pompeian Red": "#ab2439",
+  Red: "#a72144",
+  Brown: "#7c4226",
+  "Hay's Russet": "#793327",
+  "Vandyke Red": "#82241f",
+  "Pansy Purple": "#7d133a",
+  "Pale Burnt Lake": "#802626",
+  "Violet Red": "#642d5e",
+  "Vistoris Lake": "#6d4145",
+  "Sulpher Yellow": "#f5ecc2",
+  "Pale Lemon Yellow": "#ffefae",
+  "Naples Yellow": "#fbe6a0",
+  "Ivory Buff": "#ebd3a2",
+  "Seashell Pink": "#fdd4bd",
+  "Light Pinkish Cinnamon": "#fcc79b",
+  "Pinkish Cinnamon": "#eeb480",
+  "Cinnamon Buff": "#fdc57e",
+  "Cream Yellow": "#fdbf68",
+  "Golden Yellow": "#f3a257",
+  "Vinaceous Cinnamon": "#eea78c",
+  "Ochraceous Salmon": "#d8a37b",
+  "Isabella Color": "#c5a56e",
+  Maple: "#c59f6b",
+  "Olive Buff": "#c1c494",
+  Ecru: "#c2ae93",
+  Yellow: "#fff200",
+  "Lemon Yellow": "#f8ed43",
+  "Apricot Yellow": "#ffdd00",
+  "Pyrite Yellow": "#cab356",
+  "Olive Ocher": "#d6b43e",
+  "Yellow Ocher": "#e2b540",
+  "Orange Yellow": "#fcb315",
+  "Yellow Orange": "#f99d1b",
+  "Apricot Orange": "#f68c50",
+  Orange: "#f37420",
+  "Peach Red": "#f15a30",
+  "English Red": "#d96629",
+  "Cinnamon Rufous": "#c27544",
+  "Orange Rufous": "#c16b27",
+  "Sulphine Yellow": "#c19f2c",
+  Khaki: "#bc892b",
+  "Citron Yellow": "#b2b73e",
+  Citrine: "#b09f36",
+  "Buffy Citrine": "#96874d",
+  "Dark Citrine": "#8b835b",
+  "Light Grayish Olive": "#848061",
+  "Krongbergs Green": "#84875e",
+  Olive: "#837e31",
+  "Orange Citrine": "#986f2d",
+  "Sudan Brown": "#a36752",
+  "Olive Green": "#6b7140",
+  "Light Brownish Olive": "#806e4b",
+  "Deep Grayish Olive": "#635a3a",
+  "Pale Raw Umber": "#71502f",
+  Sepia: "#644b1e",
+  "Madder Brown": "#762c19",
+  "Mars Brown Tobacco": "#653514",
+  "Vandyke Brown": "#4b3317",
+  "Turquoise Green": "#b5decc",
+  "Glaucous Green": "#b4cdc2",
+  "Dark Greenish Glaucous": "#b7c2a9",
+  "Yellow Green": "#afd472",
+  "Light Green Yellow": "#c7d14f",
+  "Night Green": "#87c540",
+  "Olive Yellow": "#a6a159",
+  "Artemesia Green": "#709390",
+  "Andover Green": "#6d7e77",
+  "Rainette Green": "#8fa071",
+  "Chromium Green": "#719470",
+  "Pistachio Green": "#648f7b",
+  "Sea Green": "#00b49b",
+  "Benzol Green": "#00978d",
+  "Light Porcelain Green": "#00908a",
+  Green: "#489b6e",
+  "Dull Viridian Green": "#009465",
+  "Oil Green": "#819238",
+  "Diamine Green": "#1a7444",
+  "Cossack Green": "#437742",
+  "Lincoln Green": "#555832",
+  "Blackish Olive": "#42533e",
+  "Deep Slate Olive": "#253122",
+  "Nile Blue": "#bce4e5",
+  "Pale King's Blue": "#a7d4e4",
+  "Light Glaucous Blue": "#a5c8d1",
+  "Salvia Blue": "#97acc8",
+  "Cobalt Green": "#96d1aa",
+  "Calamine Blue": "#78cdd0",
+  "Venice Green": "#62c6bf",
+  "Cerulian Blue": "#0093a5",
+  "Peacock Blue": "#00939b",
+  "Green Blue": "#099197",
+  "Olympic Blue": "#5a82b3",
+  Blue: "#006eb8",
+  "Antwarp Blue": "#007190",
+  "Helvetia Blue": "#005b8d",
+  "Dark Medici Blue": "#547076",
+  "Dusky Green": "#004f46",
+  "Deep Lyons Blue": "#1c4286",
+  "Violet Blue": "#40456a",
+  "Vandar Poel's Blue": "#064f6e",
+  "Dark Tyrian Blue": "#12354e",
+  "Dull Violet Black": "#1e0e3f",
+  "Deep Indigo": "#051230",
+  "Deep Slate Green": "#112f2c",
+  "Grayish Lavender A": "#b5b1d8",
+  "Grayish Lavender B": "#c0a9b3",
+  "Laelia Pink": "#ca92a8",
+  Lilac: "#b984af",
+  "Eupatorium Purple": "#bf5892",
+  "Light Mauve": "#9a72aa",
+  "Aconite Violet": "#a36aa5",
+  "Dull Blue Violet": "#80719e",
+  "Dark Soft Violet": "#66629c",
+  "Blue Violet": "#6450a1",
+  "Purple Drab": "#84565b",
+  "Deep Violet / Plumbeous": "#70727c",
+  "Veronia Purple": "#8c4c62",
+  "Dark Slate Purple": "#704357",
+  "Taupe Brown": "#7a4456",
+  "Violet Carmine": "#713b4c",
+  Violet: "#4f4086",
+  "Red Violet": "#59256a",
+  "Cotinga Purple": "#501345",
+  "Dusky Madder Violet": "#4e1d4c",
+  White: "#ffffff",
+  "Neutral Gray": "#b6bfc1",
+  "Mineral Gray": "#a2b0ad",
+  "Warm Gray": "#a1a39a",
+  "Slate Color": "#34454c",
+  Black: "#111314"
+};
+
+// src/palette.ts
+var TONES2 = 8;
+var LIGHTEST = 0.9;
+var DARKEST = 0.36;
+var CHROMA = 0.17;
+var WADA = Object.entries(wada_colors_default).map(([name, color2]) => ({
+  name,
+  color: color2,
+  lab: toOklab(color2)
+}));
+function middleOf(hue2) {
+  let vivid = [0, 0, hue2];
+  for (let lightness = 0.45; lightness < 0.9; lightness += 0.05) {
+    const color2 = fitToSrgb([lightness, 0.4, hue2]);
+    if (color2[1] > vivid[1]) vivid = color2;
+  }
+  return (vivid[0] + 0.62) / 2;
+}
+function lightnesses(tones, middle) {
+  const range2 = Math.min(LIGHTEST - DARKEST, 0.14 * (tones - 1));
+  const top = Math.min(LIGHTEST, Math.max(DARKEST + range2, middle + range2 / 2));
+  return Array.from(
+    { length: tones },
+    (_, index2) => top - range2 * index2 / Math.max(1, tones - 1)
+  );
+}
+function targets(sizes, color2) {
+  const first2 = hueOf(color2);
+  return sizes.map((size2, scale) => {
+    const hue2 = (first2 + scale * 360 / sizes.length) % 360;
+    const middle = middleOf(hue2);
+    const tonesOf = [];
+    for (let start = 0; start < size2; start += TONES2) {
+      const tones = Math.min(TONES2, size2 - start);
+      for (const lightness of lightnesses(tones, middle)) {
+        tonesOf.push([lightness, CHROMA, hue2]);
+      }
+    }
+    return tonesOf;
+  });
+}
+var calculatedPalette = (sizes, color2) => targets(sizes, color2).map(
+  (scale) => scale.map((target) => ({ color: fromOklch(target) }))
+);
+function wadaPalette(sizes, color2) {
+  const isLong = sizes.reduce((sum2, size2) => sum2 + size2, 0) > WADA.length;
+  const shared = [...WADA];
+  const take = (target, free) => {
+    const [l, a, b] = toOklab(fromOklch(target));
+    const distance = ({ lab }) => (lab[0] - l) ** 2 + 3 * ((lab[1] - a) ** 2 + (lab[2] - b) ** 2);
+    const closest = free.reduce(
+      (best, one3) => distance(one3) < distance(best) ? one3 : best
+    );
+    free.splice(free.indexOf(closest), 1);
+    return closest;
+  };
+  const scales = targets(sizes, color2);
+  const chosen = scales.map(() => []);
+  const own11 = scales.map(() => []);
+  for (let index2 = 0; index2 < Math.max(0, ...sizes); index2++) {
+    scales.forEach((scale, place) => {
+      const target = scale[index2];
+      if (!target) return;
+      if (index2 % TONES2 === 0) own11[place] = [...WADA];
+      const free = isLong ? own11[place] : shared;
+      if (free) chosen[place]?.push(take(target, free));
+    });
+  }
+  return chosen.map((scale) => {
+    const samples = [];
+    for (let start = 0; start < scale.length; start += TONES2) {
+      const tones = scale.slice(start, start + TONES2);
+      tones.sort((a, b) => b.lab[0] - a.lab[0]);
+      samples.push(...tones.map(({ name, color: color3 }) => ({ name, color: color3 })));
+    }
+    return samples;
+  });
+}
+var mostVivid = (scale) => {
+  const chroma = ({ color: color2 }) => Math.hypot(...toOklab(color2).slice(1));
+  return scale.slice(0, TONES2).sort((a, b) => chroma(b) - chroma(a))[0];
+};
+
+// src/themes/swatch.ts
+init_parts();
+
+// raw:src/themes/swatch.css?raw
+var swatch_default = ':root{--radius: 2px;--page: light-dark(#fafafa, #111111);--card: light-dark(#ffffff, #1b1b1b);--line: light-dark(#e0e0e0, #333333);--edge: light-dark(#8a8a8a, #858585);--ink: light-dark(#161616, #f3f3f3);--soft: light-dark(#595959, #b4b4b4);--mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;--side: clamp(1rem, 3vw, 2.5rem)}body{padding-bottom:3rem;background:var(--page);color:var(--ink)}.bar,.strip,.filters,main{max-width:90rem;margin:0 auto;padding-inline:var(--side)}.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.875rem 2rem;padding-block:1.25rem}.intro{display:flex;flex-wrap:wrap;align-items:baseline;flex:1 1 26rem;gap:0 .75rem;min-width:0}h1{min-width:0;font-size:clamp(1.5rem,1.2rem + 1vw,2rem);font-weight:700;line-height:1.15;letter-spacing:-.035em;overflow-wrap:anywhere}.count,.number,.code{flex:none;color:var(--soft);font-family:var(--mono);font-size:.75rem;font-weight:400;letter-spacing:0}.intro p{flex-basis:100%;max-width:44rem;margin-top:.25rem;color:var(--soft);font-size:.9375rem;text-wrap:pretty}.tools{display:flex;flex-wrap:wrap;gap:.5rem}.search,.repository,.export,.mode,.filter{display:inline-flex;align-items:center;justify-content:center;min-height:2.5rem;padding:0 .875rem;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);font-size:.875rem;font-weight:500;text-decoration:none;white-space:nowrap}.search{width:16rem;border-color:var(--edge);font-weight:400}.search::placeholder{color:var(--soft);opacity:1}.repository:hover,.mode:hover,.filter:hover{border-color:var(--edge)}.export,.filter[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--page)}.mode{width:2.5rem;padding:0}.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));padding-bottom:1rem;border-bottom:1px solid var(--line)}.strip button{--sample: var(--ink);display:flex;align-items:flex-start;padding:.625rem .75rem .375rem 0;background:none;border:0;border-top:.5rem solid var(--sample);color:var(--soft);font-size:.8125rem;line-height:1.3;text-align:left;overflow-wrap:anywhere}.strip button:hover,.strip button[aria-pressed=true]{color:var(--ink)}.strip button[aria-pressed=true]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}.number{white-space:nowrap}.filters{display:flex;flex-wrap:wrap;gap:.5rem;padding-top:1rem}.filter{gap:.375rem;min-height:2.25rem}.scale{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:1rem 2rem;padding-block:2rem;scroll-margin-top:1rem}.scale+.scale{border-top:1px solid var(--line)}.scale>.rack:only-child{grid-column:1 / -1}h2{position:sticky;top:1.25rem;align-self:start;display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;font-size:1.0625rem;font-weight:700;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere}h3{margin:1.75rem 0 .75rem;font-size:.9375rem;font-weight:600}.rack>section:first-child>h3{margin-top:0}.samples{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:.75rem}[data-item]{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);transition:transform .15s,border-color .15s}[data-item]:before{content:"";flex:none;height:9.5rem;margin:-1px -1px 0;background:var(--sample);border-radius:var(--radius) var(--radius) 0 0;print-color-adjust:exact}[data-item]:hover,[data-item]:has(.cover:focus-visible){border-color:var(--edge);transform:translateY(-.375rem)}[data-item]:has(.cover:focus-visible){outline:3px solid var(--ink);outline-offset:2px}.cover:focus-visible{outline:none}.label{flex:1;padding:.75rem .875rem 1.125rem}.code{display:flex;gap:.75rem;margin-bottom:.375rem;line-height:1.4}.code:before{content:attr(data-code)}.code[data-color]:after{content:attr(data-color)}.label:after{content:"\\2197" / "";position:absolute;right:.875rem;bottom:.5rem;font-size:.875rem;opacity:0;pointer-events:none}[data-item]:hover .label:after,[data-item]:has(.cover:focus-visible) .label:after{opacity:1}.cover{font-size:1rem;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-decoration:none}.text{max-width:44rem;margin-top:.25rem;color:var(--soft);font-size:.875rem;line-height:1.45}.markers{display:flex;flex-wrap:wrap;gap:0 .75rem;margin-top:.5rem;color:var(--soft);font-size:.8125rem}.empty{padding:4rem 0;text-align:center}.empty button{min-height:2.5rem;margin-top:.75rem;padding:0 1.25rem;background:var(--ink);color:var(--page);border:0;border-radius:var(--radius);font-weight:600}@media(max-width:64rem){.scale{grid-template-columns:minmax(0,1fr);padding-block:1.5rem}h2{position:static;justify-content:flex-start}[data-item]:before{height:7.5rem}}@media(max-width:48rem){.bar{padding-block:1rem}.tools{width:100%}.search{order:1;width:100%}.repository,.export{flex:1}.strip{display:flex;overflow-x:auto;scrollbar-width:none;padding-bottom:.625rem}.strip button{flex:1 0 7rem}.samples{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}[data-item]:last-child:nth-child(odd){grid-column:1 / -1}.label{padding:.625rem .75rem .875rem}.code{flex-wrap:wrap;gap:0 .5rem}}';
+
+// src/themes/swatch.ts
+var PALETTES = ["oklch", "wada"];
+var columnsFor = (size2) => [5, 6, 9].includes(size2) ? 3 : Math.min(size2, 4);
+var itemsOf = ({ items, children }) => [
+  ...items,
+  ...children.flatMap(itemsOf)
+];
+var sectionOf = ({ sections }) => sections[0]?.id ?? "";
+function paint(site, palette, color2) {
+  const scales = new Map(
+    site.sections.map(({ id }) => [id, /* @__PURE__ */ new Set()])
+  );
+  for (const item of site.groups.flatMap(itemsOf)) {
+    const id = sectionOf(item);
+    scales.set(id, (scales.get(id) ?? /* @__PURE__ */ new Set()).add(item.id));
+  }
+  const draw = palette === "wada" ? wadaPalette : calculatedPalette;
+  const samples = draw(
+    [...scales.values()].map(({ size: size2 }) => size2),
+    color2
+  );
+  const swatches = /* @__PURE__ */ new Map();
+  const sections = /* @__PURE__ */ new Map();
+  [...scales].forEach(([id, items], place) => {
+    const scale = samples[place] ?? [];
+    [...items].forEach((item, index2) => {
+      const sample2 = scale[index2];
+      const code4 = `${place + 1}.${String(index2 + 1).padStart(2, "0")}`;
+      if (sample2) swatches.set(item, { ...sample2, code: code4 });
+    });
+    const vivid = mostVivid(scale);
+    if (vivid) sections.set(id, vivid.color);
+  });
+  return { swatches, sections };
+}
+var card2 = (item, swatch2, site) => html8`<li ${itemAttributes(item, site)} style="--sample:${swatch2?.color}"><div class="label"><span class="code" aria-hidden="true" data-code="${swatch2?.code}" ${swatch2?.name && html8`data-color="${swatch2.name}"`}></span>${link3(item, "cover")}<p class="text">${description(item)}</p>${markerList(item)}</div></li>`;
+var swatch = {
+  name: "swatch",
+  description: "Paint samples, with a scale of tones for each section",
+  defaults: {
+    color: "#e11d48",
+    font: "inter",
+    mode: "auto",
+    groupBy: "section",
+    sortBy: "original"
+  },
+  extras: { palette: external_exports2.enum(PALETTES).default(PALETTES[0]) },
+  surfaces: { light: "#fafafa", dark: "#111111" },
+  css: swatch_default,
+  render: (site, { palette, color: color2 }) => {
+    const { swatches, sections } = paint(site, palette, color2);
+    const samples = (items) => items.length > 0 && html8`<ul class="samples" style="--columns:${columnsFor(items.length)}">${items.map((item) => card2(item, swatches.get(item.id), site))}</ul>`;
+    const list16 = (group) => html8`${samples(group.items)}${group.children.map(
+      (child) => html8`<section id="${child.id}" data-group><h3>${child.title}</h3>${list16(child)}</section>`
+    )}`;
+    return html8`<header>
+<div class="bar"><div class="intro"><h1>${site.title}</h1>${count(site)}${site.description && html8`<p>${site.description}</p>`}</div><div class="tools">${searchField()}${repositoryLink(site)}${exportButton}${modeToggle}</div></div>
+${site.sections.length > 1 && html8`<div class="strip" role="group" aria-label="Section" data-js><button type="button" data-section-filter value="" aria-pressed="true">All</button>${site.sections.map(
+      ({ id, title }) => html8`<button type="button" data-section-filter value="${id}" aria-pressed="false" style="--sample:${sections.get(id)}">${title}</button>`
+    )}</div>`}
+${markerFilters(site)}
+</header>
+<main>
+${site.groups.map(
+      (group) => html8`<section class="scale" id="${group.id}" data-group>${isGrouped(site) && html8`<h2>${group.title} <span class="number" data-group-count>${group.count}</span></h2>`}<div class="rack">${list16(group)}</div></section>`
+    )}
+${empty3}
+</main>`;
+  }
+};
+
 // src/themes/swiss.ts
 init_html();
 init_parts();
@@ -39091,7 +39459,7 @@ function iconOf({ sections }, icons) {
   const icon2 = section2 && icons.get(section2.id);
   return icon2 === NO_ICON ? void 0 : icon2;
 }
-var card2 = (item, tile2, color2, site) => html8`<li ${itemAttributes(item, site)} style="${hue(color2)}">
+var card3 = (item, tile2, color2, site) => html8`<li ${itemAttributes(item, site)} style="${hue(color2)}">
 <div class="card-top">${tile2}<button type="button" class="star" data-favorite data-js aria-pressed="false" aria-label="Favorite ${item.title}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 3 1.1-6.1-4.5-4.3 6.1-.8z"/></svg></button></div>
 <div class="card-text">${link3(item, "cover")}<p class="text">${description(item)}</p>${markerList(item)}</div>
 </li>`;
@@ -39158,7 +39526,7 @@ ${markerFilters(site)}
 <nav class="favorites" data-favorites aria-label="Your favorites" hidden><span class="favorites-title">Your favorites</span><ul class="favorites-list"></ul></nav>
 </header>
 <main>${flattenPaths(site.groups).map(
-      (group) => html8`<section id="${group.id}" data-group>${isGrouped(site) && html8`<h2>${group.path}</h2>`}<ul class="cards">${group.items.map((item) => card2(item, tileOf(item), colorOf(item), site))}</ul></section>`
+      (group) => html8`<section id="${group.id}" data-group>${isGrouped(site) && html8`<h2>${group.path}</h2>`}<ul class="cards">${group.items.map((item) => card3(item, tileOf(item), colorOf(item), site))}</ul></section>`
     )}${empty3}</main>`;
     return html8`${used.size > 0 && iconSheet(known, used)}${page}`;
   }
@@ -39181,7 +39549,7 @@ var strips = (color2) => [
   [NEUTRAL_GRAY, NAPLES_YELLOW, SLATE_OLIVE],
   [NAPLES_YELLOW, NEUTRAL_GRAY, SLATE_OLIVE]
 ];
-var paint = (colors) => ["strip", "odd", "even"].map((name, index2) => {
+var paint2 = (colors) => ["strip", "odd", "even"].map((name, index2) => {
   const color2 = colors[index2] ?? SLATE_OLIVE;
   return `--${name}:${color2};--${name}-ink:${textOn(color2) === "#ffffff" ? NAPLES_YELLOW : "#111111"}`;
 }).join(";");
@@ -39214,7 +39582,7 @@ ${count(site)}
 </header>
 <main>
 ${site.groups.map(
-      (group, index2) => html8`<section class="strip" id="${group.id}" data-group data-sheet style="${paint(palette[index2 % palette.length] ?? [])}">${isGrouped(site) && html8`<h2><a href="#${group.id}" data-open><span>${group.title}</span> <span class="number" data-group-count>${group.count}</span></a></h2>`}<div class="content">${list15(group, site)}</div></section>`
+      (group, index2) => html8`<section class="strip" id="${group.id}" data-group data-sheet style="${paint2(palette[index2 % palette.length] ?? [])}">${isGrouped(site) && html8`<h2><a href="#${group.id}" data-open><span>${group.title}</span> <span class="number" data-group-count>${group.count}</span></a></h2>`}<div class="content">${list15(group, site)}</div></section>`
     )}
 ${empty3}
 </main>
@@ -39241,6 +39609,7 @@ var themes = [
   elements,
   comic,
   toolbox,
+  swatch,
   profile
 ];
 function findTheme(name) {
@@ -39386,7 +39755,7 @@ var isWebPage = (text8) => /^\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)?<(?:!
 );
 
 // raw:src/client/client.js?raw
-var client_default = '(()=>{const b=document.documentElement,m=(e,n=document)=>[...n.querySelectorAll(e)],u=e=>document.querySelector(e),H=e=>e.toLowerCase().normalize("NFD").replace(/\\p{Diacritic}/gu,""),F=e=>e?e.split(" "):[],g=m("[data-item]").map((e,n)=>({element:e,index:n,id:e.dataset.item,name:e.dataset.name,text:H(`${e.textContent} ${e.dataset.host}`),markers:F(e.dataset.markers),sections:F(e.dataset.sections)})),P=m("[data-group]").reverse(),E=m("[data-nav]"),S=new Set(g.map(({id:e})=>e)).size,f=u("[data-search]"),R=u("[data-sort]"),k=new Set;let I="";const x=m("[data-sheet]"),$=m("[data-open]"),j=e=>document.getElementById(e.slice(1)),A=e=>j(e)?.closest("[data-sheet]");let w=A(location.hash)??x[0];function T(e){w=e;for(const n of x)n.toggleAttribute("data-active",n===e);for(const n of $)A(n.hash)===e?n.setAttribute("aria-current","true"):n.removeAttribute("aria-current")}const J=e=>!e.hidden&&!e.closest("[data-sheet]:not([data-active])");function y(){const e=H(f?.value??"").split(/\\s+/).filter(Boolean),n=new Set;for(const o of g){const s=(!I||o.sections.includes(I))&&(k.size===0||o.markers.some(t=>k.has(t)))&&e.every(t=>o.text.includes(t));o.element.hidden=!s,s&&n.add(o.id)}for(const o of P){const{length:s}=o.querySelectorAll("[data-item]:not([hidden])");o.hidden=s===0;const t=o.querySelector("[data-group-count]");t&&(t.textContent=s)}for(const o of E)o.parentElement.hidden=document.getElementById(o.hash.slice(1))?.hidden??!1;for(const o of $){const s=o.closest("li"),t=j(o.hash);!s||!t||(s.hidden=t.hidden,o.querySelector("[data-open-count]").textContent=t.querySelectorAll("[data-item]:not([hidden])").length)}w?.hidden&&T(x.find(o=>!o.hidden)??w);for(const o of m("[data-count]"))o.textContent=n.size===S?`${S} links`:`${n.size} of ${S} links`;const r=u("[data-empty]");r&&(r.hidden=n.size>0),document.dispatchEvent(new Event("list:update"))}function q(e,n){for(const r of e)r.setAttribute("aria-pressed",String(n(r)))}f?.addEventListener("input",y);const N=m("[data-marker]");for(const e of N)e.addEventListener("click",()=>{const{marker:n}=e.dataset;k.delete(n)||k.add(n),q(N,r=>k.has(r.dataset.marker)),y()});const C=u("select[data-section-filter]"),K=m("button[data-section-filter]"),M=e=>{I=e,C&&(C.value=e),q(K,n=>n.value===e),y()};C?.addEventListener("change",()=>M(C.value));for(const e of K)e.addEventListener("click",()=>M(e.value));R?.addEventListener("change",()=>{const e=R.value==="name",n=[...g].sort((r,o)=>e?r.name.localeCompare(o.name):r.index-o.index);for(const{element:r}of n)r.parentElement.append(r);y()});const _=m("[data-sort-column]");for(const e of _)e.addEventListener("click",()=>{const n=e.closest("th"),r=n.getAttribute("aria-sort")==="ascending";for(const t of _)t.closest("th").removeAttribute("aria-sort");n.setAttribute("aria-sort",r?"descending":"ascending");const o=({element:t})=>t.cells[n.cellIndex].textContent.trim(),s=[...g].sort((t,a)=>{const[c,d]=[o(t),o(a)];return!c||!d?c?-1:d?1:0:c.localeCompare(d)*(r?-1:1)});for(const{element:t}of s)t.parentElement.append(t)});for(const e of $)e.addEventListener("click",()=>{T(A(e.hash)),document.dispatchEvent(new Event("list:update"))});x.length>0&&addEventListener("hashchange",()=>{const e=A(location.hash);!e||e===w||(T(e),document.dispatchEvent(new Event("list:update")))}),u("[data-clear]")?.addEventListener("click",()=>{f&&(f.value=""),k.clear(),q(N,()=>!1),M(""),f?.focus()}),u("[data-mode-toggle]")?.addEventListener("click",()=>{const e=b.dataset.mode?b.dataset.mode==="dark":matchMedia("(prefers-color-scheme: dark)").matches;b.dataset.mode=e?"light":"dark";try{localStorage.setItem("awwwesome:mode",b.dataset.mode)}catch{}});for(const e of m("[data-copy]"))e.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(e.dataset.copy),e.dataset.copied="",setTimeout(()=>delete e.dataset.copied,1500)}catch{}});const B=m("[data-favorite]");if(B.length>0){const e=`awwwesome:favorites:${location.pathname.replace(/index\\.html$/,"")}`,n=u("[data-favorites]"),r=a=>a.querySelector("[data-link]"),o=a=>r(a.closest("[data-item]")).getAttribute("href");let s=[];try{const a=JSON.parse(localStorage.getItem(e));Array.isArray(a)&&(s=a)}catch{}const t=()=>{q(B,c=>s.includes(o(c)));const a=s.flatMap(c=>{const d=g.find(({element:l})=>r(l).getAttribute("href")===c);if(!d)return[];const h=document.createElement("a");h.textContent=d.name,Object.assign(h,{href:c,target:"_blank",rel:"noopener"});const i=document.createElement("li");return i.append(h),[i]});n.hidden=a.length===0,n.querySelector("ul").replaceChildren(...a)};for(const a of B)a.addEventListener("click",()=>{const c=o(a);s=s.includes(c)?s.filter(d=>d!==c):[...s,c];try{localStorage.setItem(e,JSON.stringify(s))}catch{}t()});t()}const p=u("[data-exporter]");if(p){const e=p.querySelector("form"),n=p.querySelector("[data-export-scope]"),r=JSON.parse(p.querySelector("[data-folders]").textContent),o=t=>[...new Map(t.map(a=>[a.id,a])).values()],s=()=>o(g.filter(t=>!t.element.hidden));u("[data-export]")?.addEventListener("click",()=>{const{length:t}=s(),a=t>0&&t<S;n.hidden=!a,e.elements.scope.value=a?"filtered":"all",p.querySelector("[data-export-count]").textContent=t,p.returnValue="",p.showModal()}),p.addEventListener("click",t=>{t.target===p&&p.close()}),e.addEventListener("submit",t=>{if(t.submitter?.value!=="download")return;const a=e.elements.scope.value==="filtered"?s():o(g),c=V(document.title,a,e.elements.folders?.checked?r:[]),d=URL.createObjectURL(new Blob([c],{type:"text/html"})),h=document.createElement("a");h.href=d,h.download="bookmarks.html",h.click(),setTimeout(()=>URL.revokeObjectURL(d),1e4)})}function V(e,n,r){const o=i=>i.replace(/\\s+/g," ").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"),s=new Map(r.map(i=>[i.id,i.title])),t={items:[],children:new Map},a=new Map(r.map(({id:i},l)=>[i,l])),c=i=>a.get(i.sections.at(-1))??-1,d=[...n].sort((i,l)=>c(i)-c(l));for(const i of d){let l=t;for(const v of i.sections)s.has(v)&&(l.children.has(v)||l.children.set(v,{items:[],children:new Map}),l=l.children.get(v));l.items.push(i)}const h=(i,{items:l,children:v},L)=>[`${L}<DT><H3>${o(i)}</H3>`,`${L}<DL><p>`,...l.map(({name:U,element:z})=>{const Q=z.querySelector("[data-link]").getAttribute("href");return`${L}    <DT><A HREF="${o(Q)}">${o(U)}</A>`}),...[...v].flatMap(([U,z])=>h(s.get(U),z,`${L}    `)),`${L}</DL><p>`];return["<!DOCTYPE NETSCAPE-Bookmark-file-1>",\'<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\',"<TITLE>Bookmarks</TITLE>","<H1>Bookmarks</H1>","<DL><p>",...h(e,t,"    "),"</DL><p>",""].join(`\n`)}const G=e=>e.matches("input, select, textarea, [contenteditable]");document.addEventListener("keydown",e=>{e.metaKey||e.ctrlKey||e.altKey||(e.key==="/"&&!G(e.target)?(e.preventDefault(),f?.focus()):e.key==="Escape"&&e.target===f&&(f.value="",y()))});const O=u("[data-folded]");if(O){const e=matchMedia("(min-width: 60rem)"),n=()=>{O.open=e.matches};e.addEventListener("change",n),O.addEventListener("click",r=>{r.target.closest("a")&&!e.matches&&(O.open=!1)}),n()}if(E.length>0){const e=new Set,n=o=>{for(const s of E)s===o?s.setAttribute("aria-current","true"):s.removeAttribute("aria-current")};n(E[0]);const r=new IntersectionObserver(o=>{for(const{target:t,isIntersecting:a}of o)a?e.add(t.id):e.delete(t.id);const s=E.findLast(t=>e.has(t.hash.slice(1)));s&&n(s)},{rootMargin:"-15% 0px -80%"});for(const o of P)o.id&&r.observe(o)}const D=u("[data-pane]");if(D||u("[data-cursor]")){let e=null;const n=()=>g.map(({element:t})=>t).filter(J).sort((t,a)=>t.compareDocumentPosition(a)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1),r=t=>{if(t===e||(e?.removeAttribute("data-selected"),e=t,D?.replaceChildren(),!t)||(t.setAttribute("data-selected",""),!D))return;const a=t.querySelector("[data-detail]");D.append(...a.cloneNode(!0).childNodes)},o=t=>{const a=n(),c=a[a.indexOf(e)+t];c?(r(c),c.querySelector("a").focus()):t<0&&f?.focus()};document.addEventListener("list:update",()=>{(!e||!J(e))&&r(n()[0]??null)});let s;for(const{element:t}of g)t.addEventListener("focusin",()=>r(t)),t.addEventListener("mouseenter",()=>{clearTimeout(s),s=setTimeout(()=>r(t),90)}),t.addEventListener("mouseleave",()=>clearTimeout(s));document.addEventListener("keydown",t=>{const a=t.target.closest("[data-item]"),c=t.target===document.body;if(t.key==="ArrowDown"||t.key==="ArrowUp"){if(t.target!==f&&!a&&!c)return;t.preventDefault(),t.target===f&&t.key==="ArrowDown"?e?.querySelector("a").focus():o(t.key==="ArrowDown"?1:-1)}else t.key==="Enter"&&t.target===f&&e?.querySelector("a").click()})}T(w),y()})();';
+var client_default = '(()=>{const A=document.documentElement,m=(e,n=document)=>[...n.querySelectorAll(e)],f=e=>document.querySelector(e),H=e=>e.toLowerCase().normalize("NFD").replace(/\\p{Diacritic}/gu,""),F=e=>e?e.split(" "):[],h=m("[data-item]").map((e,n)=>({element:e,index:n,id:e.dataset.item,name:e.dataset.name,text:H(`${e.textContent} ${e.dataset.host}`),markers:F(e.dataset.markers),sections:F(e.dataset.sections)})),P=m("[data-group]").reverse(),w=m("[data-nav]"),T=new Set(h.map(({id:e})=>e)).size,u=f("[data-search]"),R=f("[data-sort]"),k=new Set;let b="";const q=m("[data-sheet]"),$=m("[data-open]"),j=e=>document.getElementById(e.slice(1)),C=e=>j(e)?.closest("[data-sheet]");let L=C(location.hash)??q[0];function O(e){L=e;for(const n of q)n.toggleAttribute("data-active",n===e);for(const n of $)C(n.hash)===e?n.setAttribute("aria-current","true"):n.removeAttribute("aria-current")}const J=e=>!e.hidden&&!e.closest("[data-sheet]:not([data-active])");function y(){const e=H(u?.value??"").split(/\\s+/).filter(Boolean),n=new Set;for(const o of h){const a=(!b||o.sections.includes(b))&&(k.size===0||o.markers.some(t=>k.has(t)))&&e.every(t=>o.text.includes(t));o.element.hidden=!a,a&&n.add(o.id)}for(const o of P){const{length:a}=o.querySelectorAll("[data-item]:not([hidden])");o.hidden=a===0;const t=o.querySelector("[data-group-count]");t&&(t.textContent=a)}for(const o of w)o.parentElement.hidden=document.getElementById(o.hash.slice(1))?.hidden??!1;for(const o of $){const a=o.closest("li"),t=j(o.hash);!a||!t||(a.hidden=t.hidden,o.querySelector("[data-open-count]").textContent=t.querySelectorAll("[data-item]:not([hidden])").length)}L?.hidden&&O(q.find(o=>!o.hidden)??L);for(const o of m("[data-count]"))o.textContent=n.size===T?`${T} links`:`${n.size} of ${T} links`;const s=f("[data-empty]");s&&(s.hidden=n.size>0),document.dispatchEvent(new Event("list:update"))}function S(e,n){for(const s of e)s.setAttribute("aria-pressed",String(n(s)))}u?.addEventListener("input",y);const E=m("[data-marker]");for(const e of E)e.addEventListener("click",()=>{const{marker:n}=e.dataset;k.delete(n)||k.add(n),S(E,s=>k.has(s.dataset.marker)),y()});const D=f("select[data-section-filter]"),K=m("button[data-section-filter]"),V=()=>{const e=new Set(h.filter(({sections:s})=>!b||s.includes(b)).flatMap(s=>s.markers));for(const s of E){const{marker:o}=s.dataset;s.hidden=!e.has(o),s.hidden&&k.delete(o)}S(E,s=>k.has(s.dataset.marker));const n=E[0]?.parentElement;n&&(n.hidden=e.size===0)},N=e=>{b=e,V(),D&&(D.value=e),S(K,n=>n.value===e),y()};D?.addEventListener("change",()=>N(D.value));for(const e of K)e.addEventListener("click",()=>N(e.value));R?.addEventListener("change",()=>{const e=R.value==="name",n=[...h].sort((s,o)=>e?s.name.localeCompare(o.name):s.index-o.index);for(const{element:s}of n)s.parentElement.append(s);y()});const _=m("[data-sort-column]");for(const e of _)e.addEventListener("click",()=>{const n=e.closest("th"),s=n.getAttribute("aria-sort")==="ascending";for(const t of _)t.closest("th").removeAttribute("aria-sort");n.setAttribute("aria-sort",s?"descending":"ascending");const o=({element:t})=>t.cells[n.cellIndex].textContent.trim(),a=[...h].sort((t,r)=>{const[c,d]=[o(t),o(r)];return!c||!d?c?-1:d?1:0:c.localeCompare(d)*(s?-1:1)});for(const{element:t}of a)t.parentElement.append(t)});for(const e of $)e.addEventListener("click",()=>{O(C(e.hash)),document.dispatchEvent(new Event("list:update"))});q.length>0&&addEventListener("hashchange",()=>{const e=C(location.hash);!e||e===L||(O(e),document.dispatchEvent(new Event("list:update")))}),f("[data-clear]")?.addEventListener("click",()=>{u&&(u.value=""),k.clear(),S(E,()=>!1),N(""),u?.focus()}),f("[data-mode-toggle]")?.addEventListener("click",()=>{const e=A.dataset.mode?A.dataset.mode==="dark":matchMedia("(prefers-color-scheme: dark)").matches;A.dataset.mode=e?"light":"dark";try{localStorage.setItem("awwwesome:mode",A.dataset.mode)}catch{}});for(const e of m("[data-copy]"))e.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(e.dataset.copy),e.dataset.copied="",setTimeout(()=>delete e.dataset.copied,1500)}catch{}});const B=m("[data-favorite]");if(B.length>0){const e=`awwwesome:favorites:${location.pathname.replace(/index\\.html$/,"")}`,n=f("[data-favorites]"),s=r=>r.querySelector("[data-link]"),o=r=>s(r.closest("[data-item]")).getAttribute("href");let a=[];try{const r=JSON.parse(localStorage.getItem(e));Array.isArray(r)&&(a=r)}catch{}const t=()=>{S(B,c=>a.includes(o(c)));const r=a.flatMap(c=>{const d=h.find(({element:l})=>s(l).getAttribute("href")===c);if(!d)return[];const g=document.createElement("a");g.textContent=d.name,Object.assign(g,{href:c,target:"_blank",rel:"noopener"});const i=document.createElement("li");return i.append(g),[i]});n.hidden=r.length===0,n.querySelector("ul").replaceChildren(...r)};for(const r of B)r.addEventListener("click",()=>{const c=o(r);a=a.includes(c)?a.filter(d=>d!==c):[...a,c];try{localStorage.setItem(e,JSON.stringify(a))}catch{}t()});t()}const p=f("[data-exporter]");if(p){const e=p.querySelector("form"),n=p.querySelector("[data-export-scope]"),s=JSON.parse(p.querySelector("[data-folders]").textContent),o=t=>[...new Map(t.map(r=>[r.id,r])).values()],a=()=>o(h.filter(t=>!t.element.hidden));f("[data-export]")?.addEventListener("click",()=>{const{length:t}=a(),r=t>0&&t<T;n.hidden=!r,e.elements.scope.value=r?"filtered":"all",p.querySelector("[data-export-count]").textContent=t,p.returnValue="",p.showModal()}),p.addEventListener("click",t=>{t.target===p&&p.close()}),e.addEventListener("submit",t=>{if(t.submitter?.value!=="download")return;const r=e.elements.scope.value==="filtered"?a():o(h),c=G(document.title,r,e.elements.folders?.checked?s:[]),d=URL.createObjectURL(new Blob([c],{type:"text/html"})),g=document.createElement("a");g.href=d,g.download="bookmarks.html",g.click(),setTimeout(()=>URL.revokeObjectURL(d),1e4)})}function G(e,n,s){const o=i=>i.replace(/\\s+/g," ").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"),a=new Map(s.map(i=>[i.id,i.title])),t={items:[],children:new Map},r=new Map(s.map(({id:i},l)=>[i,l])),c=i=>r.get(i.sections.at(-1))??-1,d=[...n].sort((i,l)=>c(i)-c(l));for(const i of d){let l=t;for(const v of i.sections)a.has(v)&&(l.children.has(v)||l.children.set(v,{items:[],children:new Map}),l=l.children.get(v));l.items.push(i)}const g=(i,{items:l,children:v},x)=>[`${x}<DT><H3>${o(i)}</H3>`,`${x}<DL><p>`,...l.map(({name:U,element:z})=>{const W=z.querySelector("[data-link]").getAttribute("href");return`${x}    <DT><A HREF="${o(W)}">${o(U)}</A>`}),...[...v].flatMap(([U,z])=>g(a.get(U),z,`${x}    `)),`${x}</DL><p>`];return["<!DOCTYPE NETSCAPE-Bookmark-file-1>",\'<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\',"<TITLE>Bookmarks</TITLE>","<H1>Bookmarks</H1>","<DL><p>",...g(e,t,"    "),"</DL><p>",""].join(`\n`)}const Q=e=>e.matches("input, select, textarea, [contenteditable]");document.addEventListener("keydown",e=>{e.metaKey||e.ctrlKey||e.altKey||(e.key==="/"&&!Q(e.target)?(e.preventDefault(),u?.focus()):e.key==="Escape"&&e.target===u&&(u.value="",y()))});const I=f("[data-folded]");if(I){const e=matchMedia("(min-width: 60rem)"),n=()=>{I.open=e.matches};e.addEventListener("change",n),I.addEventListener("click",s=>{s.target.closest("a")&&!e.matches&&(I.open=!1)}),n()}if(w.length>0){const e=new Set,n=o=>{for(const a of w)a===o?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")};n(w[0]);const s=new IntersectionObserver(o=>{for(const{target:t,isIntersecting:r}of o)r?e.add(t.id):e.delete(t.id);const a=w.findLast(t=>e.has(t.hash.slice(1)));a&&n(a)},{rootMargin:"-15% 0px -80%"});for(const o of P)o.id&&s.observe(o)}const M=f("[data-pane]");if(M||f("[data-cursor]")){let e=null;const n=()=>h.map(({element:t})=>t).filter(J).sort((t,r)=>t.compareDocumentPosition(r)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1),s=t=>{if(t===e||(e?.removeAttribute("data-selected"),e=t,M?.replaceChildren(),!t)||(t.setAttribute("data-selected",""),!M))return;const r=t.querySelector("[data-detail]");M.append(...r.cloneNode(!0).childNodes)},o=t=>{const r=n(),c=r[r.indexOf(e)+t];c?(s(c),c.querySelector("a").focus()):t<0&&u?.focus()};document.addEventListener("list:update",()=>{(!e||!J(e))&&s(n()[0]??null)});let a;for(const{element:t}of h)t.addEventListener("focusin",()=>s(t)),t.addEventListener("mouseenter",()=>{clearTimeout(a),a=setTimeout(()=>s(t),90)}),t.addEventListener("mouseleave",()=>clearTimeout(a));document.addEventListener("keydown",t=>{const r=t.target.closest("[data-item]"),c=t.target===document.body;if(t.key==="ArrowDown"||t.key==="ArrowUp"){if(t.target!==u&&!r&&!c)return;t.preventDefault(),t.target===u&&t.key==="ArrowDown"?e?.querySelector("a").focus():o(t.key==="ArrowDown"?1:-1)}else t.key==="Enter"&&t.target===u&&e?.querySelector("a").click()})}O(L),y()})();';
 
 // raw:src/client/head.js?raw
 var head_default = 'const root=document.documentElement;root.classList.add("js");try{const t=localStorage.getItem("awwwesome:mode");(t==="light"||t==="dark")&&(root.dataset.mode=t)}catch{}';

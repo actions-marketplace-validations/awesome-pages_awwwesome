@@ -1,6 +1,13 @@
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
-import { contrast, readable, textOn } from '../src/color';
+import {
+	contrast,
+	fromOklch,
+	hueOf,
+	readable,
+	textOn,
+	toOklab,
+} from '../src/color';
 import { readConfig } from '../src/config';
 import { renderSite } from '../src/render';
 import { describe as describeSite, seoFiles, toAddress } from '../src/seo';
@@ -25,6 +32,16 @@ A list of <b>things</b>
 `;
 const SOURCE = 'github:owner/list@HEAD:README.md';
 const MARKERS = 'read:\n  markers: { "🔓": Open source, "💰": Paid }\n';
+
+const OFFER = `# L
+## One
+- [A](https://a.dev) - Text. 🔓
+- [B](https://b.dev) - Text.
+## Two
+- [C](https://c.dev) - Text. 💰
+## Three
+- [D](https://d.dev) - Text.
+`;
 
 const page = async (yaml = '', list = LIST) => {
 	const { html } = await renderSite(list, readConfig(yaml), SOURCE);
@@ -565,6 +582,124 @@ describe('the toolbox theme', () => {
 	});
 });
 
+it.each(['swatch', 'toolbox'])(
+	'should only offer the markers of the chosen section in %s',
+	async (name) => {
+		const document = await page(`${MARKERS}theme: { name: ${name} }`, OFFER);
+		const press = (selector: string) =>
+			document.querySelector<HTMLElement>(selector)?.click();
+		const offered = () =>
+			[...document.querySelectorAll<HTMLElement>('[data-marker]')]
+				.filter((button) => !button.closest('[hidden]'))
+				.map(({ textContent }) => textContent);
+		expect(offered()).toEqual(['🔓 Open source', '💰 Paid']);
+
+		press('[data-marker="1"]');
+		press('[data-section-filter][value=one]');
+		expect(offered()).toEqual(['🔓 Open source']);
+		// "Paid" was chosen, and there is none here
+		expect(names(document)).toEqual(['A', 'B']);
+
+		press('[data-section-filter][value=three]');
+		expect(offered()).toEqual([]);
+		expect(names(document)).toEqual(['D']);
+
+		press('[data-section-filter][value=""]');
+		expect(offered()).toEqual(['🔓 Open source', '💰 Paid']);
+		expect(names(document)).toEqual(['A', 'B', 'C', 'D']);
+	},
+);
+
+it('should convert colors from and to OKLCH', () => {
+	const [l, a, b] = toOklab('#15803d');
+	expect(l).toBeCloseTo(0.5273, 3);
+	expect(Math.hypot(a, b)).toBeCloseTo(0.1371, 3);
+	expect(hueOf('#15803d')).toBeCloseTo(150.07, 1);
+	expect(fromOklch([0.5273, 0.1371, 150.07])).toBe('#15803d');
+	// More vivid than any screen in sRGB: only the chroma changes
+	const vivid = fromOklch([0.7, 0.4, 150]);
+	expect(toOklab(vivid)[0]).toBeCloseTo(0.7, 1);
+	expect(Math.abs(hueOf(vivid) - 150)).toBeLessThan(2);
+});
+
+describe('the swatch theme', () => {
+	const swatch = (extras = '') => `theme: { name: swatch${extras} }`;
+	const list = (...sizes: number[]) =>
+		`# L\n${sizes.map((size, s) => `## S${s}\n${Array.from({ length: size }, (_, i) => `- [L${s}-${i}](https://a.dev/${s}/${i})\n`).join('')}`).join('')}`;
+	const samples = (document: Document) =>
+		[...document.querySelectorAll<HTMLElement>('main [data-item]')].map(
+			(item) => item.style.getPropertyValue('--sample'),
+		);
+	const nameOf = (item: Element) =>
+		item.querySelector<HTMLElement>('.code')?.dataset.color;
+
+	it('should give each section a scale from light to dark', async () => {
+		const colors = samples(await page(swatch(), list(3, 3)));
+
+		expect(new Set(colors).size).toBe(6);
+		expect(colors.every((color) => /^#[0-9a-f]{6}$/.test(color))).toBe(true);
+		const light = colors.map((color) => toOklab(color)[0]);
+		expect(light.slice(0, 3)).toEqual(light.slice(0, 3).sort().reverse());
+		expect(light.slice(3)).toEqual(light.slice(3).sort().reverse());
+	});
+
+	it('should start from the color that the owner chose', async () => {
+		const [color = ''] = samples(
+			await page(swatch(', color: "#2563eb"'), list(1, 1)),
+		);
+
+		expect(Math.abs(hueOf(color) - hueOf('#2563eb'))).toBeLessThan(3);
+	});
+
+	it('should number the samples and count a subsection with its section', async () => {
+		const document = await page(swatch());
+		const codes = [...document.querySelectorAll<HTMLElement>('.code')];
+
+		expect(codes.map(({ dataset }) => dataset.code)).toEqual([
+			'1.01',
+			'1.02',
+			'2.01',
+		]);
+	});
+
+	it('should use each color of Sanzo Wada once, with its name', async () => {
+		const document = await page(swatch(', palette: wada'), list(80, 79));
+		const items = [...document.querySelectorAll('main [data-item]')];
+
+		expect(new Set(items.map(nameOf)).size).toBe(159);
+		expect(items.map(nameOf)).not.toContain(undefined);
+	});
+
+	it('should repeat colors only far from each other in a long list', async () => {
+		const colors = samples(
+			await page(swatch(', palette: wada'), list(...Array(10).fill(24))),
+		);
+
+		expect(colors).toHaveLength(240);
+		for (let start = 0; start < colors.length; start += 8) {
+			expect(new Set(colors.slice(start, start + 8)).size).toBe(8);
+		}
+	});
+
+	it('should not find a link by the name of its color', async () => {
+		const document = await page(swatch(', palette: wada'), list(2, 2));
+		const item = document.querySelector('main [data-item]');
+		search(document, String(item && nameOf(item)));
+
+		expect(names(document)).toEqual([]);
+	});
+
+	it('should keep the colors of the sections with other groupings', async () => {
+		const colorOf = async (extras: string) =>
+			(await page(MARKERS + swatch(extras)))
+				.querySelector<HTMLElement>('[data-name=Blog]')
+				?.style.getPropertyValue('--sample');
+
+		expect(await colorOf(', groupBy: marker')).toBe(await colorOf(''));
+		expect(await colorOf(', groupBy: none')).toBe(await colorOf(''));
+	});
+});
+
 it('should not run anything written in the list', async () => {
 	const { html } = await renderSite(
 		`# <script>alert(1)</script> "x"
@@ -617,6 +752,7 @@ describe('configuration', () => {
 		['theme: { name: profile, avatar: "http://a.dev/b" }', 'https://'],
 		['theme: { name: profile, buttons: big }', 'theme.buttons'],
 		['theme: { name: toolbox, tile: photo }', 'theme.tile'],
+		['theme: { name: swatch, palette: neon }', 'theme.palette'],
 		['theme: { name: toolbox, icons: { A: 1 } }', 'theme.icons.A'],
 	])('should explain what is wrong in %j', (yaml, message) => {
 		expect(() => readConfig(yaml)).toThrow(message);
