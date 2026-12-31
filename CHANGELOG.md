@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.19.0
+
+Released on 2026-12-31.
+
+### Features
+
+- skip stops in the trail theme (#32) ([497b61f](https://github.com/awesome-pages/awwwesome/commit/497b61f705791d2995a80713bdafb34597e0410b))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.18.0...v0.19.0)
+
 ## v0.18.0
 
 Released on 2026-12-31.
