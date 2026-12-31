@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.15.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the toolbox theme, with an icon for each section (#23) ([1e0baec](https://github.com/awesome-pages/awwwesome/commit/1e0baec922df6af0aa80ed6d36b897ba502395c0))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.14.0...v0.15.0)
+
 ## v0.14.0
 
 Released on 2026-12-30.
