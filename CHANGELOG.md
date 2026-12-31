@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.16.1
+
+Released on 2026-12-31.
+
+### Bug Fixes
+
+- read a flag as a single marker (#27) ([d1c5ff1](https://github.com/awesome-pages/awwwesome/commit/d1c5ff124dcb64fb3e4821cbf3518f89c4907c35))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.16.0...v0.16.1)
+
 ## v0.16.0
 
 Released on 2026-12-31.
