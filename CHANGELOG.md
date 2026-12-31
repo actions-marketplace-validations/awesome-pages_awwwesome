@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.23.0
+
+Released on 2026-12-31.
+
+### Features
+
+- draw a pattern behind the messages of the chat theme (#36) ([0d45bc6](https://github.com/awesome-pages/awwwesome/commit/0d45bc68e373f6aa635208124c405887e421598d))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.22.0...v0.23.0)
+
 ## v0.22.0
 
 Released on 2026-12-31.
