@@ -14,6 +14,7 @@ import {
 import { draftToYaml, startDraft } from '../app/src/draft';
 import { applyExample, countOf, EXAMPLES } from '../app/src/examples';
 import { addressToAdd, siteAddress } from '../app/src/github';
+import { entriesOf, type Shelf, shelvesFor } from '../app/src/library';
 import { describeList, loadList, readDraft, readLegend } from '../app/src/list';
 import { suggestThemes } from '../app/src/suggest';
 import {
@@ -496,24 +497,86 @@ describe('suggestions', () => {
 		expect(first('Data Science for Beginners', 37)).toBe('trail');
 		expect(first('Awesome List Tools', 60)).toBe('toolbox');
 		expect(first('Awesome Colors', 60)).toBe('swatch');
+		expect(first('Awesome Newsletters', 373)).toBe('chat');
+		expect(first('Awesome Tools', 1339)).toBe('search');
 		expect(first('My links', 6)).toBe('profile');
-		expect(first('Podcasts for tool makers', 400)).toBe('newspaper');
+		expect(first('Books for tool makers', 400)).toBe('newspaper');
+		expect(first('Awesome Game Engines', 98)).toBe('arcade');
+		expect(first('Awesome Linux Ricing', 98)).toBe('terminal');
+		expect(first('Awesome Postman Alternatives', 53)).toBe('table');
 		// Part of a word is not the word
 		expect(first('Stools and bookshelves', 200)).toBe('table');
 	});
 
+	it('should not mistake one subject for another', () => {
+		for (const [about, theme] of [
+			['Deep Learning Resources', 'trail'],
+			['Community Detection', 'chat'],
+			['Indie Hackers', 'terminal'],
+			['Computer-Science Opportunities', 'elements'],
+			['Software Design', 'swiss'],
+		] as const) {
+			expect(suggest(about, 90).map((found) => found.theme)).not.toContain(
+				theme,
+			);
+		}
+	});
+
+	it('should look at what the links are', () => {
+		const facts = { title: 'Things', description: '', links: 200 };
+		const sections = many(9);
+		const names = (more: { described?: number; papers?: number }) =>
+			suggestThemes({ ...facts, sections, ...more }).map(({ theme }) => theme);
+		expect(names({ papers: 0.8 })[0]).toBe('table');
+		expect(names({ described: 0.9 })[0]).toBe('columns');
+		expect(names({ described: 0.1 })).not.toContain('columns');
+	});
+
 	it('should say why, with the numbers of the list', () => {
-		const [table, guide] = suggest('Things', 300, many(9));
-		expect(table?.reason).toContain('300 links');
-		expect(guide?.reason).toContain('9 sections');
+		const found = suggest('Things', 300, many(9));
+		const reason = (name: string) =>
+			found.find(({ theme }) => theme === name)?.reason;
+		expect(reason('table')).toContain('300 links');
+		expect(reason('guide')).toContain('9 sections');
 	});
 
 	it('should not count the hidden sections', () => {
-		const sections = [...many(7), section('License')];
+		const sections = [...many(6), section('License')];
 		const names = (hidden?: string[]) =>
 			suggest('Things', 90, sections, hidden).map(({ theme }) => theme);
 		expect(names()).toContain('guide');
 		expect(names(['License'])[0]).not.toBe('guide');
+	});
+});
+
+describe('library of themes', () => {
+	const suggestions = [
+		{ theme: 'table', reason: 'It is long' },
+		{ theme: 'arcade', reason: 'It is about games' },
+	];
+	const names = (...[shelf, search]: [Shelf, string?]) =>
+		entriesOf(shelf, suggestions, search).map(({ name }) => name);
+
+	it('should have the suggested themes in order, with the reasons', () => {
+		expect(entriesOf('suggested', suggestions)).toEqual([
+			{ name: 'table', about: 'It is long' },
+			{ name: 'arcade', about: 'It is about games' },
+		]);
+	});
+
+	it('should find themes by use and by words', () => {
+		expect(names('all')).toHaveLength(themes.length);
+		expect(names('learn')).toContain('trail');
+		expect(names('learn')).not.toContain('table');
+		expect(names('all', 'Periodic table')).toEqual(['elements']);
+		expect(names('all', 'nothing like this')).toEqual([]);
+	});
+
+	it('should say how many themes each part has', () => {
+		for (const { shelf, amount } of shelvesFor(suggestions)) {
+			expect(amount).toBe(names(shelf).length);
+			expect(amount).toBeGreaterThan(0);
+		}
 	});
 });
 

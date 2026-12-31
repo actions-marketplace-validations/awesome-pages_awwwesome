@@ -73,7 +73,7 @@ var require_format = __commonJS({
         return format2.apply(null, [fmt].concat(replacements));
       }
       function format2(fmt) {
-        var argIndex = 1, args = [].slice.call(arguments), i = 0, n = fmt.length, result = "", c, escaped = false, arg, tmp, leadingZero = false, precision, nextArg = function() {
+        var argIndex = 1, args = [].slice.call(arguments), i = 0, n = fmt.length, result2 = "", c, escaped = false, arg, tmp, leadingZero = false, precision, nextArg = function() {
           return args[argIndex++];
         }, slurpNumber = function() {
           var digits = "";
@@ -100,48 +100,48 @@ var require_format = __commonJS({
             precision = slurpNumber();
             switch (c) {
               case "b":
-                result += parseInt(nextArg(), 10).toString(2);
+                result2 += parseInt(nextArg(), 10).toString(2);
                 break;
               case "c":
                 arg = nextArg();
                 if (typeof arg === "string" || arg instanceof String)
-                  result += arg;
+                  result2 += arg;
                 else
-                  result += String.fromCharCode(parseInt(arg, 10));
+                  result2 += String.fromCharCode(parseInt(arg, 10));
                 break;
               case "d":
-                result += parseInt(nextArg(), 10);
+                result2 += parseInt(nextArg(), 10);
                 break;
               case "f":
                 tmp = String(parseFloat(nextArg()).toFixed(precision || 6));
-                result += leadingZero ? tmp : tmp.replace(/^0/, "");
+                result2 += leadingZero ? tmp : tmp.replace(/^0/, "");
                 break;
               case "j":
-                result += JSON.stringify(nextArg());
+                result2 += JSON.stringify(nextArg());
                 break;
               case "o":
-                result += "0" + parseInt(nextArg(), 10).toString(8);
+                result2 += "0" + parseInt(nextArg(), 10).toString(8);
                 break;
               case "s":
-                result += nextArg();
+                result2 += nextArg();
                 break;
               case "x":
-                result += "0x" + parseInt(nextArg(), 10).toString(16);
+                result2 += "0x" + parseInt(nextArg(), 10).toString(16);
                 break;
               case "X":
-                result += "0x" + parseInt(nextArg(), 10).toString(16).toUpperCase();
+                result2 += "0x" + parseInt(nextArg(), 10).toString(16).toUpperCase();
                 break;
               default:
-                result += c;
+                result2 += c;
                 break;
             }
           } else if (c === "%") {
             escaped = true;
           } else {
-            result += c;
+            result2 += c;
           }
         }
-        return result;
+        return result2;
       }
     })();
   }
@@ -4171,12 +4171,12 @@ var require_util_map_includes = __commonJS({
   "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-map-includes.js"(exports) {
     "use strict";
     var identity = require_identity();
-    function mapIncludes(ctx, items, search3) {
+    function mapIncludes(ctx, items, search4) {
       const { uniqueKeys } = ctx.options;
       if (uniqueKeys === false)
         return false;
       const isEqual = typeof uniqueKeys === "function" ? uniqueKeys : (a, b) => a === b || identity.isScalar(a) && identity.isScalar(b) && a.value === b.value;
-      return items.some((pair) => isEqual(pair.key, search3));
+      return items.some((pair) => isEqual(pair.key, search4));
     }
     exports.mapIncludes = mapIncludes;
   }
@@ -7468,7 +7468,7 @@ var require_public_api = __commonJS({
       }
       return doc;
     }
-    function parse3(src, reviver, options) {
+    function parse4(src, reviver, options) {
       let _reviver = void 0;
       if (typeof reviver === "function") {
         _reviver = reviver;
@@ -7509,7 +7509,7 @@ var require_public_api = __commonJS({
         return value2.toString(options);
       return new Document.Document(value2, _replacer, options).toString(options);
     }
-    exports.parse = parse3;
+    exports.parse = parse4;
     exports.parseAllDocuments = parseAllDocuments;
     exports.parseDocument = parseDocument;
     exports.stringify = stringify4;
@@ -8094,7 +8094,7 @@ import { PassThrough } from "stream";
 import { sep, extname, resolve as resolve$1, dirname as dirname$1 } from "path";
 import { statSync, readFileSync as readFileSync$1, realpathSync, stat, readFile as readFile$1, realpath } from "fs";
 import { createRequire } from "module";
-import { createHash, createHmac } from "crypto";
+import { createHash as createHash3, createHmac } from "crypto";
 function getType(code4) {
   return code4 >= 128 ? TYPES[code4] : ASCII_TYPES[code4];
 }
@@ -8135,8 +8135,8 @@ function isIterator(val) {
 function promisify(fn) {
   return function(...args) {
     return new Promise((resolve2, reject2) => {
-      fn(...args, (err, result) => {
-        err ? reject2(err) : resolve2(result);
+      fn(...args, (err, result2) => {
+        err ? reject2(err) : resolve2(result2);
       });
     });
   };
@@ -8404,8 +8404,8 @@ function __awaiter(thisArg, _arguments, P, generator) {
         reject2(e);
       }
     }
-    function step(result) {
-      result.done ? resolve2(result.value) : adopt(result.value).then(fulfilled, rejected);
+    function step(result2) {
+      result2.done ? resolve2(result2.value) : adopt(result2.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -9418,13 +9418,13 @@ function* filter(include, arr, property, expected) {
   arr = toArray(arr);
   this.context.memoryLimit.use(arr.length);
   const token = new Tokenizer(stringify3(property)).readScopeValue();
-  const result = [];
+  const result2 = [];
   for (const item of arr) {
     const value2 = yield evalToken(token, this.context.spawn(item));
     if ((yield matches.call(this, value2, expected)) === include)
-      result.push(item);
+      result2.push(item);
   }
-  return result;
+  return result2;
 }
 function* filter_exp(include, arr, itemName, exp) {
   const filtered = [];
@@ -9480,7 +9480,7 @@ function* group_by_exp(arr, itemName, exp) {
   }
   return [...map4.entries()].map(([name, items]) => ({ name, items }));
 }
-function* search2(arr, property, expected) {
+function* search3(arr, property, expected) {
   const token = new Tokenizer(stringify3(property)).readScopeValue();
   const array = toArray(arr);
   for (let index2 = 0; index2 < array.length; index2++) {
@@ -9501,28 +9501,28 @@ function* search_exp(arr, itemName, exp) {
   }
 }
 function* has(arr, property, expected) {
-  const result = yield* search2.call(this, arr, property, expected);
-  return !!result;
+  const result2 = yield* search3.call(this, arr, property, expected);
+  return !!result2;
 }
 function* has_exp(arr, itemName, exp) {
-  const result = yield* search_exp.call(this, arr, itemName, exp);
-  return !!result;
+  const result2 = yield* search_exp.call(this, arr, itemName, exp);
+  return !!result2;
 }
 function* find_index(arr, property, expected) {
-  const result = yield* search2.call(this, arr, property, expected);
-  return result ? result[0] : void 0;
+  const result2 = yield* search3.call(this, arr, property, expected);
+  return result2 ? result2[0] : void 0;
 }
 function* find_index_exp(arr, itemName, exp) {
-  const result = yield* search_exp.call(this, arr, itemName, exp);
-  return result ? result[0] : void 0;
+  const result2 = yield* search_exp.call(this, arr, itemName, exp);
+  return result2 ? result2[0] : void 0;
 }
 function* find2(arr, property, expected) {
-  const result = yield* search2.call(this, arr, property, expected);
-  return result ? result[1] : void 0;
+  const result2 = yield* search3.call(this, arr, property, expected);
+  return result2 ? result2[1] : void 0;
 }
 function* find_exp(arr, itemName, exp) {
-  const result = yield* search_exp.call(this, arr, itemName, exp);
-  return result ? result[1] : void 0;
+  const result2 = yield* search_exp.call(this, arr, itemName, exp);
+  return result2 ? result2[1] : void 0;
 }
 function* uniq(arr, property) {
   var _a;
@@ -9855,7 +9855,7 @@ function isBase64(str) {
   return str.length % 4 !== 1 && /^[A-Za-z0-9+/]*$/.test(str);
 }
 function sha256(str) {
-  return createHash("sha256").update(str, "utf8").digest("hex");
+  return createHash3("sha256").update(str, "utf8").digest("hex");
 }
 function hmacSha256(str, key2) {
   return createHmac("sha256", key2).update(str, "utf8").digest("hex");
@@ -10684,9 +10684,9 @@ var init_liquid_node = __esm({
       }
     };
     FilteredValueToken = class extends Token {
-      constructor(initial, filters2, input, begin, end, file) {
+      constructor(initial2, filters2, input, begin, end, file) {
         super(TokenKind.FilteredValue, input, begin, end, file);
-        this.initial = initial;
+        this.initial = initial2;
         this.filters = filters2;
         this.input = input;
         this.begin = begin;
@@ -10778,10 +10778,10 @@ var init_liquid_node = __esm({
           return evalToken(this.postfix[0], ctx, lenient);
         const operands = [];
         for (let i = 0; i < this.postfix.length; i++) {
-          const result = this.step(this.postfix[i], operands, ctx, lenient);
-          if (isPromise(result) || isIterator(result))
-            return this.resume(result, operands, i + 1, ctx, lenient);
-          operands.push(result);
+          const result2 = this.step(this.postfix[i], operands, ctx, lenient);
+          if (isPromise(result2) || isIterator(result2))
+            return this.resume(result2, operands, i + 1, ctx, lenient);
+          operands.push(result2);
         }
         return operands[0];
       }
@@ -11093,10 +11093,10 @@ var init_liquid_node = __esm({
       }
       readFilteredValue() {
         const begin = this.p;
-        const initial = this.readExpression();
-        this.assert(initial.valid(), `invalid value expression: ${this.snapshot()}`);
+        const initial2 = this.readExpression();
+        this.assert(initial2.valid(), `invalid value expression: ${this.snapshot()}`);
         const filters2 = this.readFilters();
-        return new FilteredValueToken(initial, filters2, this.input, begin, this.p, this.file);
+        return new FilteredValueToken(initial2, filters2, this.input, begin, this.p, this.file);
       }
       readFilters() {
         const filters2 = [];
@@ -11419,12 +11419,12 @@ var init_liquid_node = __esm({
           return new RangeToken(this.input, begin, this.p, lhs, rhs, this.file);
         }
         if (this.groupedExpressions) {
-          const initial = new Expression([lhs, ...this.readExpressionTokens()]);
-          this.assert(initial.valid(), () => `invalid value expression: ${this.snapshot()}`);
+          const initial2 = new Expression([lhs, ...this.readExpressionTokens()]);
+          this.assert(initial2.valid(), () => `invalid value expression: ${this.snapshot()}`);
           const filters2 = this.readFilters();
           this.skipBlank();
           this.assert(this.read() === ")", "unbalanced parentheses");
-          return new FilteredValueToken(initial, filters2, this.input, begin, this.p, this.file);
+          return new FilteredValueToken(initial2, filters2, this.input, begin, this.p, this.file);
         }
         throw this.error("invalid range syntax");
       }
@@ -13447,14 +13447,14 @@ function visitParents(tree, test, visitor, reverse2) {
     }
     return visit2;
     function visit2() {
-      let result = empty;
+      let result2 = empty;
       let subresult;
       let offset2;
       let grandparents;
       if (!test || is2(node2, index2, parents[parents.length - 1] || void 0)) {
-        result = toResult(visitor(node2, parents));
-        if (result[0] === EXIT) {
-          return result;
+        result2 = toResult(visitor(node2, parents));
+        if (result2[0] === EXIT) {
+          return result2;
         }
       }
       if ("children" in node2 && node2.children) {
@@ -13462,7 +13462,7 @@ function visitParents(tree, test, visitor, reverse2) {
           /** @type {UnistParent} */
           node2
         );
-        if (nodeAsParent.children && result[0] !== SKIP) {
+        if (nodeAsParent.children && result2[0] !== SKIP) {
           offset2 = (reverse2 ? nodeAsParent.children.length : -1) + step;
           grandparents = parents.concat(nodeAsParent);
           while (offset2 > -1 && offset2 < nodeAsParent.children.length) {
@@ -13475,7 +13475,7 @@ function visitParents(tree, test, visitor, reverse2) {
           }
         }
       }
-      return result;
+      return result2;
     }
   }
 }
@@ -15570,7 +15570,7 @@ function serializeAttribute(state, key2, value2) {
   const x = state.settings.allowParseErrors && state.schema.space === "html" ? 0 : 1;
   const y = state.settings.allowDangerousCharacters ? 0 : 1;
   let quote = state.quote;
-  let result;
+  let result2;
   if (info.overloadedBoolean && (value2 === info.attribute || value2 === "")) {
     value2 = true;
   } else if ((info.boolean || info.overloadedBoolean) && (typeof value2 !== "string" || value2 === info.attribute || value2 === "")) {
@@ -15592,7 +15592,7 @@ function serializeAttribute(state, key2, value2) {
   }) : String(value2);
   if (state.settings.collapseEmptyAttributes && !value2) return name;
   if (state.settings.preferUnquoted) {
-    result = stringifyEntities(
+    result2 = stringifyEntities(
       value2,
       Object.assign({}, state.settings.characterReferences, {
         attribute: true,
@@ -15600,11 +15600,11 @@ function serializeAttribute(state, key2, value2) {
       })
     );
   }
-  if (result !== value2) {
+  if (result2 !== value2) {
     if (state.settings.quoteSmart && ccount(value2, quote) > ccount(value2, state.alternative)) {
       quote = state.alternative;
     }
-    result = quote + stringifyEntities(
+    result2 = quote + stringifyEntities(
       value2,
       Object.assign({}, state.settings.characterReferences, {
         // Always encode without parse errors in non-HTML.
@@ -15613,7 +15613,7 @@ function serializeAttribute(state, key2, value2) {
       })
     ) + quote;
   }
-  return name + (result ? "=" + result : result);
+  return name + (result2 ? "=" + result2 : result2);
 }
 
 // ../parser/node_modules/.pnpm/hast-util-to-html@9.0.5/node_modules/hast-util-to-html/lib/handle/text.js
@@ -15712,21 +15712,21 @@ function all(parent) {
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/blockquote.js
 function blockquote(state, node2) {
-  const result = {
+  const result2 = {
     type: "element",
     tagName: "blockquote",
     properties: {},
     children: state.wrap(state.all(node2), true)
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/break.js
 function hardBreak(state, node2) {
-  const result = { type: "element", tagName: "br", properties: {}, children: [] };
-  state.patch(node2, result);
-  return [state.applyData(node2, result), { type: "text", value: "\n" }];
+  const result2 = { type: "element", tagName: "br", properties: {}, children: [] };
+  state.patch(node2, result2);
+  return [state.applyData(node2, result2), { type: "text", value: "\n" }];
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/code.js
@@ -15736,44 +15736,44 @@ function code(state, node2) {
   if (node2.lang) {
     properties.className = ["language-" + node2.lang];
   }
-  let result = {
+  let result2 = {
     type: "element",
     tagName: "code",
     properties,
     children: [{ type: "text", value: value2 }]
   };
   if (node2.meta) {
-    result.data = { meta: node2.meta };
+    result2.data = { meta: node2.meta };
   }
-  state.patch(node2, result);
-  result = state.applyData(node2, result);
-  result = { type: "element", tagName: "pre", properties: {}, children: [result] };
-  state.patch(node2, result);
-  return result;
+  state.patch(node2, result2);
+  result2 = state.applyData(node2, result2);
+  result2 = { type: "element", tagName: "pre", properties: {}, children: [result2] };
+  state.patch(node2, result2);
+  return result2;
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/delete.js
 function strikethrough(state, node2) {
-  const result = {
+  const result2 = {
     type: "element",
     tagName: "del",
     properties: {},
     children: state.all(node2)
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/emphasis.js
 function emphasis(state, node2) {
-  const result = {
+  const result2 = {
     type: "element",
     tagName: "em",
     properties: {},
     children: state.all(node2)
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/micromark-util-character@2.1.1/node_modules/micromark-util-character/index.js
@@ -15810,7 +15810,7 @@ function regexCheck(regex) {
 
 // ../parser/node_modules/.pnpm/micromark-util-sanitize-uri@2.0.1/node_modules/micromark-util-sanitize-uri/index.js
 function normalizeUri(value2) {
-  const result = [];
+  const result2 = [];
   let index2 = -1;
   let start = 0;
   let skip = 0;
@@ -15835,7 +15835,7 @@ function normalizeUri(value2) {
       replace3 = String.fromCharCode(code4);
     }
     if (replace3) {
-      result.push(value2.slice(start, index2), encodeURIComponent(replace3));
+      result2.push(value2.slice(start, index2), encodeURIComponent(replace3));
       start = index2 + skip + 1;
       replace3 = "";
     }
@@ -15844,7 +15844,7 @@ function normalizeUri(value2) {
       skip = 0;
     }
   }
-  return result.join("") + value2.slice(start);
+  return result2.join("") + value2.slice(start);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/footnote-reference.js
@@ -15888,22 +15888,22 @@ function footnoteReference(state, node2) {
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/heading.js
 function heading(state, node2) {
-  const result = {
+  const result2 = {
     type: "element",
     tagName: "h" + node2.depth,
     properties: {},
     children: state.all(node2)
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/html.js
 function html5(state, node2) {
   if (state.options.allowDangerousHtml) {
-    const result = { type: "raw", value: node2.value };
-    state.patch(node2, result);
-    return state.applyData(node2, result);
+    const result2 = { type: "raw", value: node2.value };
+    state.patch(node2, result2);
+    return state.applyData(node2, result2);
   }
   return void 0;
 }
@@ -15947,9 +15947,9 @@ function imageReference(state, node2) {
   if (definition3.title !== null && definition3.title !== void 0) {
     properties.title = definition3.title;
   }
-  const result = { type: "element", tagName: "img", properties, children: [] };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  const result2 = { type: "element", tagName: "img", properties, children: [] };
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/image.js
@@ -15961,23 +15961,23 @@ function image(state, node2) {
   if (node2.title !== null && node2.title !== void 0) {
     properties.title = node2.title;
   }
-  const result = { type: "element", tagName: "img", properties, children: [] };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  const result2 = { type: "element", tagName: "img", properties, children: [] };
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/inline-code.js
 function inlineCode(state, node2) {
   const text8 = { type: "text", value: node2.value.replace(/\r?\n|\r/g, " ") };
   state.patch(node2, text8);
-  const result = {
+  const result2 = {
     type: "element",
     tagName: "code",
     properties: {},
     children: [text8]
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/link-reference.js
@@ -15991,14 +15991,14 @@ function linkReference(state, node2) {
   if (definition3.title !== null && definition3.title !== void 0) {
     properties.title = definition3.title;
   }
-  const result = {
+  const result2 = {
     type: "element",
     tagName: "a",
     properties,
     children: state.all(node2)
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/link.js
@@ -16007,14 +16007,14 @@ function link(state, node2) {
   if (node2.title !== null && node2.title !== void 0) {
     properties.title = node2.title;
   }
-  const result = {
+  const result2 = {
     type: "element",
     tagName: "a",
     properties,
     children: state.all(node2)
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/list-item.js
@@ -16059,9 +16059,9 @@ function listItem(state, node2, parent) {
   if (tail && (loose || tail.type !== "element" || tail.tagName !== "p")) {
     children.push({ type: "text", value: "\n" });
   }
-  const result = { type: "element", tagName: "li", properties, children };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  const result2 = { type: "element", tagName: "li", properties, children };
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 function listLoose(node2) {
   let loose = false;
@@ -16076,8 +16076,8 @@ function listLoose(node2) {
   return loose;
 }
 function listItemLoose(node2) {
-  const spread = node2.spread;
-  return spread === null || spread === void 0 ? node2.children.length > 1 : spread;
+  const spread2 = node2.spread;
+  return spread2 === null || spread2 === void 0 ? node2.children.length > 1 : spread2;
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/list.js
@@ -16095,45 +16095,45 @@ function list(state, node2) {
       break;
     }
   }
-  const result = {
+  const result2 = {
     type: "element",
     tagName: node2.ordered ? "ol" : "ul",
     properties,
     children: state.wrap(results, true)
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/paragraph.js
 function paragraph(state, node2) {
-  const result = {
+  const result2 = {
     type: "element",
     tagName: "p",
     properties: {},
     children: state.all(node2)
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/root.js
 function root2(state, node2) {
-  const result = { type: "root", children: state.wrap(state.all(node2)) };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  const result2 = { type: "root", children: state.wrap(state.all(node2)) };
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/strong.js
 function strong(state, node2) {
-  const result = {
+  const result2 = {
     type: "element",
     tagName: "strong",
     properties: {},
     children: state.all(node2)
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/unist-util-position@5.0.0/node_modules/unist-util-position/lib/index.js
@@ -16187,14 +16187,14 @@ function table(state, node2) {
     if (start && end) body3.position = { start, end };
     tableContent.push(body3);
   }
-  const result = {
+  const result2 = {
     type: "element",
     tagName: "table",
     properties: {},
     children: state.wrap(tableContent, true)
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/table-row.js
@@ -16213,35 +16213,35 @@ function tableRow(state, node2, parent) {
     if (alignValue) {
       properties.align = alignValue;
     }
-    let result2 = { type: "element", tagName, properties, children: [] };
+    let result3 = { type: "element", tagName, properties, children: [] };
     if (cell) {
-      result2.children = state.all(cell);
-      state.patch(cell, result2);
-      result2 = state.applyData(cell, result2);
+      result3.children = state.all(cell);
+      state.patch(cell, result3);
+      result3 = state.applyData(cell, result3);
     }
-    cells2.push(result2);
+    cells2.push(result3);
   }
-  const result = {
+  const result2 = {
     type: "element",
     tagName: "tr",
     properties: {},
     children: state.wrap(cells2, true)
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/table-cell.js
 function tableCell(state, node2) {
-  const result = {
+  const result2 = {
     type: "element",
     tagName: "td",
     // Assume body cell.
     properties: {},
     children: state.all(node2)
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/trim-lines@3.0.1/node_modules/trim-lines/index.js
@@ -16249,8 +16249,8 @@ var tab = 9;
 var space = 32;
 function trimLines(value2) {
   const source = String(value2);
-  const search3 = /\r?\n|\r/g;
-  let match = search3.exec(source);
+  const search4 = /\r?\n|\r/g;
+  let match = search4.exec(source);
   let last2 = 0;
   const lines = [];
   while (match) {
@@ -16259,7 +16259,7 @@ function trimLines(value2) {
       match[0]
     );
     last2 = match.index + match[0].length;
-    match = search3.exec(source);
+    match = search4.exec(source);
   }
   lines.push(trimLine(source.slice(last2), last2 > 0, false));
   return lines.join("");
@@ -16286,21 +16286,21 @@ function trimLine(value2, start, end) {
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/text.js
 function text2(state, node2) {
-  const result = { type: "text", value: trimLines(String(node2.value)) };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  const result2 = { type: "text", value: trimLines(String(node2.value)) };
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/thematic-break.js
 function thematicBreak(state, node2) {
-  const result = {
+  const result2 = {
     type: "element",
     tagName: "hr",
     properties: {},
     children: []
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/handlers/index.js
@@ -16483,13 +16483,13 @@ var serializer = (strict, json2, $, _) => {
       }
       case ARRAY: {
         if (type) {
-          let spread = value2;
+          let spread2 = value2;
           if (type === "DataView") {
-            spread = new Uint8Array(value2.buffer);
+            spread2 = new Uint8Array(value2.buffer);
           } else if (type === "ArrayBuffer") {
-            spread = new Uint8Array(value2);
+            spread2 = new Uint8Array(value2);
           }
-          return as([type, [...spread]], value2);
+          return as([type, [...spread2]], value2);
         }
         const arr = [];
         const index2 = as([TYPE, arr], value2);
@@ -16561,16 +16561,16 @@ var esm_default = typeof structuredClone === "function" ? (
 
 // ../parser/node_modules/.pnpm/mdast-util-to-hast@13.2.0/node_modules/mdast-util-to-hast/lib/footer.js
 function defaultFootnoteBackContent(_, rereferenceIndex) {
-  const result = [{ type: "text", value: "\u21A9" }];
+  const result2 = [{ type: "text", value: "\u21A9" }];
   if (rereferenceIndex > 1) {
-    result.push({
+    result2.push({
       type: "element",
       tagName: "sup",
       properties: {},
       children: [{ type: "text", value: String(rereferenceIndex) }]
     });
   }
-  return result;
+  return result2;
 }
 function defaultFootnoteBackLabel(referenceIndex, rereferenceIndex) {
   return "Back to reference " + (referenceIndex + 1) + (rereferenceIndex > 1 ? "-" + rereferenceIndex : "");
@@ -16710,9 +16710,9 @@ function createState(tree, options) {
     if (state.options.passThrough && state.options.passThrough.includes(type)) {
       if ("children" in node2) {
         const { children, ...shallow } = node2;
-        const result = esm_default(shallow);
-        result.children = state.all(node2);
-        return result;
+        const result2 = esm_default(shallow);
+        result2.children = state.all(node2);
+        return result2;
       }
       return esm_default(node2);
     }
@@ -16725,23 +16725,23 @@ function createState(tree, options) {
       const nodes = parent.children;
       let index2 = -1;
       while (++index2 < nodes.length) {
-        const result = state.one(nodes[index2], parent);
-        if (result) {
+        const result2 = state.one(nodes[index2], parent);
+        if (result2) {
           if (index2 && nodes[index2 - 1].type === "break") {
-            if (!Array.isArray(result) && result.type === "text") {
-              result.value = trimMarkdownSpaceStart(result.value);
+            if (!Array.isArray(result2) && result2.type === "text") {
+              result2.value = trimMarkdownSpaceStart(result2.value);
             }
-            if (!Array.isArray(result) && result.type === "element") {
-              const head2 = result.children[0];
+            if (!Array.isArray(result2) && result2.type === "element") {
+              const head2 = result2.children[0];
               if (head2 && head2.type === "text") {
                 head2.value = trimMarkdownSpaceStart(head2.value);
               }
             }
           }
-          if (Array.isArray(result)) {
-            values.push(...result);
+          if (Array.isArray(result2)) {
+            values.push(...result2);
           } else {
-            values.push(result);
+            values.push(result2);
           }
         }
       }
@@ -16753,53 +16753,53 @@ function patch(from, to) {
   if (from.position) to.position = position(from);
 }
 function applyData(from, to) {
-  let result = to;
+  let result2 = to;
   if (from && from.data) {
     const hName = from.data.hName;
     const hChildren = from.data.hChildren;
     const hProperties = from.data.hProperties;
     if (typeof hName === "string") {
-      if (result.type === "element") {
-        result.tagName = hName;
+      if (result2.type === "element") {
+        result2.tagName = hName;
       } else {
-        const children = "children" in result ? result.children : [result];
-        result = { type: "element", tagName: hName, properties: {}, children };
+        const children = "children" in result2 ? result2.children : [result2];
+        result2 = { type: "element", tagName: hName, properties: {}, children };
       }
     }
-    if (result.type === "element" && hProperties) {
-      Object.assign(result.properties, esm_default(hProperties));
+    if (result2.type === "element" && hProperties) {
+      Object.assign(result2.properties, esm_default(hProperties));
     }
-    if ("children" in result && result.children && hChildren !== null && hChildren !== void 0) {
-      result.children = hChildren;
+    if ("children" in result2 && result2.children && hChildren !== null && hChildren !== void 0) {
+      result2.children = hChildren;
     }
   }
-  return result;
+  return result2;
 }
 function defaultUnknownHandler(state, node2) {
   const data2 = node2.data || {};
-  const result = "value" in node2 && !(own4.call(data2, "hProperties") || own4.call(data2, "hChildren")) ? { type: "text", value: node2.value } : {
+  const result2 = "value" in node2 && !(own4.call(data2, "hProperties") || own4.call(data2, "hChildren")) ? { type: "text", value: node2.value } : {
     type: "element",
     tagName: "div",
     properties: {},
     children: state.all(node2)
   };
-  state.patch(node2, result);
-  return state.applyData(node2, result);
+  state.patch(node2, result2);
+  return state.applyData(node2, result2);
 }
 function wrap(nodes, loose) {
-  const result = [];
+  const result2 = [];
   let index2 = -1;
   if (loose) {
-    result.push({ type: "text", value: "\n" });
+    result2.push({ type: "text", value: "\n" });
   }
   while (++index2 < nodes.length) {
-    if (index2) result.push({ type: "text", value: "\n" });
-    result.push(nodes[index2]);
+    if (index2) result2.push({ type: "text", value: "\n" });
+    result2.push(nodes[index2]);
   }
   if (loose && nodes.length > 0) {
-    result.push({ type: "text", value: "\n" });
+    result2.push({ type: "text", value: "\n" });
   }
-  return result;
+  return result2;
 }
 function trimMarkdownSpaceStart(value2) {
   let index2 = 0;
@@ -16816,12 +16816,12 @@ function toHast(tree, options) {
   const state = createState(tree, options);
   const node2 = state.one(tree, void 0);
   const foot = footer(state);
-  const result = Array.isArray(node2) ? { type: "root", children: node2 } : node2 || { type: "root", children: [] };
+  const result2 = Array.isArray(node2) ? { type: "root", children: node2 } : node2 || { type: "root", children: [] };
   if (foot) {
-    ok2("children" in result);
-    result.children.push({ type: "text", value: "\n" }, foot);
+    ok2("children" in result2);
+    result2.children.push({ type: "text", value: "\n" }, foot);
   }
-  return result;
+  return result2;
 }
 
 // ../parser/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/external.js
@@ -17437,9 +17437,9 @@ var ParseInputLazyPath = class {
     return this._cachedPath;
   }
 };
-var handleResult = (ctx, result) => {
-  if (isValid(result)) {
-    return { success: true, data: result.value };
+var handleResult = (ctx, result2) => {
+  if (isValid(result2)) {
+    return { success: true, data: result2.value };
   } else {
     if (!ctx.common.issues.length) {
       throw new Error("Validation failed but no issues detected.");
@@ -17510,21 +17510,21 @@ var ZodType = class {
     };
   }
   _parseSync(input) {
-    const result = this._parse(input);
-    if (isAsync(result)) {
+    const result2 = this._parse(input);
+    if (isAsync(result2)) {
       throw new Error("Synchronous parse encountered promise.");
     }
-    return result;
+    return result2;
   }
   _parseAsync(input) {
-    const result = this._parse(input);
-    return Promise.resolve(result);
+    const result2 = this._parse(input);
+    return Promise.resolve(result2);
   }
   parse(data2, params) {
-    const result = this.safeParse(data2, params);
-    if (result.success)
-      return result.data;
-    throw result.error;
+    const result2 = this.safeParse(data2, params);
+    if (result2.success)
+      return result2.data;
+    throw result2.error;
   }
   safeParse(data2, params) {
     const ctx = {
@@ -17539,8 +17539,8 @@ var ZodType = class {
       data: data2,
       parsedType: getParsedType(data2)
     };
-    const result = this._parseSync({ data: data2, path: ctx.path, parent: ctx });
-    return handleResult(ctx, result);
+    const result2 = this._parseSync({ data: data2, path: ctx.path, parent: ctx });
+    return handleResult(ctx, result2);
   }
   "~validate"(data2) {
     const ctx = {
@@ -17556,9 +17556,9 @@ var ZodType = class {
     };
     if (!this["~standard"].async) {
       try {
-        const result = this._parseSync({ data: data2, path: [], parent: ctx });
-        return isValid(result) ? {
-          value: result.value
+        const result2 = this._parseSync({ data: data2, path: [], parent: ctx });
+        return isValid(result2) ? {
+          value: result2.value
         } : {
           issues: ctx.common.issues
         };
@@ -17572,17 +17572,17 @@ var ZodType = class {
         };
       }
     }
-    return this._parseAsync({ data: data2, path: [], parent: ctx }).then((result) => isValid(result) ? {
-      value: result.value
+    return this._parseAsync({ data: data2, path: [], parent: ctx }).then((result2) => isValid(result2) ? {
+      value: result2.value
     } : {
       issues: ctx.common.issues
     });
   }
   async parseAsync(data2, params) {
-    const result = await this.safeParseAsync(data2, params);
-    if (result.success)
-      return result.data;
-    throw result.error;
+    const result2 = await this.safeParseAsync(data2, params);
+    if (result2.success)
+      return result2.data;
+    throw result2.error;
   }
   async safeParseAsync(data2, params) {
     const ctx = {
@@ -17598,8 +17598,8 @@ var ZodType = class {
       parsedType: getParsedType(data2)
     };
     const maybeAsyncResult = this._parse({ data: data2, path: ctx.path, parent: ctx });
-    const result = await (isAsync(maybeAsyncResult) ? maybeAsyncResult : Promise.resolve(maybeAsyncResult));
-    return handleResult(ctx, result);
+    const result2 = await (isAsync(maybeAsyncResult) ? maybeAsyncResult : Promise.resolve(maybeAsyncResult));
+    return handleResult(ctx, result2);
   }
   refine(check2, message2) {
     const getIssueProperties = (val) => {
@@ -17612,13 +17612,13 @@ var ZodType = class {
       }
     };
     return this._refinement((val, ctx) => {
-      const result = check2(val);
+      const result2 = check2(val);
       const setError = () => ctx.addIssue({
         code: ZodIssueCode.custom,
         ...getIssueProperties(val)
       });
-      if (typeof Promise !== "undefined" && result instanceof Promise) {
-        return result.then((data2) => {
+      if (typeof Promise !== "undefined" && result2 instanceof Promise) {
+        return result2.then((data2) => {
           if (!data2) {
             setError();
             return false;
@@ -17627,7 +17627,7 @@ var ZodType = class {
           }
         });
       }
-      if (!result) {
+      if (!result2) {
         setError();
         return false;
       } else {
@@ -19122,14 +19122,14 @@ var ZodArray = class _ZodArray extends ZodType {
     if (ctx.common.async) {
       return Promise.all([...ctx.data].map((item, i) => {
         return def.type._parseAsync(new ParseInputLazyPath(ctx, item, ctx.path, i));
-      })).then((result2) => {
-        return ParseStatus.mergeArray(status, result2);
+      })).then((result3) => {
+        return ParseStatus.mergeArray(status, result3);
       });
     }
-    const result = [...ctx.data].map((item, i) => {
+    const result2 = [...ctx.data].map((item, i) => {
       return def.type._parseSync(new ParseInputLazyPath(ctx, item, ctx.path, i));
     });
-    return ParseStatus.mergeArray(status, result);
+    return ParseStatus.mergeArray(status, result2);
   }
   get element() {
     return this._def.type;
@@ -19535,18 +19535,18 @@ var ZodUnion = class extends ZodType {
     const { ctx } = this._processInputParams(input);
     const options = this._def.options;
     function handleResults(results) {
-      for (const result of results) {
-        if (result.result.status === "valid") {
-          return result.result;
+      for (const result2 of results) {
+        if (result2.result.status === "valid") {
+          return result2.result;
         }
       }
-      for (const result of results) {
-        if (result.result.status === "dirty") {
-          ctx.common.issues.push(...result.ctx.common.issues);
-          return result.result;
+      for (const result2 of results) {
+        if (result2.result.status === "dirty") {
+          ctx.common.issues.push(...result2.ctx.common.issues);
+          return result2.result;
         }
       }
-      const unionErrors = results.map((result) => new ZodError(result.ctx.common.issues));
+      const unionErrors = results.map((result2) => new ZodError(result2.ctx.common.issues));
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_union,
         unionErrors
@@ -19584,15 +19584,15 @@ var ZodUnion = class extends ZodType {
           },
           parent: null
         };
-        const result = option2._parseSync({
+        const result2 = option2._parseSync({
           data: ctx.data,
           path: ctx.path,
           parent: childCtx
         });
-        if (result.status === "valid") {
-          return result;
-        } else if (result.status === "dirty" && !dirty) {
-          dirty = { result, ctx: childCtx };
+        if (result2.status === "valid") {
+          return result2;
+        } else if (result2.status === "dirty" && !dirty) {
+          dirty = { result: result2, ctx: childCtx };
         }
         if (childCtx.common.issues.length) {
           issues.push(childCtx.common.issues);
@@ -20137,9 +20137,9 @@ var ZodFunction = class _ZodFunction extends ZodType {
           error.addIssue(makeArgsIssue(args, e));
           throw error;
         });
-        const result = await Reflect.apply(fn, this, parsedArgs);
-        const parsedReturns = await me._def.returns._def.type.parseAsync(result, params).catch((e) => {
-          error.addIssue(makeReturnsIssue(result, e));
+        const result2 = await Reflect.apply(fn, this, parsedArgs);
+        const parsedReturns = await me._def.returns._def.type.parseAsync(result2, params).catch((e) => {
+          error.addIssue(makeReturnsIssue(result2, e));
           throw error;
         });
         return parsedReturns;
@@ -20151,10 +20151,10 @@ var ZodFunction = class _ZodFunction extends ZodType {
         if (!parsedArgs.success) {
           throw new ZodError([makeArgsIssue(args, parsedArgs.error)]);
         }
-        const result = Reflect.apply(fn, this, parsedArgs.data);
-        const parsedReturns = me._def.returns.safeParse(result, params);
+        const result2 = Reflect.apply(fn, this, parsedArgs.data);
+        const parsedReturns = me._def.returns.safeParse(result2, params);
         if (!parsedReturns.success) {
-          throw new ZodError([makeReturnsIssue(result, parsedReturns.error)]);
+          throw new ZodError([makeReturnsIssue(result2, parsedReturns.error)]);
         }
         return parsedReturns.data;
       });
@@ -20406,43 +20406,43 @@ var ZodEffects = class extends ZodType {
         return Promise.resolve(processed).then(async (processed2) => {
           if (status.value === "aborted")
             return INVALID;
-          const result = await this._def.schema._parseAsync({
+          const result2 = await this._def.schema._parseAsync({
             data: processed2,
             path: ctx.path,
             parent: ctx
           });
-          if (result.status === "aborted")
+          if (result2.status === "aborted")
             return INVALID;
-          if (result.status === "dirty")
-            return DIRTY(result.value);
+          if (result2.status === "dirty")
+            return DIRTY(result2.value);
           if (status.value === "dirty")
-            return DIRTY(result.value);
-          return result;
+            return DIRTY(result2.value);
+          return result2;
         });
       } else {
         if (status.value === "aborted")
           return INVALID;
-        const result = this._def.schema._parseSync({
+        const result2 = this._def.schema._parseSync({
           data: processed,
           path: ctx.path,
           parent: ctx
         });
-        if (result.status === "aborted")
+        if (result2.status === "aborted")
           return INVALID;
-        if (result.status === "dirty")
-          return DIRTY(result.value);
+        if (result2.status === "dirty")
+          return DIRTY(result2.value);
         if (status.value === "dirty")
-          return DIRTY(result.value);
-        return result;
+          return DIRTY(result2.value);
+        return result2;
       }
     }
     if (effect.type === "refinement") {
       const executeRefinement = (acc) => {
-        const result = effect.refinement(acc, checkCtx);
+        const result2 = effect.refinement(acc, checkCtx);
         if (ctx.common.async) {
-          return Promise.resolve(result);
+          return Promise.resolve(result2);
         }
-        if (result instanceof Promise) {
+        if (result2 instanceof Promise) {
           throw new Error("Async refinement encountered during synchronous parse operation. Use .parseAsync instead.");
         }
         return acc;
@@ -20480,18 +20480,18 @@ var ZodEffects = class extends ZodType {
         });
         if (!isValid(base))
           return INVALID;
-        const result = effect.transform(base.value, checkCtx);
-        if (result instanceof Promise) {
+        const result2 = effect.transform(base.value, checkCtx);
+        if (result2 instanceof Promise) {
           throw new Error(`Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.`);
         }
-        return { status: status.value, value: result };
+        return { status: status.value, value: result2 };
       } else {
         return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((base) => {
           if (!isValid(base))
             return INVALID;
-          return Promise.resolve(effect.transform(base.value, checkCtx)).then((result) => ({
+          return Promise.resolve(effect.transform(base.value, checkCtx)).then((result2) => ({
             status: status.value,
-            value: result
+            value: result2
           }));
         });
       }
@@ -20588,18 +20588,18 @@ var ZodCatch = class extends ZodType {
         issues: []
       }
     };
-    const result = this._def.innerType._parse({
+    const result2 = this._def.innerType._parse({
       data: newCtx.data,
       path: newCtx.path,
       parent: {
         ...newCtx
       }
     });
-    if (isAsync(result)) {
-      return result.then((result2) => {
+    if (isAsync(result2)) {
+      return result2.then((result3) => {
         return {
           status: "valid",
-          value: result2.status === "valid" ? result2.value : this._def.catchValue({
+          value: result3.status === "valid" ? result3.value : this._def.catchValue({
             get error() {
               return new ZodError(newCtx.common.issues);
             },
@@ -20610,7 +20610,7 @@ var ZodCatch = class extends ZodType {
     } else {
       return {
         status: "valid",
-        value: result.status === "valid" ? result.value : this._def.catchValue({
+        value: result2.status === "valid" ? result2.value : this._def.catchValue({
           get error() {
             return new ZodError(newCtx.common.issues);
           },
@@ -20724,14 +20724,14 @@ var ZodPipeline = class _ZodPipeline extends ZodType {
 };
 var ZodReadonly = class extends ZodType {
   _parse(input) {
-    const result = this._def.innerType._parse(input);
+    const result2 = this._def.innerType._parse(input);
     const freeze = (data2) => {
       if (isValid(data2)) {
         data2.value = Object.freeze(data2.value);
       }
       return data2;
     };
-    return isAsync(result) ? result.then((data2) => freeze(data2)) : freeze(result);
+    return isAsync(result2) ? result2.then((data2) => freeze(data2)) : freeze(result2);
   }
   unwrap() {
     return this._def.innerType;
@@ -20891,34 +20891,34 @@ var markers = {
   toml: "+"
 };
 function toMatters(options) {
-  const result = [];
+  const result2 = [];
   let index2 = -1;
   const presetsOrMatters = Array.isArray(options) ? options : options ? [options] : ["yaml"];
   while (++index2 < presetsOrMatters.length) {
-    result[index2] = matter(presetsOrMatters[index2]);
+    result2[index2] = matter(presetsOrMatters[index2]);
   }
-  return result;
+  return result2;
 }
 function matter(option2) {
-  let result = option2;
-  if (typeof result === "string") {
-    if (!own5.call(markers, result)) {
-      throw fault("Missing matter definition for `%s`", result);
+  let result2 = option2;
+  if (typeof result2 === "string") {
+    if (!own5.call(markers, result2)) {
+      throw fault("Missing matter definition for `%s`", result2);
     }
-    result = {
-      type: result,
-      marker: markers[result]
+    result2 = {
+      type: result2,
+      marker: markers[result2]
     };
-  } else if (typeof result !== "object") {
-    throw fault("Expected matter to be an object, not `%j`", result);
+  } else if (typeof result2 !== "object") {
+    throw fault("Expected matter to be an object, not `%j`", result2);
   }
-  if (!own5.call(result, "type")) {
-    throw fault("Missing `type` in matter `%j`", result);
+  if (!own5.call(result2, "type")) {
+    throw fault("Missing `type` in matter `%j`", result2);
   }
-  if (!own5.call(result, "fence") && !own5.call(result, "marker")) {
-    throw fault("Missing `marker` or `fence` in matter `%j`", result);
+  if (!own5.call(result2, "fence") && !own5.call(result2, "marker")) {
+    throw fault("Missing `marker` or `fence` in matter `%j`", result2);
   }
-  return result;
+  return result2;
 }
 
 // ../parser/node_modules/.pnpm/micromark-extension-frontmatter@2.0.0/node_modules/micromark-extension-frontmatter/lib/syntax.js
@@ -21283,7 +21283,7 @@ function findAndReplace(tree, list16, options) {
   }
 }
 function toPairs(tupleOrList) {
-  const result = [];
+  const result2 = [];
   if (!Array.isArray(tupleOrList)) {
     throw new TypeError("Expected find and replace tuple or list of tuples");
   }
@@ -21291,9 +21291,9 @@ function toPairs(tupleOrList) {
   let index2 = -1;
   while (++index2 < list16.length) {
     const tuple = list16[index2];
-    result.push([toExpression(tuple[0]), toFunction(tuple[1])]);
+    result2.push([toExpression(tuple[0]), toFunction(tuple[1])]);
   }
-  return result;
+  return result2;
 }
 function toExpression(find3) {
   return typeof find3 === "string" ? new RegExp(escapeStringRegexp(find3), "g") : find3;
@@ -21397,16 +21397,16 @@ function findUrl(_, protocol, domain2, path4, match) {
   }
   const parts = splitUrl(domain2 + path4);
   if (!parts[0]) return false;
-  const result = {
+  const result2 = {
     type: "link",
     title: null,
     url: prefix + protocol + parts[0],
     children: [{ type: "text", value: protocol + parts[0] }]
   };
   if (parts[1]) {
-    return [result, { type: "text", value: parts[1] }];
+    return [result2, { type: "text", value: parts[1] }];
   }
-  return result;
+  return result2;
 }
 function findEmail(_, atext, label, match) {
   if (
@@ -22111,12 +22111,12 @@ function one2(value2, includeImageAlt, includeHtml) {
   return "";
 }
 function all2(values, includeImageAlt, includeHtml) {
-  const result = [];
+  const result2 = [];
   let index2 = -1;
   while (++index2 < values.length) {
-    result[index2] = one2(values[index2], includeImageAlt, includeHtml);
+    result2[index2] = one2(values[index2], includeImageAlt, includeHtml);
   }
-  return result.join("");
+  return result2.join("");
 }
 function node(value2) {
   return Boolean(value2 && typeof value2 === "object");
@@ -25021,24 +25021,24 @@ function gfmTableToMarkdown(options) {
   function handleTableAsData(node2, state, info) {
     const children = node2.children;
     let index2 = -1;
-    const result = [];
+    const result2 = [];
     const subexit = state.enter("table");
     while (++index2 < children.length) {
-      result[index2] = handleTableRowAsData(children[index2], state, info);
+      result2[index2] = handleTableRowAsData(children[index2], state, info);
     }
     subexit();
-    return result;
+    return result2;
   }
   function handleTableRowAsData(node2, state, info) {
     const children = node2.children;
     let index2 = -1;
-    const result = [];
+    const result2 = [];
     const subexit = state.enter("tableRow");
     while (++index2 < children.length) {
-      result[index2] = handleTableCell(children[index2], node2, state, info);
+      result2[index2] = handleTableCell(children[index2], node2, state, info);
     }
     subexit();
-    return result;
+    return result2;
   }
   function inlineCodeWithTable(node2, parent, state) {
     let value2 = handle2.inlineCode(node2, parent, state);
@@ -25542,22 +25542,22 @@ function gfmAtext(code4) {
 }
 function previousUnbalanced(events) {
   let index2 = events.length;
-  let result = false;
+  let result2 = false;
   while (index2--) {
     const token = events[index2][1];
     if ((token.type === "labelLink" || token.type === "labelImage") && !token._balanced) {
-      result = true;
+      result2 = true;
       break;
     }
     if (token._gfmAutolinkLiteralWalkedInto) {
-      result = false;
+      result2 = false;
       break;
     }
   }
-  if (events.length > 0 && !result) {
+  if (events.length > 0 && !result2) {
     events[events.length - 1][1]._gfmAutolinkLiteralWalkedInto = true;
   }
-  return result;
+  return result2;
 }
 
 // ../parser/node_modules/.pnpm/micromark-util-resolve-all@2.0.1/node_modules/micromark-util-resolve-all/index.js
@@ -26362,8 +26362,8 @@ var SpliceBuffer = class {
    * @returns
    *   Splice buffer.
    */
-  constructor(initial) {
-    this.left = initial ? [...initial] : [];
+  constructor(initial2) {
+    this.left = initial2 ? [...initial2] : [];
     this.right = [];
   }
   /**
@@ -29711,14 +29711,14 @@ var flow = {
 };
 function initializeFlow(effects) {
   const self2 = this;
-  const initial = effects.attempt(
+  const initial2 = effects.attempt(
     // Try to parse a blank line.
     blankLine,
     atBlankEnding,
     // Try to parse initial flow (essentially, only code).
     effects.attempt(this.parser.constructs.flowInitial, afterConstruct, factorySpace(effects, effects.attempt(this.parser.constructs.flow, afterConstruct, effects.attempt(content, afterConstruct)), "linePrefix"))
   );
-  return initial;
+  return initial2;
   function atBlankEnding(code4) {
     if (code4 === null) {
       effects.consume(code4);
@@ -29728,7 +29728,7 @@ function initializeFlow(effects) {
     effects.consume(code4);
     effects.exit("lineEndingBlank");
     self2.currentConstruct = void 0;
-    return initial;
+    return initial2;
   }
   function afterConstruct(code4) {
     if (code4 === null) {
@@ -29739,7 +29739,7 @@ function initializeFlow(effects) {
     effects.consume(code4);
     effects.exit("lineEnding");
     self2.currentConstruct = void 0;
-    return initial;
+    return initial2;
   }
 }
 
@@ -30241,7 +30241,7 @@ function sliceChunks(chunks, token) {
 }
 function serializeChunks(chunks, expandTabs) {
   let index2 = -1;
-  const result = [];
+  const result2 = [];
   let atTab;
   while (++index2 < chunks.length) {
     const chunk = chunks[index2];
@@ -30275,9 +30275,9 @@ function serializeChunks(chunks, expandTabs) {
       }
     }
     atTab = chunk === -2;
-    result.push(value2);
+    result2.push(value2);
   }
-  return result.join("");
+  return result2.join("");
 }
 
 // ../parser/node_modules/.pnpm/micromark@4.0.2/node_modules/micromark/lib/parse.js
@@ -30298,10 +30298,10 @@ function parse(options) {
     text: create3(text5)
   };
   return parser;
-  function create3(initial) {
+  function create3(initial2) {
     return creator;
     function creator(from) {
-      return createTokenizer(parser, initial, from);
+      return createTokenizer(parser, initial2, from);
     }
   }
 }
@@ -30930,8 +30930,8 @@ function compiler(options) {
       value2 = decodeNumericCharacterReference(data3, type === "characterReferenceMarkerNumeric" ? 10 : 16);
       this.data.characterReferenceType = void 0;
     } else {
-      const result = decodeNamedCharacterReference(data3);
-      value2 = result;
+      const result2 = decodeNamedCharacterReference(data3);
+      value2 = result2;
     }
     const tail = this.stack[this.stack.length - 1];
     tail.value += value2;
@@ -31210,12 +31210,12 @@ function wrap2(middleware, callback) {
   return wrapped;
   function wrapped(...parameters) {
     const fnExpectsCallback = middleware.length > parameters.length;
-    let result;
+    let result2;
     if (fnExpectsCallback) {
       parameters.push(done);
     }
     try {
-      result = middleware.apply(this, parameters);
+      result2 = middleware.apply(this, parameters);
     } catch (error) {
       const exception = (
         /** @type {Error} */
@@ -31227,12 +31227,12 @@ function wrap2(middleware, callback) {
       return done(exception);
     }
     if (!fnExpectsCallback) {
-      if (result && result.then && typeof result.then === "function") {
-        result.then(then, done);
-      } else if (result instanceof Error) {
-        done(result);
+      if (result2 && result2.then && typeof result2.then === "function") {
+        result2.then(then, done);
+      } else if (result2 instanceof Error) {
+        done(result2);
       } else {
-        then(result);
+        then(result2);
       }
     }
   }
@@ -32187,18 +32187,18 @@ var Processor = class _Processor extends CallableInstance {
    */
   processSync(file) {
     let complete = false;
-    let result;
+    let result2;
     this.freeze();
     assertParser("processSync", this.parser || this.Parser);
     assertCompiler("processSync", this.compiler || this.Compiler);
     this.process(file, realDone);
     assertDone("processSync", "process", complete);
-    ok2(result, "we either bailed on an error or have a tree");
-    return result;
+    ok2(result2, "we either bailed on an error or have a tree");
+    return result2;
     function realDone(error, file2) {
       complete = true;
       bail(error);
-      result = file2;
+      result2 = file2;
     }
   }
   /**
@@ -32290,14 +32290,14 @@ var Processor = class _Processor extends CallableInstance {
    */
   runSync(tree, file) {
     let complete = false;
-    let result;
+    let result2;
     this.run(tree, file, realDone);
     assertDone("runSync", "run", complete);
-    ok2(result, "we either bailed on an error or have a tree");
-    return result;
+    ok2(result2, "we either bailed on an error or have a tree");
+    return result2;
     function realDone(error, tree2) {
       bail(error);
-      result = tree2;
+      result2 = tree2;
       complete = true;
     }
   }
@@ -32429,15 +32429,15 @@ var Processor = class _Processor extends CallableInstance {
         throw new TypeError("Expected usable value, not `" + value3 + "`");
       }
     }
-    function addPreset(result) {
-      if (!("plugins" in result) && !("settings" in result)) {
+    function addPreset(result2) {
+      if (!("plugins" in result2) && !("settings" in result2)) {
         throw new Error(
           "Expected usable value but received an empty preset, which is probably a mistake: presets typically come with `plugins` and sometimes with `settings`, but this has neither"
         );
       }
-      addList(result.plugins);
-      if (result.settings) {
-        namespace.settings = (0, import_extend.default)(true, namespace.settings, result.settings);
+      addList(result2.plugins);
+      if (result2.settings) {
+        namespace.settings = (0, import_extend.default)(true, namespace.settings, result2.settings);
       }
     }
     function addList(plugins) {
@@ -33008,18 +33008,18 @@ function takeMarkers(nodes, known) {
   );
 }
 function trimEdges(nodes) {
-  const result = [...nodes];
-  for (let first2 = result[0]; first2?.type === "text"; first2 = result[0]) {
+  const result2 = [...nodes];
+  for (let first2 = result2[0]; first2?.type === "text"; first2 = result2[0]) {
     first2.value = first2.value.replace(SEPARATORS, "").replace(/^[.;]\s+|^[.;]$/, "");
     if (first2.value) break;
-    result.shift();
+    result2.shift();
   }
-  for (let last2 = result.at(-1); last2?.type === "text"; last2 = result.at(-1)) {
+  for (let last2 = result2.at(-1); last2?.type === "text"; last2 = result2.at(-1)) {
     last2.value = last2.value.replace(/[\s\-–—|·]+$/, "");
     if (last2.value) break;
-    result.pop();
+    result2.pop();
   }
-  return result;
+  return result2;
 }
 function toDescription(nodes) {
   const { clean: text8, tags: tags2 } = extractInlineTags_default(
@@ -33662,15 +33662,15 @@ function nameFromSource(sourceId) {
 function parseFrontmatter(yamlContent) {
   try {
     const lines = yamlContent.split("\n");
-    const result = {};
+    const result2 = {};
     for (const line of lines) {
       const match = line.match(/^(\w+):\s*(.+)$/);
       if (match) {
         const [, key2, value2] = match;
-        result[key2] = value2.replace(/^["']|["']$/g, "").trim();
+        result2[key2] = value2.replace(/^["']|["']$/g, "").trim();
       }
     }
-    return Object.keys(result).length > 0 ? result : null;
+    return Object.keys(result2).length > 0 ? result2 : null;
   } catch {
     return null;
   }
@@ -34380,9 +34380,9 @@ var ParseInputLazyPath2 = class {
     return this._cachedPath;
   }
 };
-var handleResult2 = (ctx, result) => {
-  if (isValid2(result)) {
-    return { success: true, data: result.value };
+var handleResult2 = (ctx, result2) => {
+  if (isValid2(result2)) {
+    return { success: true, data: result2.value };
   } else {
     if (!ctx.common.issues.length) {
       throw new Error("Validation failed but no issues detected.");
@@ -34453,21 +34453,21 @@ var ZodType2 = class {
     };
   }
   _parseSync(input) {
-    const result = this._parse(input);
-    if (isAsync2(result)) {
+    const result2 = this._parse(input);
+    if (isAsync2(result2)) {
       throw new Error("Synchronous parse encountered promise.");
     }
-    return result;
+    return result2;
   }
   _parseAsync(input) {
-    const result = this._parse(input);
-    return Promise.resolve(result);
+    const result2 = this._parse(input);
+    return Promise.resolve(result2);
   }
   parse(data2, params) {
-    const result = this.safeParse(data2, params);
-    if (result.success)
-      return result.data;
-    throw result.error;
+    const result2 = this.safeParse(data2, params);
+    if (result2.success)
+      return result2.data;
+    throw result2.error;
   }
   safeParse(data2, params) {
     const ctx = {
@@ -34482,8 +34482,8 @@ var ZodType2 = class {
       data: data2,
       parsedType: getParsedType2(data2)
     };
-    const result = this._parseSync({ data: data2, path: ctx.path, parent: ctx });
-    return handleResult2(ctx, result);
+    const result2 = this._parseSync({ data: data2, path: ctx.path, parent: ctx });
+    return handleResult2(ctx, result2);
   }
   "~validate"(data2) {
     const ctx = {
@@ -34499,9 +34499,9 @@ var ZodType2 = class {
     };
     if (!this["~standard"].async) {
       try {
-        const result = this._parseSync({ data: data2, path: [], parent: ctx });
-        return isValid2(result) ? {
-          value: result.value
+        const result2 = this._parseSync({ data: data2, path: [], parent: ctx });
+        return isValid2(result2) ? {
+          value: result2.value
         } : {
           issues: ctx.common.issues
         };
@@ -34515,17 +34515,17 @@ var ZodType2 = class {
         };
       }
     }
-    return this._parseAsync({ data: data2, path: [], parent: ctx }).then((result) => isValid2(result) ? {
-      value: result.value
+    return this._parseAsync({ data: data2, path: [], parent: ctx }).then((result2) => isValid2(result2) ? {
+      value: result2.value
     } : {
       issues: ctx.common.issues
     });
   }
   async parseAsync(data2, params) {
-    const result = await this.safeParseAsync(data2, params);
-    if (result.success)
-      return result.data;
-    throw result.error;
+    const result2 = await this.safeParseAsync(data2, params);
+    if (result2.success)
+      return result2.data;
+    throw result2.error;
   }
   async safeParseAsync(data2, params) {
     const ctx = {
@@ -34541,8 +34541,8 @@ var ZodType2 = class {
       parsedType: getParsedType2(data2)
     };
     const maybeAsyncResult = this._parse({ data: data2, path: ctx.path, parent: ctx });
-    const result = await (isAsync2(maybeAsyncResult) ? maybeAsyncResult : Promise.resolve(maybeAsyncResult));
-    return handleResult2(ctx, result);
+    const result2 = await (isAsync2(maybeAsyncResult) ? maybeAsyncResult : Promise.resolve(maybeAsyncResult));
+    return handleResult2(ctx, result2);
   }
   refine(check2, message2) {
     const getIssueProperties = (val) => {
@@ -34555,13 +34555,13 @@ var ZodType2 = class {
       }
     };
     return this._refinement((val, ctx) => {
-      const result = check2(val);
+      const result2 = check2(val);
       const setError = () => ctx.addIssue({
         code: ZodIssueCode2.custom,
         ...getIssueProperties(val)
       });
-      if (typeof Promise !== "undefined" && result instanceof Promise) {
-        return result.then((data2) => {
+      if (typeof Promise !== "undefined" && result2 instanceof Promise) {
+        return result2.then((data2) => {
           if (!data2) {
             setError();
             return false;
@@ -34570,7 +34570,7 @@ var ZodType2 = class {
           }
         });
       }
-      if (!result) {
+      if (!result2) {
         setError();
         return false;
       } else {
@@ -36065,14 +36065,14 @@ var ZodArray2 = class _ZodArray extends ZodType2 {
     if (ctx.common.async) {
       return Promise.all([...ctx.data].map((item, i) => {
         return def.type._parseAsync(new ParseInputLazyPath2(ctx, item, ctx.path, i));
-      })).then((result2) => {
-        return ParseStatus2.mergeArray(status, result2);
+      })).then((result3) => {
+        return ParseStatus2.mergeArray(status, result3);
       });
     }
-    const result = [...ctx.data].map((item, i) => {
+    const result2 = [...ctx.data].map((item, i) => {
       return def.type._parseSync(new ParseInputLazyPath2(ctx, item, ctx.path, i));
     });
-    return ParseStatus2.mergeArray(status, result);
+    return ParseStatus2.mergeArray(status, result2);
   }
   get element() {
     return this._def.type;
@@ -36478,18 +36478,18 @@ var ZodUnion2 = class extends ZodType2 {
     const { ctx } = this._processInputParams(input);
     const options = this._def.options;
     function handleResults(results) {
-      for (const result of results) {
-        if (result.result.status === "valid") {
-          return result.result;
+      for (const result2 of results) {
+        if (result2.result.status === "valid") {
+          return result2.result;
         }
       }
-      for (const result of results) {
-        if (result.result.status === "dirty") {
-          ctx.common.issues.push(...result.ctx.common.issues);
-          return result.result;
+      for (const result2 of results) {
+        if (result2.result.status === "dirty") {
+          ctx.common.issues.push(...result2.ctx.common.issues);
+          return result2.result;
         }
       }
-      const unionErrors = results.map((result) => new ZodError2(result.ctx.common.issues));
+      const unionErrors = results.map((result2) => new ZodError2(result2.ctx.common.issues));
       addIssueToContext2(ctx, {
         code: ZodIssueCode2.invalid_union,
         unionErrors
@@ -36527,15 +36527,15 @@ var ZodUnion2 = class extends ZodType2 {
           },
           parent: null
         };
-        const result = option2._parseSync({
+        const result2 = option2._parseSync({
           data: ctx.data,
           path: ctx.path,
           parent: childCtx
         });
-        if (result.status === "valid") {
-          return result;
-        } else if (result.status === "dirty" && !dirty) {
-          dirty = { result, ctx: childCtx };
+        if (result2.status === "valid") {
+          return result2;
+        } else if (result2.status === "dirty" && !dirty) {
+          dirty = { result: result2, ctx: childCtx };
         }
         if (childCtx.common.issues.length) {
           issues.push(childCtx.common.issues);
@@ -37080,9 +37080,9 @@ var ZodFunction2 = class _ZodFunction extends ZodType2 {
           error.addIssue(makeArgsIssue(args, e));
           throw error;
         });
-        const result = await Reflect.apply(fn, this, parsedArgs);
-        const parsedReturns = await me._def.returns._def.type.parseAsync(result, params).catch((e) => {
-          error.addIssue(makeReturnsIssue(result, e));
+        const result2 = await Reflect.apply(fn, this, parsedArgs);
+        const parsedReturns = await me._def.returns._def.type.parseAsync(result2, params).catch((e) => {
+          error.addIssue(makeReturnsIssue(result2, e));
           throw error;
         });
         return parsedReturns;
@@ -37094,10 +37094,10 @@ var ZodFunction2 = class _ZodFunction extends ZodType2 {
         if (!parsedArgs.success) {
           throw new ZodError2([makeArgsIssue(args, parsedArgs.error)]);
         }
-        const result = Reflect.apply(fn, this, parsedArgs.data);
-        const parsedReturns = me._def.returns.safeParse(result, params);
+        const result2 = Reflect.apply(fn, this, parsedArgs.data);
+        const parsedReturns = me._def.returns.safeParse(result2, params);
         if (!parsedReturns.success) {
-          throw new ZodError2([makeReturnsIssue(result, parsedReturns.error)]);
+          throw new ZodError2([makeReturnsIssue(result2, parsedReturns.error)]);
         }
         return parsedReturns.data;
       });
@@ -37349,43 +37349,43 @@ var ZodEffects2 = class extends ZodType2 {
         return Promise.resolve(processed).then(async (processed2) => {
           if (status.value === "aborted")
             return INVALID2;
-          const result = await this._def.schema._parseAsync({
+          const result2 = await this._def.schema._parseAsync({
             data: processed2,
             path: ctx.path,
             parent: ctx
           });
-          if (result.status === "aborted")
+          if (result2.status === "aborted")
             return INVALID2;
-          if (result.status === "dirty")
-            return DIRTY2(result.value);
+          if (result2.status === "dirty")
+            return DIRTY2(result2.value);
           if (status.value === "dirty")
-            return DIRTY2(result.value);
-          return result;
+            return DIRTY2(result2.value);
+          return result2;
         });
       } else {
         if (status.value === "aborted")
           return INVALID2;
-        const result = this._def.schema._parseSync({
+        const result2 = this._def.schema._parseSync({
           data: processed,
           path: ctx.path,
           parent: ctx
         });
-        if (result.status === "aborted")
+        if (result2.status === "aborted")
           return INVALID2;
-        if (result.status === "dirty")
-          return DIRTY2(result.value);
+        if (result2.status === "dirty")
+          return DIRTY2(result2.value);
         if (status.value === "dirty")
-          return DIRTY2(result.value);
-        return result;
+          return DIRTY2(result2.value);
+        return result2;
       }
     }
     if (effect.type === "refinement") {
       const executeRefinement = (acc) => {
-        const result = effect.refinement(acc, checkCtx);
+        const result2 = effect.refinement(acc, checkCtx);
         if (ctx.common.async) {
-          return Promise.resolve(result);
+          return Promise.resolve(result2);
         }
-        if (result instanceof Promise) {
+        if (result2 instanceof Promise) {
           throw new Error("Async refinement encountered during synchronous parse operation. Use .parseAsync instead.");
         }
         return acc;
@@ -37423,18 +37423,18 @@ var ZodEffects2 = class extends ZodType2 {
         });
         if (!isValid2(base))
           return INVALID2;
-        const result = effect.transform(base.value, checkCtx);
-        if (result instanceof Promise) {
+        const result2 = effect.transform(base.value, checkCtx);
+        if (result2 instanceof Promise) {
           throw new Error(`Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.`);
         }
-        return { status: status.value, value: result };
+        return { status: status.value, value: result2 };
       } else {
         return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((base) => {
           if (!isValid2(base))
             return INVALID2;
-          return Promise.resolve(effect.transform(base.value, checkCtx)).then((result) => ({
+          return Promise.resolve(effect.transform(base.value, checkCtx)).then((result2) => ({
             status: status.value,
-            value: result
+            value: result2
           }));
         });
       }
@@ -37531,18 +37531,18 @@ var ZodCatch2 = class extends ZodType2 {
         issues: []
       }
     };
-    const result = this._def.innerType._parse({
+    const result2 = this._def.innerType._parse({
       data: newCtx.data,
       path: newCtx.path,
       parent: {
         ...newCtx
       }
     });
-    if (isAsync2(result)) {
-      return result.then((result2) => {
+    if (isAsync2(result2)) {
+      return result2.then((result3) => {
         return {
           status: "valid",
-          value: result2.status === "valid" ? result2.value : this._def.catchValue({
+          value: result3.status === "valid" ? result3.value : this._def.catchValue({
             get error() {
               return new ZodError2(newCtx.common.issues);
             },
@@ -37553,7 +37553,7 @@ var ZodCatch2 = class extends ZodType2 {
     } else {
       return {
         status: "valid",
-        value: result.status === "valid" ? result.value : this._def.catchValue({
+        value: result2.status === "valid" ? result2.value : this._def.catchValue({
           get error() {
             return new ZodError2(newCtx.common.issues);
           },
@@ -37667,14 +37667,14 @@ var ZodPipeline2 = class _ZodPipeline extends ZodType2 {
 };
 var ZodReadonly2 = class extends ZodType2 {
   _parse(input) {
-    const result = this._def.innerType._parse(input);
+    const result2 = this._def.innerType._parse(input);
     const freeze = (data2) => {
       if (isValid2(data2)) {
         data2.value = Object.freeze(data2.value);
       }
       return data2;
     };
-    return isAsync2(result) ? result.then((data2) => freeze(data2)) : freeze(result);
+    return isAsync2(result2) ? result2.then((data2) => freeze(data2)) : freeze(result2);
   }
   unwrap() {
     return this._def.innerType;
@@ -38073,7 +38073,7 @@ var chat_default = '(()=>{const n=(t,e=document)=>e.querySelector(t),i=(t,e=docu
 init_html();
 
 // raw:src/themes/chat.css?raw
-var chat_default2 = `:root{--ink: light-dark(#2b1a30, #f0e6f4);--soft: light-dark(#665568, #bbaac2);--line: light-dark(#e2d8dd, #3d2d46);--paper: light-dark(#faf6ee, #17101b);--side: light-dark(#f3ede7, #1e1523);--page: light-dark(#fff, #2a1e31);--card: light-dark(#f8f4f0, #1e1523);--chosen: light-dark(#ebe0f7, #3b2a4a);--tint: .12;--radius: .875rem}:root:has([data-colors=green]){--ink: light-dark(#14231c, #e8f3ec);--soft: light-dark(#4a5e53, #a3b8ad);--line: light-dark(#d3ddd2, #28392f);--paper: light-dark(#efe9df, #0d1613);--side: light-dark(#fff, #121e1a);--page: light-dark(#e2f7d9, #1b3a2d);--card: light-dark(#d2edc7, #14291f);--chosen: light-dark(#e4efe6, #22352c)}:root:has([data-colors=blue]){--ink: light-dark(#132238, #e8f0fa);--soft: light-dark(#4e6078, #a3b4ca);--line: light-dark(#d0dbe8, #2a3a50);--paper: light-dark(#e9f0f7, #0d141e);--side: light-dark(#fff, #131c29);--page: light-dark(#fff, #1c2c42);--card: light-dark(#eff5fb, #132033);--chosen: light-dark(#dce9fb, #21395a)}:root:has([data-colors=mono]){--ink: light-dark(#111, #f2f2f2);--soft: light-dark(#595959, #adadad);--line: light-dark(#dcdcdc, #353535);--paper: light-dark(#f4f4f4, #0e0e0e);--side: light-dark(#fff, #151515);--page: light-dark(#fff, #232323);--card: light-dark(#f2f2f2, #181818);--chosen: light-dark(#e6e6e6, #303030);--tint: 0}:root:has([data-colors=green]:not([data-own-color])){--accent: #14804a;--on-accent: #fff;--accent-ink: light-dark(#0f6b3d, #5fd699)}:root:has([data-colors=blue]:not([data-own-color])){--accent: #1f66c7;--on-accent: #fff;--accent-ink: light-dark(#1a58ad, #8abaff)}:root:has([data-colors=mono]:not([data-own-color])){--accent: #d0342c;--on-accent: #fff;--accent-ink: light-dark(#b52a23, #ff9088)}body{background:var(--paper);color:var(--ink)}.list{background:var(--side)}.list header{display:grid;gap:.75rem;padding:1.25rem 1.25rem .75rem;border-bottom:1px solid var(--line)}h1{font-size:1.375rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.about{margin-top:-.5rem;color:var(--soft);font-size:.9375rem;line-height:1.4}.actions{display:flex;flex-wrap:wrap;gap:.5rem}.search,.repository,.export,.mode,.filter,.views button,.empty button{min-height:2.5rem;padding:.375rem .875rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:1.25rem;font-size:.875rem;font-weight:600;text-decoration:none}:is(.repository,.export,.mode,.filter,.views button):hover{border-color:var(--soft)}.repository{display:inline-flex;align-items:center}.mode{display:grid;place-items:center;width:2.5rem;padding:0}.search{width:100%;font-size:1rem;font-weight:400}.search::placeholder{color:var(--soft);opacity:1}.filters-row,.filters,.views{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}.count{color:var(--soft);font-size:.875rem}.filter,.views button{min-height:2.25rem}.filter[aria-pressed=true],.views [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--side)}nav{padding:.5rem}nav a{display:flex;align-items:center;gap:.75rem;min-height:4rem;padding:.5rem .75rem;border-radius:var(--radius);text-decoration:none}nav a:hover{background:color-mix(in srgb,var(--chosen) 50%,#0000)}.badge{display:grid;flex:none;place-items:center;width:2.75rem;height:2.75rem;background:oklch(.47 var(--tint) var(--hue));color:#fff;border-radius:50%;font-size:.875rem;font-weight:700}.entry{flex:1;min-width:0}.entry b,.last{display:block;overflow:hidden;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}.last,.number{color:var(--soft);font-size:.875rem}.unread{display:grid;place-items:center;min-width:1.5rem;height:1.5rem;padding-inline:.4375rem;background:var(--accent);color:var(--on-accent);border-radius:.75rem;font-size:.8125rem;font-weight:700}[data-has-news] .number{display:none}[data-has-news] .last{color:var(--ink);font-weight:600}.talk-top{display:flex;align-items:center;gap:.75rem;min-height:4.25rem;padding:.625rem 1.25rem;background:var(--side);border-bottom:1px solid var(--line)}.talk-top>div{min-width:0}.talk-top p{color:var(--soft);font-size:.875rem;line-height:1.3}h2{font-size:1.125rem;font-weight:700;line-height:1.3}h2:focus-visible{outline:none}.back{width:2.75rem;height:2.75rem;margin-left:-.75rem;background:none;border:0;border-radius:50%;font-size:1.375rem}.messages{position:relative;padding:1.25rem}.messages li{max-width:36rem;margin-bottom:.75rem;padding-left:.5rem}.bubble{display:grid;gap:.5rem;padding:.5rem;background:var(--page);border:1px solid var(--line);border-radius:0 var(--radius) var(--radius)}.bubble:before{content:"";position:absolute;top:0;left:0;width:calc(.5rem + 1px);height:.5rem;background:var(--page);border:inherit;border-width:1px 0 0 1px;border-top-left-radius:.1875rem;transform:skew(45deg);transform-origin:top}.messages li:hover .bubble{border-color:var(--soft)}.card{display:grid;padding:.5rem .75rem;background:var(--card);border-radius:.5rem}.cover{font-weight:700;text-decoration:none}.messages li:hover .cover{text-decoration:underline;text-underline-offset:3px}.cover:focus-visible{outline:none}.messages li:has(.cover:focus-visible) .bubble{outline:2px solid var(--accent-ink);outline-offset:2px}.host{color:var(--soft);font-size:.875rem}.text,.markers,.part{padding-inline:.75rem}.text{padding-bottom:.25rem}.markers{display:flex;flex-wrap:wrap;gap:0 .75rem;padding-bottom:.25rem;color:var(--soft);font-size:.875rem}.part{padding-top:.125rem;color:var(--soft);font-size:.875rem;font-weight:600}h3{margin:1.25rem 0 .75rem;font-size:.875rem;font-weight:600;text-align:center}h3 span{display:inline-block;padding:.25rem .875rem;background:var(--side);border:1px solid var(--line);border-radius:1rem;color:var(--soft)}.line{display:flex;align-items:center;margin:1.5rem 0 1rem;color:var(--accent-ink);font-size:.875rem;font-weight:700}.line span{padding:.25rem .875rem;background:var(--paper);border:1px solid currentColor;border-radius:1rem}.line:before,.line:after{content:"";flex:1;height:1px;background:currentColor}[data-new] .bubble:after{content:"";position:absolute;top:1rem;right:.75rem;width:.625rem;height:.625rem;background:var(--accent-ink);border-radius:50%}[data-new] .card{padding-right:1.75rem}.next{padding:.75rem 1.25rem;background:var(--side);border-top:1px solid var(--line);text-align:right}.next button{max-width:100%;min-height:2.75rem;padding:.375rem 1.25rem;background:var(--accent);color:var(--on-accent);border:0;border-radius:1.375rem;font-size:.9375rem}.next button:hover{filter:brightness(1.1)}.empty{display:grid;justify-items:center;gap:.75rem;padding:2rem 1rem;text-align:center}main{position:relative}main>*{position:relative}[data-pattern=doodles] main:before{content:"";position:absolute;inset:0;background:var(--ink);opacity:.1;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath transform='translate(34 38) rotate(-12)' d='M-8-12h16v24l-8-6-8 6z'/%3E%3Cpath transform='translate(104 24) rotate(10)' d='M0-12l3.6 7.6 8.4 1-6.2 5.7 1.7 8.3-7.5-4.2-7.5 4.2 1.7-8.3-6.2-5.7 8.4-1z'/%3E%3Cpath transform='translate(172 46)' d='M-3 3l6-6M-1-6l4-4a5.6 5.6 0 0 1 8 8l-4 4M1 6l-4 4a5.6 5.6 0 0 1-8-8l4-4'/%3E%3Cpath transform='translate(246 30) rotate(8)' d='M-13-10h26v20h-26zM-13-4h26M-9.500-7h.1M-6-7h.1'/%3E%3Cpath transform='translate(300 76)' d='M0-8v16M-7-4l14 8M-7 4l14-8'/%3E%3Cpath transform='translate(72 92) rotate(-8)' d='M-11-9h22v14h-13l-5 5v-5h-4z'/%3E%3Cpath transform='translate(128 78)' d='M0-5v10M-5 0h10'/%3E%3Cpath transform='translate(214 96) rotate(6)' d='M-7-10l15 7-6.5 2.3-2.5 6.7z'/%3E%3Cpath transform='translate(268 118)' d='M4 0a4 4 0 1 1-8 0a4 4 0 1 1 8 0z'/%3E%3Cpath transform='translate(20 140) rotate(10)' d='M-10-7h.1M-5-7h15M-10 0h.1M-5 0h11M-10 7h.1M-5 7h15'/%3E%3Cpath transform='translate(118 136) rotate(-6)' d='M-3-9l-3 18M6-9l-3 18M-9-3h18M-10 4h18'/%3E%3Cpath transform='translate(174 148) rotate(12)' d='M0 9c-13-9-9-18-4-18 3 0 4 3 4 4 0-1 1-4 4-4 5 0 9 9-4 18z'/%3E%3Cpath transform='translate(-6 166) rotate(-10)' d='M0-7c-4-3-9-3-12-2v15c3-1 8-1 12 2 4-3 9-3 12-2v-15c-3-1-8-1-12 2zM0-7v15'/%3E%3Cpath transform='translate(314 166) rotate(-10)' d='M0-7c-4-3-9-3-12-2v15c3-1 8-1 12 2 4-3 9-3 12-2v-15c-3-1-8-1-12 2zM0-7v15'/%3E%3Cpath transform='translate(236 168)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(62 194) rotate(-14)' d='M0-12l3.6 7.6 8.4 1-6.2 5.7 1.7 8.3-7.5-4.2-7.5 4.2 1.7-8.3-6.2-5.7 8.4-1z'/%3E%3Cpath transform='translate(94 168)' d='M0 0h.1'/%3E%3Cpath transform='translate(136 206) rotate(-10)' d='M-13-10h26v20h-26zM-13-4h26M-9.500-7h.1M-6-7h.1'/%3E%3Cpath transform='translate(194 204) rotate(20)' d='M0-5v10M-5 0h10'/%3E%3Cpath transform='translate(274 222) rotate(14)' d='M-8-12h16v24l-8-6-8 6z'/%3E%3Cpath transform='translate(20 236)' d='M4 0a4 4 0 1 1-8 0a4 4 0 1 1 8 0z'/%3E%3Cpath transform='translate(90 250) rotate(40)' d='M-3 3l6-6M-1-6l4-4a5.6 5.6 0 0 1 8 8l-4 4M1 6l-4 4a5.6 5.6 0 0 1-8-8l4-4'/%3E%3Cpath transform='translate(212 256) rotate(8)' d='M-11-9h22v14h-13l-5 5v-5h-4z'/%3E%3Cpath transform='translate(156 266) rotate(15)' d='M0-8v16M-7-4l14 8M-7 4l14-8'/%3E%3Cpath transform='translate(44 290) rotate(-10)' d='M-7-10l15 7-6.5 2.3-2.5 6.7z'/%3E%3Cpath transform='translate(276 284) rotate(-8)' d='M-10-7h.1M-5-7h15M-10 0h.1M-5 0h11M-10 7h.1M-5 7h15'/%3E%3Cpath transform='translate(116 -14) rotate(-10)' d='M0 9c-13-9-9-18-4-18 3 0 4 3 4 4 0-1 1-4 4-4 5 0 9 9-4 18z'/%3E%3Cpath transform='translate(116 306) rotate(-10)' d='M0 9c-13-9-9-18-4-18 3 0 4 3 4 4 0-1 1-4 4-4 5 0 9 9-4 18z'/%3E%3Cpath transform='translate(180 -2) rotate(8)' d='M-3-9l-3 18M6-9l-3 18M-9-3h18M-10 4h18'/%3E%3Cpath transform='translate(180 318) rotate(8)' d='M-3-9l-3 18M6-9l-3 18M-9-3h18M-10 4h18'/%3E%3Cpath transform='translate(240 300)' d='M0 0h.1'/%3E%3Cpath transform='translate(-2 -4) rotate(10)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(-2 316) rotate(10)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(318 -4) rotate(10)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(318 316) rotate(10)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(204 18)' d='M0 0h.1'/%3E%3Cpath transform='translate(160 104)' d='M0 0h.1'/%3E%3C/svg%3E") 0 0 / 20rem;pointer-events:none}.js .chat{display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);height:100dvh}.js .list{overflow-y:auto}.js main{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}.js .talk[data-active]{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0}.js .messages{overflow-y:auto;overscroll-behavior:contain}@media(min-width:60rem){.js .chat{grid-template-columns:24.5rem minmax(0,1fr)}.js .list{border-right:1px solid var(--line)}nav a[aria-current]{background:var(--chosen)}.back{display:none}.messages{padding-inline:2rem}}@media(max-width:59.99rem){.js .chat[data-reading] .list,.js .chat:not([data-reading]) main{display:none}.messages{padding:1rem .75rem}.next button{width:100%}}`;
+var chat_default2 = `:root{--ink: light-dark(#2b1a30, #f0e6f4);--soft: light-dark(#665568, #bbaac2);--line: light-dark(#e2d8dd, #3d2d46);--paper: light-dark(#faf6ee, #17101b);--side: light-dark(#f3ede7, #1e1523);--page: light-dark(#fff, #2a1e31);--card: light-dark(#f8f4f0, #1e1523);--chosen: light-dark(#ebe0f7, #3b2a4a);--tint: .12;--radius: .875rem}:root:has([data-colors=green]){--ink: light-dark(#14231c, #e8f3ec);--soft: light-dark(#4a5e53, #a3b8ad);--line: light-dark(#d3ddd2, #28392f);--paper: light-dark(#efe9df, #0d1613);--side: light-dark(#fff, #121e1a);--page: light-dark(#e2f7d9, #1b3a2d);--card: light-dark(#d2edc7, #14291f);--chosen: light-dark(#e4efe6, #22352c)}:root:has([data-colors=blue]){--ink: light-dark(#132238, #e8f0fa);--soft: light-dark(#4e6078, #a3b4ca);--line: light-dark(#d0dbe8, #2a3a50);--paper: light-dark(#e9f0f7, #0d141e);--side: light-dark(#fff, #131c29);--page: light-dark(#fff, #1c2c42);--card: light-dark(#eff5fb, #132033);--chosen: light-dark(#dce9fb, #21395a)}:root:has([data-colors=mono]){--ink: light-dark(#111, #f2f2f2);--soft: light-dark(#595959, #adadad);--line: light-dark(#dcdcdc, #353535);--paper: light-dark(#f4f4f4, #0e0e0e);--side: light-dark(#fff, #151515);--page: light-dark(#fff, #232323);--card: light-dark(#f2f2f2, #181818);--chosen: light-dark(#e6e6e6, #303030);--tint: 0}:root:has([data-colors=green]:not([data-own-color])){--accent: #14804a;--on-accent: #fff;--accent-ink: light-dark(#0f6b3d, #5fd699)}:root:has([data-colors=blue]:not([data-own-color])){--accent: #1f66c7;--on-accent: #fff;--accent-ink: light-dark(#1a58ad, #8abaff)}:root:has([data-colors=mono]:not([data-own-color])){--accent: #d0342c;--on-accent: #fff;--accent-ink: light-dark(#b52a23, #ff9088)}body{background:var(--paper);color:var(--ink)}.list{background:var(--side)}.list header{display:grid;gap:.75rem;padding:1.25rem 1.25rem .75rem;border-bottom:1px solid var(--line)}h1{font-size:1.375rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.about{margin-top:-.5rem;color:var(--soft);font-size:.9375rem;line-height:1.4}.actions{display:flex;flex-wrap:wrap;gap:.5rem}.search,.repository,.export,.mode,.filter,.views button,.empty button{min-height:2.5rem;padding:.375rem .875rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:1.25rem;font-size:.875rem;font-weight:600;text-decoration:none}:is(.repository,.export,.mode,.filter,.views button):hover{border-color:var(--soft)}.repository{display:inline-flex;align-items:center}.mode{display:grid;place-items:center;width:2.5rem;padding:0}.search{width:100%;font-size:1rem;font-weight:400}.search::placeholder{color:var(--soft);opacity:1}.filters-row,.filters,.views{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}.count{color:var(--soft);font-size:.875rem}.filter,.views button{min-height:2.25rem}.filter[aria-pressed=true],.views [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--side)}nav{padding:.5rem}nav a{display:flex;align-items:center;gap:.75rem;min-height:4rem;padding:.5rem .75rem;border-radius:var(--radius);text-decoration:none}nav a:hover{background:color-mix(in srgb,var(--chosen) 50%,#0000)}.badge{display:grid;flex:none;place-items:center;width:2.75rem;height:2.75rem;background:oklch(.47 var(--tint) var(--hue));color:#fff;border-radius:50%;font-size:.875rem;font-weight:700}.entry{flex:1;min-width:0}.entry b,.last{display:block;overflow:hidden;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}.last,.number{color:var(--soft);font-size:.875rem}.unread{display:grid;place-items:center;min-width:1.5rem;height:1.5rem;padding-inline:.4375rem;background:var(--accent);color:var(--on-accent);border-radius:.75rem;font-size:.8125rem;font-weight:700}[data-has-news] .number{display:none}[data-has-news] .last{color:var(--ink);font-weight:600}.talk-top{display:flex;align-items:center;gap:.75rem;min-height:4.25rem;padding:.625rem 1.25rem;background:var(--side);border-bottom:1px solid var(--line)}.talk-top>div{min-width:0}.talk-top p{color:var(--soft);font-size:.875rem;line-height:1.3}h2{font-size:1.125rem;font-weight:700;line-height:1.3}h2:focus-visible{outline:none}.back{width:2.75rem;height:2.75rem;margin-left:-.75rem;background:none;border:0;border-radius:50%;font-size:1.375rem}.messages{position:relative;padding:1.25rem}.messages li{max-width:36rem;margin-bottom:.75rem;padding-left:.5rem}.bubble{display:grid;gap:.5rem;padding:.5rem;background:var(--page);border:1px solid var(--line);border-radius:0 var(--radius) var(--radius)}.bubble:before{content:"";position:absolute;top:0;left:0;width:calc(.5rem + 1px);height:.5rem;background:var(--page);border:inherit;border-width:1px 0 0 1px;border-top-left-radius:.1875rem;transform:skew(45deg);transform-origin:top}.messages li:hover .bubble{border-color:var(--soft)}.card{display:grid;padding:.5rem .75rem;background:var(--card);border-radius:.5rem}.cover{font-weight:700;text-decoration:none}.messages li:hover .cover{text-decoration:underline;text-underline-offset:3px}.cover:focus-visible{outline:none}.messages li:has(.cover:focus-visible) .bubble{outline:2px solid var(--accent-ink);outline-offset:2px}.host{color:var(--soft);font-size:.875rem}.host img{width:1rem;height:1rem;margin-right:.375rem;background:#fff;border-radius:.1875rem;object-fit:contain;vertical-align:-.1875rem}.preview{width:calc(100% + 1.5rem);max-width:none;height:auto;aspect-ratio:1.91;margin:-.5rem -.75rem .5rem;background:var(--line);border-radius:.5rem .5rem 0 0;object-fit:cover}.text,.markers,.part{padding-inline:.75rem}.text{padding-bottom:.25rem}.markers{display:flex;flex-wrap:wrap;gap:0 .75rem;padding-bottom:.25rem;color:var(--soft);font-size:.875rem}.part{padding-top:.125rem;color:var(--soft);font-size:.875rem;font-weight:600}h3{margin:1.25rem 0 .75rem;font-size:.875rem;font-weight:600;text-align:center}h3 span{display:inline-block;padding:.25rem .875rem;background:var(--side);border:1px solid var(--line);border-radius:1rem;color:var(--soft)}.line{display:flex;align-items:center;margin:1.5rem 0 1rem;color:var(--accent-ink);font-size:.875rem;font-weight:700}.line span{padding:.25rem .875rem;background:var(--paper);border:1px solid currentColor;border-radius:1rem}.line:before,.line:after{content:"";flex:1;height:1px;background:currentColor}[data-new] .bubble:after{content:"";position:absolute;top:1rem;right:.75rem;width:.625rem;height:.625rem;background:var(--accent-ink);border-radius:50%}[data-new] .card{padding-right:1.75rem}.next{padding:.75rem 1.25rem;background:var(--side);border-top:1px solid var(--line);text-align:right}.next button{max-width:100%;min-height:2.75rem;padding:.375rem 1.25rem;background:var(--accent);color:var(--on-accent);border:0;border-radius:1.375rem;font-size:.9375rem}.next button:hover{filter:brightness(1.1)}.empty{display:grid;justify-items:center;gap:.75rem;padding:2rem 1rem;text-align:center}main{position:relative}main>*{position:relative}[data-pattern=doodles] main:before{content:"";position:absolute;inset:0;background:var(--ink);opacity:.1;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath transform='translate(34 38) rotate(-12)' d='M-8-12h16v24l-8-6-8 6z'/%3E%3Cpath transform='translate(104 24) rotate(10)' d='M0-12l3.6 7.6 8.4 1-6.2 5.7 1.7 8.3-7.5-4.2-7.5 4.2 1.7-8.3-6.2-5.7 8.4-1z'/%3E%3Cpath transform='translate(172 46)' d='M-3 3l6-6M-1-6l4-4a5.6 5.6 0 0 1 8 8l-4 4M1 6l-4 4a5.6 5.6 0 0 1-8-8l4-4'/%3E%3Cpath transform='translate(246 30) rotate(8)' d='M-13-10h26v20h-26zM-13-4h26M-9.500-7h.1M-6-7h.1'/%3E%3Cpath transform='translate(300 76)' d='M0-8v16M-7-4l14 8M-7 4l14-8'/%3E%3Cpath transform='translate(72 92) rotate(-8)' d='M-11-9h22v14h-13l-5 5v-5h-4z'/%3E%3Cpath transform='translate(128 78)' d='M0-5v10M-5 0h10'/%3E%3Cpath transform='translate(214 96) rotate(6)' d='M-7-10l15 7-6.5 2.3-2.5 6.7z'/%3E%3Cpath transform='translate(268 118)' d='M4 0a4 4 0 1 1-8 0a4 4 0 1 1 8 0z'/%3E%3Cpath transform='translate(20 140) rotate(10)' d='M-10-7h.1M-5-7h15M-10 0h.1M-5 0h11M-10 7h.1M-5 7h15'/%3E%3Cpath transform='translate(118 136) rotate(-6)' d='M-3-9l-3 18M6-9l-3 18M-9-3h18M-10 4h18'/%3E%3Cpath transform='translate(174 148) rotate(12)' d='M0 9c-13-9-9-18-4-18 3 0 4 3 4 4 0-1 1-4 4-4 5 0 9 9-4 18z'/%3E%3Cpath transform='translate(-6 166) rotate(-10)' d='M0-7c-4-3-9-3-12-2v15c3-1 8-1 12 2 4-3 9-3 12-2v-15c-3-1-8-1-12 2zM0-7v15'/%3E%3Cpath transform='translate(314 166) rotate(-10)' d='M0-7c-4-3-9-3-12-2v15c3-1 8-1 12 2 4-3 9-3 12-2v-15c-3-1-8-1-12 2zM0-7v15'/%3E%3Cpath transform='translate(236 168)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(62 194) rotate(-14)' d='M0-12l3.6 7.6 8.4 1-6.2 5.7 1.7 8.3-7.5-4.2-7.5 4.2 1.7-8.3-6.2-5.7 8.4-1z'/%3E%3Cpath transform='translate(94 168)' d='M0 0h.1'/%3E%3Cpath transform='translate(136 206) rotate(-10)' d='M-13-10h26v20h-26zM-13-4h26M-9.500-7h.1M-6-7h.1'/%3E%3Cpath transform='translate(194 204) rotate(20)' d='M0-5v10M-5 0h10'/%3E%3Cpath transform='translate(274 222) rotate(14)' d='M-8-12h16v24l-8-6-8 6z'/%3E%3Cpath transform='translate(20 236)' d='M4 0a4 4 0 1 1-8 0a4 4 0 1 1 8 0z'/%3E%3Cpath transform='translate(90 250) rotate(40)' d='M-3 3l6-6M-1-6l4-4a5.6 5.6 0 0 1 8 8l-4 4M1 6l-4 4a5.6 5.6 0 0 1-8-8l4-4'/%3E%3Cpath transform='translate(212 256) rotate(8)' d='M-11-9h22v14h-13l-5 5v-5h-4z'/%3E%3Cpath transform='translate(156 266) rotate(15)' d='M0-8v16M-7-4l14 8M-7 4l14-8'/%3E%3Cpath transform='translate(44 290) rotate(-10)' d='M-7-10l15 7-6.5 2.3-2.5 6.7z'/%3E%3Cpath transform='translate(276 284) rotate(-8)' d='M-10-7h.1M-5-7h15M-10 0h.1M-5 0h11M-10 7h.1M-5 7h15'/%3E%3Cpath transform='translate(116 -14) rotate(-10)' d='M0 9c-13-9-9-18-4-18 3 0 4 3 4 4 0-1 1-4 4-4 5 0 9 9-4 18z'/%3E%3Cpath transform='translate(116 306) rotate(-10)' d='M0 9c-13-9-9-18-4-18 3 0 4 3 4 4 0-1 1-4 4-4 5 0 9 9-4 18z'/%3E%3Cpath transform='translate(180 -2) rotate(8)' d='M-3-9l-3 18M6-9l-3 18M-9-3h18M-10 4h18'/%3E%3Cpath transform='translate(180 318) rotate(8)' d='M-3-9l-3 18M6-9l-3 18M-9-3h18M-10 4h18'/%3E%3Cpath transform='translate(240 300)' d='M0 0h.1'/%3E%3Cpath transform='translate(-2 -4) rotate(10)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(-2 316) rotate(10)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(318 -4) rotate(10)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(318 316) rotate(10)' d='M-7 7l14-14M-3-7h10v10'/%3E%3Cpath transform='translate(204 18)' d='M0 0h.1'/%3E%3Cpath transform='translate(160 104)' d='M0 0h.1'/%3E%3C/svg%3E") 0 0 / 20rem;pointer-events:none}.js .chat{display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);height:100dvh}.js .list{overflow-y:auto}.js main{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}.js .talk[data-active]{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0}.js .messages{overflow-y:auto;overscroll-behavior:contain}@media(min-width:60rem){.js .chat{grid-template-columns:24.5rem minmax(0,1fr)}.js .list{border-right:1px solid var(--line)}nav a[aria-current]{background:var(--chosen)}.back{display:none}.messages{padding-inline:2rem}}@media(max-width:59.99rem){.js .chat[data-reading] .list,.js .chat:not([data-reading]) main{display:none}.messages{padding:1rem .75rem}.next button{width:100%}}`;
 
 // src/themes/chat.ts
 init_parts();
@@ -38095,11 +38095,15 @@ var itemsOf = ({ items, children }) => [
   ...children.flatMap(itemsOf)
 ];
 var badge = (title, index2) => html8`<span class="badge" style="${hue(index2)}" aria-hidden="true">${initialsOf(title)}</span>`;
-var message = (item, site) => {
+var message = (item, site, pictures) => {
   const text8 = description(item);
-  return html8`<li ${itemAttributes(item, site)}><div class="bubble"><div class="card">${link3(item, "cover")}<span class="host">${item.host}</span></div>${text8 && html8`<p class="text">${text8}</p>`}${markerList(item)}</div></li>`;
+  const icon2 = pictures.favicons?.get(item.url);
+  const image3 = pictures.previews?.get(item.url);
+  const picture = image3 && html8`<img class="preview" src="${image3.path}" alt="" width="${image3.width}" height="${image3.height}" loading="lazy" decoding="async">`;
+  const mark2 = icon2 && html8`<img src="${icon2}" alt="" width="16" height="16" loading="lazy" decoding="async">`;
+  return html8`<li ${itemAttributes(item, site)}><div class="bubble"><div class="card">${picture}${link3(item, "cover")}<span class="host">${mark2}${item.host}</span></div>${text8 && html8`<p class="text">${text8}</p>`}${markerList(item)}</div></li>`;
 };
-var messages = (items, site) => items.length > 0 && html8`<ul>${items.map((item) => message(item, site))}</ul>`;
+var messages = (items, site, pictures) => items.length > 0 && html8`<ul>${items.map((item) => message(item, site, pictures))}</ul>`;
 var chat = {
   name: "chat",
   description: "Conversations with messages, which show what is new",
@@ -38113,11 +38117,21 @@ var chat = {
   },
   extras: {
     colors: external_exports2.enum(Object.keys(CHAT_COLORS)).default("plum"),
-    pattern: external_exports2.enum(PATTERNS).default(PATTERNS[0])
+    pattern: external_exports2.enum(PATTERNS).default(PATTERNS[0]),
+    favicons: external_exports2.boolean().default(false),
+    images: external_exports2.number().int().min(0).max(50).default(0),
+    withoutImage: external_exports2.array(external_exports2.string()).default([])
   },
   surfaces: { light: "#ffffff", dark: "#2a1e31" },
   css: chat_default2,
-  render: (site, { colors, color: color2, pattern }) => {
+  render: async (site, { colors, color: color2, pattern, favicons, images, withoutImage }, { findFavicons, findPreviews }) => {
+    const wanted = site.groups.map(
+      (group) => itemsOf(group).map(({ url }) => url).filter((url) => !withoutImage.includes(url))
+    );
+    const pictures = {
+      favicons: favicons ? await findFavicons?.(site.items) : void 0,
+      previews: images > 0 ? await findPreviews?.(wanted, images) : void 0
+    };
     const isOwn = color2.toLowerCase() !== CHAT_COLORS.plum;
     return html8`<div class="chat" data-chat data-colors="${colors}" data-pattern="${pattern}"${isOwn && raw2(" data-own-color")}>
 <div class="list">
@@ -38138,9 +38152,9 @@ ${site.groups.map(
       (group, index2) => html8`<section class="talk" id="${group.id}" data-group data-sheet>
 <div class="talk-top"><button type="button" class="back" data-back data-js aria-label="Back to the conversations">←</button>${badge(group.title, index2)}<div><h2 tabindex="-1">${group.title}</h2><p><span data-group-count>${group.count}</span> ${group.count === 1 ? "link" : "links"}</p></div></div>
 <div class="messages">
-${messages(group.items, site)}
+${messages(group.items, site, pictures)}
 ${flattenPaths(group.children).map(
-        ({ id, path: path4, items }) => html8`<section id="${id}" data-group data-part="${path4}"><h3><span>${path4}</span></h3>${messages(items, site)}</section>`
+        ({ id, path: path4, items }) => html8`<section id="${id}" data-group data-part="${path4}"><h3><span>${path4}</span></h3>${messages(items, site, pictures)}</section>`
       )}
 </div>
 </section>`
@@ -41106,7 +41120,7 @@ ${next ? html8`<a class="turn" href="#${next.id}" aria-label="Next: ${next.title
       ["found", "Found", 0],
       ["missing", "To find", total]
     ].map(
-      ([value2, label, amount]) => html8`<button type="button" data-state="${value2}" aria-pressed="${String(value2 === "all")}">${label} <b>${amount}</b></button>`
+      ([value2, label, amount2]) => html8`<button type="button" data-state="${value2}" aria-pressed="${String(value2 === "all")}">${label} <b>${amount2}</b></button>`
     )}</div></div>
 ${markerFilters(site)}
 ${isGrouped(site) && html8`<nav aria-label="Sections"><ul>${site.groups.map((group, index2) => {
@@ -41832,6 +41846,138 @@ ${empty3}
   }
 };
 
+// raw:src/client/search.js?raw
+var search_default = '(()=>{const h=(t,n=document)=>n.querySelector(t),C=(t,n=document)=>[...n.querySelectorAll(t)],x=t=>t.toLowerCase().normalize("NFD").replace(/\\p{Diacritic}/gu,""),k=h("[data-finder]"),v=h("[data-search]"),M=h("[data-results]"),P=h("[data-tabs]"),$=h("[data-status]"),N=h("[data-pages]"),T=h("[data-related]"),A=(t,n)=>{const s=document.createElement("button");return s.type="button",s.textContent=t,s.addEventListener("click",n),s},w=t=>t.toLocaleString("en"),E=C("[data-shelf]").map(t=>({id:t.dataset.go,title:t.dataset.shelf})),y=C("[data-item]").map((t,n)=>({element:t,index:n,title:x(t.dataset.name),text:x(h(".text",t)?.textContent??""),shelves:t.dataset.shelves.split(" ")}));let b=!0,f="",i=1,L=y,m="";const O=t=>x(t).split(/\\s+/).filter(Boolean),q=({title:t,text:n},s)=>s.reduce((l,d)=>{const o=t.indexOf(d);return t===d?l+100:o===0?l+50:o>0?l+(/[\\p{L}\\p{N}]/u.test(t[o-1])?15:30):l+(n.includes(d)?5:1)},0),D=()=>{const t=decodeURIComponent(location.hash.slice(1)),n=new URLSearchParams(location.hash.slice(1)),s=E.some(({id:d})=>d===t);m=n.get("q")??"",v.value=m;const l=s?t:n.get("in");f=E.some(({id:d})=>d===l)?l:"",i=Math.max(1,Number.parseInt(n.get("page"),10)||1),b=!m&&!f&&t!=="all"&&!n.has("page")},B=t=>{const n=new URLSearchParams;m.trim()&&n.set("q",m.trim()),f&&n.set("in",f),i>1&&n.set("page",i);const s=b?"":`#${n.size>0?n:"all"}`;if(s===location.hash)return;const l=s||location.pathname+location.search;try{t?history.pushState(null,"",l):history.replaceState(null,"",l)}catch{}},G=()=>{for(const t of C(".hit",M)){const n=t.parentNode;t.replaceWith(t.textContent),n.normalize()}},I=(t,n)=>{const s=document.createTreeWalker(t,NodeFilter.SHOW_TEXT),l=[];for(;s.nextNode();)l.push(s.currentNode);for(const d of l){const o=d.data,a=x(o);if(a.length!==o.length)continue;const r=[];for(const u of n)for(let p=a.indexOf(u);p>=0;p=a.indexOf(u,p+u.length))r.push([p,p+u.length]);r.sort((u,p)=>u[0]-p[0]);const e=[];let c=0;for(const[u,p]of r){if(u<c)continue;const R=document.createElement("b");R.className="hit",R.textContent=o.slice(u,p),e.push(o.slice(c,u),R),c=p}e.length>0&&d.replaceWith(...e,o.slice(c))}},W=t=>L.filter(n=>n.shelves.includes(t)).length,z=t=>{const n=(a,r,e)=>{const c=A("",()=>g({shelf:a})),u=document.createElement("span");u.className="tab-name",u.textContent=r,c.title=r;const p=document.createElement("span");return p.textContent=w(e),c.append(u," ",p),c.setAttribute("aria-pressed",String(f===a)),c},s=t.slice(0,4),l=t.find(({id:a})=>a===f);l&&!s.includes(l)&&(s.pop(),s.unshift(l));const d=t.filter(a=>!s.includes(a));if(P.replaceChildren(n("","All",L.length),...s.map(({id:a,title:r,count:e})=>n(a,r,e))),P.hidden=t.length<2,d.length===0)return;const o=document.createElement("select");o.setAttribute("aria-label","More sections with results"),o.append(new Option("More",""));for(const{id:a,title:r,count:e}of d)o.append(new Option(`${r} (${w(e)})`,a));o.addEventListener("change",()=>g({shelf:o.value})),P.append(o)},K=t=>{const n=E.findIndex(({id:a})=>a===f),s=O(E[n]?.title??"").filter(a=>a.length>3),l=E.map((a,r)=>({...a,distance:Math.abs(r-n)-s.filter(e=>x(a.title).includes(e)).length*E.length})).sort((a,r)=>a.distance-r.distance),o=(m.trim()?t:n>=0?l:[]).filter(({id:a})=>a!==f).slice(0,6).map(({id:a,title:r})=>{const e=document.createElement("li"),c=document.createElement("a");return c.href=`#${a}`,c.dataset.go=a,c.textContent=r,e.append(c),e});h("ul",T).replaceChildren(...o),T.hidden=o.length===0},U=t=>{N.hidden=t<2;const n=[1,i-1,i,i+1,t].filter((o,a,r)=>o>=1&&o<=t&&r.indexOf(o)===a),s=n.flatMap((o,a)=>{const r=A(w(o),()=>g({page:o}));if(r.setAttribute("aria-label",`Page ${o}`),o===i&&r.setAttribute("aria-current","page"),a===0||o-n[a-1]===1)return[r];const e=document.createElement("span");return e.textContent="\\u2026",[e,r]}),l=A("Previous",()=>g({page:i-1})),d=A("Next",()=>g({page:i+1}));l.disabled=i===1,d.disabled=i>=t,N.replaceChildren(l,...s,d)},H=()=>{k.dataset.page=b?"home":"results",k.dataset.ready="";const t=O(m),n=E.map(e=>({...e,count:W(e.id)})).filter(({count:e})=>e>0).sort((e,c)=>c.count-e.count);f&&!n.some(({id:e})=>e===f)&&(f="");const s=L.filter(e=>!f||e.shelves.includes(f)).map(e=>({item:e,score:q(e,t)})).sort((e,c)=>c.score-e.score||e.item.index-c.item.index).map(({item:e})=>e),l=Math.max(1,Math.ceil(s.length/20));i=Math.min(i,l);const d=s.slice((i-1)*20,i*20);G();const o=new Set(s);for(const e of y)e.element.hidden=!o.has(e),e.element.toggleAttribute("data-shown",!1);M.append(...s.map(({element:e})=>e));for(const{element:e}of d){e.toggleAttribute("data-shown",!0);const c=h(".text",e);t.length>0&&c&&I(c,t)}const a=E.find(({id:e})=>e===f)?.title,r=t.length>0?`${w(s.length)} ${s.length===1?"result":"results"} for \\u201C${m.trim()}\\u201D`:`${w(s.length)} ${s.length===1?"link":"links"}`;$.textContent=[r,a&&`in ${a}`,i>1&&`, page ${i} of ${w(l)}`].filter(Boolean).join(" ").replace(" ,",","),$.hidden=s.length===0,z(n),K(n),U(l)},g=t=>{b=t.isHome??!1,t.typed!==void 0&&(m=t.typed),t.shelf!==void 0&&(f=t.shelf),i=t.page??1,B(!0),_(),scrollTo({top:0,behavior:"instant"}),b||$.focus({preventScroll:!0})};let S=!1;const _=()=>{S=!0,v.value=m,v.dispatchEvent(new Event("input"))};document.addEventListener("list:update",()=>{if(L=y.filter(({element:t})=>!t.hidden),S)H();else{const t=b;v.value!==m&&(b=!1),m=v.value,i=1,H(),B(t&&!b),scrollY>0&&scrollTo({top:0,behavior:"instant"})}S=!1}),h("[data-form]").addEventListener("submit",t=>{t.preventDefault(),g({typed:v.value,shelf:f})}),k.addEventListener("click",t=>{if(t.metaKey||t.ctrlKey||t.shiftKey)return;const n=t.target.closest("[data-go]"),s=t.target.closest("[data-home]");!n&&!s||(t.preventDefault(),g({typed:"",shelf:n?.dataset.go??"",isHome:!!s}),s&&v.focus())}),h("[data-all]").addEventListener("click",()=>{g({typed:"",shelf:""})}),h("[data-surprise]").addEventListener("click",()=>{const{element:t}=y[Math.floor(Math.random()*y.length)];g({typed:t.dataset.name,shelf:""})}),addEventListener("popstate",()=>{D(),_()}),D(),S=!0})();';
+
+// src/themes/search.ts
+init_html();
+init_parts();
+
+// raw:src/themes/search.css?raw
+var search_default2 = ':root{--ink: light-dark(#16201f, #e6eeec);--soft: light-dark(#55625f, #a0b0ac);--line: light-dark(#dfe5e3, #28332f);--page: light-dark(#fff, #0e1414);--card: light-dark(#f3f6f5, #17201f);--radius: .875rem;--side: clamp(1rem, 4vw, 2rem)}body{background:var(--page);color:var(--ink)}.finder button,.finder select,.repository{min-height:2.5rem;padding:.375rem 1rem;background:var(--page);border:1px solid var(--line);border-radius:.625rem;font-size:.9375rem;font-weight:500;text-decoration:none;white-space:nowrap}.finder button:hover,.repository:hover{border-color:var(--soft)}.finder button:disabled{opacity:.45;cursor:default}.repository{display:inline-flex;align-items:center}.finder .mode{display:inline-grid;place-items:center;width:2.5rem;padding:0}h1{font-family:var(--display);letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}h1 a{text-decoration:none}.actions{display:flex;gap:.5rem}form[role=search]{display:flex;align-items:center;gap:.75rem;min-width:0;padding:.3125rem .3125rem .3125rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:2rem}form[role=search]:focus-within{border-color:var(--accent-ink);box-shadow:0 0 0 1px var(--accent-ink)}form svg{flex:none;color:var(--soft)}form input{flex:1;min-width:0;height:2.5rem;padding:0;background:none;border:0;font-size:1.0625rem}form input:focus-visible{outline:none}form input::placeholder{color:var(--soft);opacity:1}.finder form button{background:var(--accent);color:var(--on-accent);border-color:transparent;border-radius:2rem;font-weight:600}.js [data-page=home] [data-on=results],.js [data-page=results] [data-on=home]{display:none}[data-page=home]{padding:1rem var(--side) 3rem}[data-page=home] header{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:1.75rem}[data-page=home] .actions{order:-1;justify-self:end}[data-page=home] h1{margin-top:clamp(1rem,9vh,6rem);font-size:clamp(2.25rem,6vw,3.5rem);font-weight:750;text-align:center}[data-page=home] form{width:min(100%,40rem)}.home{display:grid;justify-items:center;max-width:44rem;margin:1.25rem auto 0;text-align:center}.about{max-width:36rem;color:var(--soft)}.starters{display:flex;flex-wrap:wrap;justify-content:center;gap:.625rem;margin-top:1.25rem}.home nav{margin-top:2.75rem}.home h2,aside h3{color:var(--soft);font-size:.9375rem;font-weight:500}.shelves{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:.875rem}.shelves a{display:block;padding:.4375rem .875rem;background:var(--card);border:1px solid var(--line);border-radius:2rem;font-size:.9375rem;text-decoration:none}.shelves a:hover,.related a:hover{border-color:var(--accent-ink)}summary{display:inline-block;margin-top:1rem;padding:.375rem .75rem;color:var(--accent-ink);font-weight:500;cursor:pointer}[data-page=results]{--name: 13rem}[data-page=results] header{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:var(--name) minmax(0,42rem) auto;align-items:center;gap:0 1.5rem;padding:.75rem var(--side);background:var(--page);border-bottom:1px solid var(--line)}[data-page=results] h1{font-size:1.125rem;font-weight:700}[data-page=results] .actions{justify-self:end}.results{display:grid;grid-template-columns:var(--name) minmax(0,42rem) minmax(16rem,21rem);gap:0 1.5rem;padding:0 var(--side) 4rem}.column{grid-column:2;min-width:0}.tabs{grid-column:2 / -1;display:flex;gap:.25rem;margin-left:-.75rem;overflow-x:auto;scrollbar-width:none}.finder .tabs button,.finder .tabs select{flex:none;min-height:3rem;padding:0 .75rem;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--soft)}.finder .tabs select{max-width:8rem}.tabs option{background:var(--page);color:var(--ink)}.finder .tabs button:hover{color:var(--ink)}.finder .tabs button[aria-pressed=true]{border-color:var(--accent-ink);color:var(--accent-ink);font-weight:600}.tabs :focus-visible{outline-offset:-3px}.tabs span{font-size:.8125rem;font-variant-numeric:tabular-nums}.tabs .tab-name{display:inline-block;max-width:11.5rem;overflow:hidden;font-size:.9375rem;text-overflow:ellipsis;vertical-align:bottom}.filters{display:flex;gap:.375rem;padding:.75rem 0 .25rem;overflow-x:auto;scrollbar-width:none}.finder .filter{flex:none;min-height:2rem;padding:.125rem .75rem;border-radius:2rem;color:var(--soft);font-size:.8125rem}.finder .filter[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--page)}.filters :focus-visible{outline-offset:-2px}.heard{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.status{padding:.75rem 0 1.25rem;color:var(--soft);font-size:.9375rem;overflow-wrap:anywhere}.js [data-finder]:not([data-ready]) .column{visibility:hidden}.status:focus-visible{outline:none}ol{margin:0;padding:0;list-style:none}.js [data-results]>:not([data-shown]){display:none}[data-item]{margin-bottom:2rem;scroll-margin-top:6rem}.place{display:flex;align-items:center;gap:.75rem;font-size:.875rem;line-height:1.35}.place div{min-width:0}.host,.section{display:block}.section{color:var(--soft);font-size:.8125rem}.icon{flex:none;display:grid;place-items:center;width:2rem;height:2rem;background:light-dark(oklch(.94 .035 var(--hue, 180)),oklch(.32 .045 var(--hue, 180)));border-radius:50%;font-size:.875rem;font-weight:600}.icon:before{content:attr(data-initial)}.icon:has(img){background:#fff;border:1px solid var(--line)}.icon:has(img):before{content:none}.icon img{object-fit:contain}[data-item] h3{margin-top:.375rem;font-size:1.3125rem;font-weight:500;line-height:1.3}.title{color:var(--accent-ink);text-decoration:none}.title:hover,aside li a:hover{text-decoration:underline;text-underline-offset:3px}.title:visited{color:color-mix(in oklab,var(--accent-ink),var(--soft) 65%)}.text{margin-top:.25rem;color:color-mix(in oklab,var(--ink),var(--soft) 45%)}.hit{color:var(--ink);font-weight:700}.more{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;margin-top:.375rem;font-size:.9375rem}.more a{color:var(--accent-ink);text-underline-offset:3px}.markers{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.5rem}.marker{padding:.0625rem .5rem;background:var(--card);border-radius:.375rem;color:var(--soft);font-size:.8125rem}.empty{padding:2rem 0}.empty button{margin-top:1rem}.related{padding:1.5rem 0;border-top:1px solid var(--line)}.related h2{font-size:1.125rem}.related ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.5rem;margin-top:.875rem}.related a{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:2.75rem;padding:.375rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:2rem;text-decoration:none}.related a:after{content:"\\203a" / "";color:var(--soft)}.pages{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem;padding-top:1.25rem;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.finder .pages button{min-width:2.5rem;padding-inline:.75rem}.finder .pages [aria-current]{background:var(--accent);border-color:transparent;color:var(--on-accent)}aside{align-self:start;margin-top:1.25rem;padding:1.25rem;border:1px solid var(--line);border-radius:var(--radius);font-size:.9375rem}aside h2{font-size:1.1875rem;line-height:1.3}aside h2+p{margin-top:.375rem;color:var(--soft)}.facts{display:flex;gap:1.5rem;margin:1rem 0;padding:.75rem 0;border-block:1px solid var(--line)}aside ul{margin:.5rem 0 1rem}aside li{display:flex;justify-content:space-between;gap:1rem;padding:.1875rem 0}aside li a{color:var(--accent-ink);text-decoration:none}aside li span{color:var(--soft);font-variant-numeric:tabular-nums}@media(max-width:75rem){[data-page=results]{--name: 9rem}.results{grid-template-columns:var(--name) minmax(0,42rem)}aside{grid-column:2;margin-top:2.5rem}}@media(max-width:55rem){[data-page=results] header{grid-template-columns:minmax(0,1fr) auto;gap:.625rem 1rem}[data-page=results] form{grid-column:1 / -1;grid-row:2}[data-page=results] .actions>:not(.mode){display:none}.results{grid-template-columns:minmax(0,1fr)}.finder .actions>:not(.mode){padding-inline:.75rem}.tabs,.column,aside{grid-column:1}.tabs,.filters{margin-inline:calc(var(--side) * -1);padding-inline:calc(var(--side) - .75rem)}.filters{padding-inline:var(--side)}.finder form button{padding-inline:.875rem}}';
+
+// src/themes/search.ts
+var FIRST = 12;
+var LARGEST = 5;
+function shelvesOf(site) {
+  if (!isGrouped(site)) return [];
+  let shelves = site.groups;
+  for (; ; ) {
+    const main2 = shelves.find(
+      ({ count: count2, children }) => count2 > site.items.length / 2 && children.length > 1
+    );
+    if (!main2) return shelves;
+    shelves = shelves.flatMap(
+      (shelf) => shelf === main2 ? main2.children : [shelf]
+    );
+  }
+}
+var itemsOf2 = ({ items, children }) => [
+  ...items,
+  ...children.flatMap(itemsOf2)
+];
+var LINKS_AT_THE_END = /\s*\((?:<a [^>]*>[^<]*<\/a>(?:,\s*)?)+\)\.?(?=(?:<\/p>)?$)/;
+function splitLinks(item) {
+  const { descriptionHtml, links: links3 } = item;
+  const more = descriptionHtml?.match(LINKS_AT_THE_END)?.[0];
+  if (!descriptionHtml || !more) {
+    return { text: description(item) || null, more: [] };
+  }
+  const amount2 = more.match(/<a /g)?.length ?? 0;
+  const rest = descriptionHtml.replace(LINKS_AT_THE_END, "");
+  return {
+    text: description({ ...item, descriptionHtml: rest }) || null,
+    more: links3.slice(-amount2)
+  };
+}
+var EARLY_PAGE = `if(location.hash.length>1)document.currentScript.parentElement.dataset.page='results'`;
+var EARLY_WORDS = `document.querySelector('[data-search]').value=new URLSearchParams(location.hash.slice(1)).get('q')??''`;
+var amount = (value2) => value2.toLocaleString("en");
+var initial = (title) => (title.match(/[\p{L}\p{N}]/u)?.[0] ?? "#").toUpperCase();
+var result = (item, site, shelves, id, favicon) => {
+  const { text: text8, more } = splitLinks(item);
+  const section2 = item.sections.at(-1);
+  return html8`<li ${itemAttributes(item, site)} data-shelves="${shelves.join(" ")}"${id && html8` id="${id}"`}>
+<div class="place">${favicon ? html8`<span class="icon"><img src="${favicon}" alt="" width="18" height="18" loading="lazy" decoding="async"></span>` : html8`<span class="icon" style="${hue(section2?.index ?? 0)}" aria-hidden="true" data-initial="${initial(item.title)}"></span>`}<div><span class="host">${item.host}</span>${section2 && html8`<span class="section">${section2.title}</span>`}</div></div>
+<h3>${link3(item, "title")}</h3>
+${text8 && html8`<p class="text">${text8}</p>`}
+${more.length > 0 && html8`<p class="more">${more.map(({ title, url }) => html8`<a href="${url}" target="_blank" rel="noopener">${title}</a>`)}</p>`}
+${markerList(item)}
+</li>`;
+};
+var search2 = {
+  name: "search",
+  description: "A search page with ranked results, for very long lists",
+  uses: ["long", "tools"],
+  defaults: {
+    color: "#0f766e",
+    font: "inter",
+    mode: "auto",
+    groupBy: "section",
+    sortBy: "original"
+  },
+  extras: { favicons: external_exports2.boolean().default(false) },
+  surfaces: { light: "#ffffff", dark: "#0e1414" },
+  css: search_default2,
+  render: async (site, { favicons }, { findFavicons }) => {
+    const icons = favicons ? await findFavicons?.(site.items) : void 0;
+    const shelves = shelvesOf(site);
+    const largest = [...shelves].sort((a, b) => b.count - a.count);
+    const first2 = new Set(largest.slice(0, FIRST));
+    const shelfLink = ({ id, title, count: links3 }, isListed = true) => html8`<li><a href="#${id}" data-go="${id}"${isListed && html8` data-shelf="${title}"`}>${title}</a>${!isListed && html8` <span>${amount(links3)}</span>`}</li>`;
+    const places = /* @__PURE__ */ new Map();
+    const ids = /* @__PURE__ */ new Map();
+    for (const shelf of shelves) {
+      const items = itemsOf2(shelf);
+      for (const { id } of items) {
+        places.set(id, [...places.get(id) ?? [], shelf.id]);
+      }
+      const start = items.find(({ id }) => !ids.has(id));
+      if (start) ids.set(start.id, shelf.id);
+    }
+    const total = amount(site.items.length);
+    const others = shelves.filter((shelf) => !first2.has(shelf));
+    return html8`<div class="finder" data-finder data-page="home"><script>${raw2(EARLY_PAGE)}</script>
+<header>
+<h1><a href="#" data-home>${site.title}</a></h1>
+<form role="search" data-form data-js><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M9 3.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zm4 9.5 4 4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg><input type="search" data-search placeholder="Search ${total} links" aria-label="Search links" autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="submit">Search</button></form>
+<div class="actions">${repositoryLink(site)}${exportButton}${modeToggle}</div>
+</header>
+<script>${raw2(EARLY_WORDS)}</script>
+<main>
+<section class="home" data-on="home">
+${site.description && html8`<p class="about">${site.description}</p>`}
+<p class="starters" data-js><button type="button" data-surprise>Surprise me</button><button type="button" data-all>See all ${total} links</button></p>
+${shelves.length > 1 && html8`<nav aria-labelledby="browse"><h2 id="browse">Browse by section</h2>
+<ul class="shelves">${shelves.filter((shelf) => first2.has(shelf)).map((shelf) => shelfLink(shelf))}</ul>
+${others.length > 0 && html8`<details><summary>${others.length} more sections</summary><ul class="shelves">${others.map((shelf) => shelfLink(shelf))}</ul></details>`}
+</nav>`}
+</section>
+<div class="results" data-on="results">
+<div class="tabs" role="group" aria-label="Sections with results" data-tabs data-js></div>
+<div class="column">
+<h2 class="heard">Links</h2>
+${markerFilters(site)}
+<p class="status" data-status aria-live="polite" tabindex="-1">${total} links</p>
+<ol data-results>${site.items.map((item) => result(item, site, places.get(item.id) ?? [], ids.get(item.id), icons?.get(item.url)))}</ol>
+<div class="empty" data-empty hidden><p>Nothing found. Try fewer or shorter words.</p><button type="button" data-clear>See all the links</button></div>
+<nav class="related" aria-labelledby="related" data-related data-js hidden><h2 id="related">Related sections</h2><ul></ul></nav>
+<nav class="pages" aria-label="Pages of results" data-pages data-js hidden></nav>
+</div>
+<aside>
+<h2>${site.title}</h2>
+${site.description && html8`<p>${site.description}</p>`}
+<p class="facts">${count(site)}${shelves.length > 1 && html8`<span><b>${shelves.length}</b> sections</span>`}</p>
+${shelves.length > LARGEST && html8`<h3>Largest sections</h3><ul>${largest.slice(0, LARGEST).map((shelf) => shelfLink(shelf, false))}</ul>`}
+${repositoryLink(site)}
+</aside>
+</div>
+</main>
+</div>
+<script>${raw2(search_default)}</script>`;
+  }
+};
+
 // src/themes/swatch.ts
 init_html();
 
@@ -42090,16 +42236,16 @@ var swatch_default = ':root{--radius: 2px;--page: light-dark(#fafafa, #111111);-
 // src/themes/swatch.ts
 var PALETTES = ["oklch", "wada"];
 var columnsFor = (size2) => [5, 6, 9].includes(size2) ? 3 : Math.min(size2, 4);
-var itemsOf2 = ({ items, children }) => [
+var itemsOf3 = ({ items, children }) => [
   ...items,
-  ...children.flatMap(itemsOf2)
+  ...children.flatMap(itemsOf3)
 ];
 var sectionOf = ({ sections }) => sections[0]?.id ?? "";
 function paint(site, palette, color2) {
   const scales = new Map(
     site.sections.map(({ id }) => [id, /* @__PURE__ */ new Set()])
   );
-  for (const item of site.groups.flatMap(itemsOf2)) {
+  for (const item of site.groups.flatMap(itemsOf3)) {
     const id = sectionOf(item);
     scales.set(id, (scales.get(id) ?? /* @__PURE__ */ new Set()).add(item.id));
   }
@@ -42492,7 +42638,7 @@ var toolbox = {
     };
     const initials = (item) => html8`<span class="tile" aria-hidden="true" data-initials="${symbolOf(item.title)}"></span>`;
     const tileOf = (item) => {
-      const favicon = favicons?.get(item.host);
+      const favicon = favicons?.get(item.url);
       if (favicon) {
         return html8`<span class="tile site"><img src="${favicon}" alt="" width="24" height="24" loading="lazy"></span>`;
       }
@@ -42697,7 +42843,8 @@ var themes = [
   dex,
   trail2,
   roadmap,
-  chat
+  chat,
+  search2
 ];
 function findTheme(name) {
   const theme = themes.find((candidate) => candidate.name === name);
@@ -42722,9 +42869,9 @@ var settingsSchema = ({ defaults, extras }) => external_exports2.object({
 // src/config.ts
 var hasTemplate = (config) => "file" in config.theme;
 function check(schema, input, prefix = []) {
-  const result = schema.safeParse(input);
-  if (result.success) return result.data;
-  const problems = result.error.issues.map(({ path: path4, message: message2 }) => {
+  const result2 = schema.safeParse(input);
+  if (result2.success) return result2.data;
+  const problems = result2.error.issues.map(({ path: path4, message: message2 }) => {
     const place = [...prefix, ...path4].join(".");
     return place ? `${place}: ${message2}` : message2;
   });
@@ -42757,10 +42904,76 @@ function readConfig(yaml, themeName) {
 }
 var isExtraOf = (themeName, key2) => key2 in findTheme(themeName).extras;
 
+// src/pictures.ts
+import { createHash } from "crypto";
+var PICTURES_FILE = "pictures.json";
+var DAY = 24 * 60 * 60 * 1e3;
+var DAYS = { found: 30, missing: 7 };
+var SAFE_PATH = /^(?:favicons|images)\/[a-z0-9][\w.-]*$/i;
+function isFresh(key2, { path: path4, date: date2 }, now) {
+  const days = path4 ? DAYS.found : DAYS.missing;
+  const extra = createHash("sha256").update(key2).digest()[0] ?? 0;
+  const age = (now.getTime() - Date.parse(date2)) / DAY;
+  return age >= 0 && age < days + extra / 256 * (days / 2);
+}
+function parse3(text8) {
+  const empty4 = () => ({ icons: {}, images: {} });
+  try {
+    const { icons, images } = JSON.parse(text8 ?? "");
+    return { ...empty4(), ...icons && images ? { icons, images } : {} };
+  } catch {
+    return empty4();
+  }
+}
+function openPictures(read, now = /* @__PURE__ */ new Date()) {
+  const next = { icons: {}, images: {} };
+  let last2;
+  const readLast2 = async () => {
+    const content3 = await read(PICTURES_FILE);
+    return parse3(content3 && new TextDecoder().decode(content3));
+  };
+  const readAgain = async (entry) => {
+    const { path: path4 } = entry ?? {};
+    if (!entry || !path4 || !SAFE_PATH.test(path4)) return void 0;
+    const content3 = await read(path4);
+    if (!content3 || !extensionOf(content3)) return void 0;
+    const { date: _, ...picture } = entry;
+    return { ...picture, path: path4, content: content3 };
+  };
+  return {
+    async get(kind, key2, find3) {
+      last2 ??= readLast2();
+      const entries = (await last2)[kind];
+      const known = Object.hasOwn(entries, key2) ? entries[key2] : void 0;
+      if (known && isFresh(key2, known, now)) {
+        const picture2 = await readAgain(known);
+        if (picture2 || !known.path) {
+          next[kind][key2] = known;
+          return picture2;
+        }
+      }
+      const found = await find3() ?? await readAgain(known);
+      const { content: _, ...picture } = found ?? { content: void 0 };
+      next[kind][key2] = { ...picture, date: now.toISOString().slice(0, 10) };
+      return found;
+    },
+    toFile() {
+      if (!last2) return void 0;
+      const sort4 = (entries) => Object.fromEntries(
+        Object.entries(entries).sort(([a], [b]) => a < b ? -1 : 1)
+      );
+      const { icons, images } = next;
+      return `${JSON.stringify({ icons: sort4(icons), images: sort4(images) })}
+`;
+    }
+  };
+}
+var noPictures = () => openPictures(async () => void 0);
+
 // src/favicons.ts
 var TIMEOUT = 8e3;
 var MAX_BYTES = 2e5;
-var AT_ONCE = 8;
+var AT_ONCE = 24;
 function extensionOf(content3) {
   const start = String.fromCharCode(...content3.subarray(0, 12));
   if (start.startsWith("\x89PNG")) return "png";
@@ -42800,7 +43013,8 @@ var request = async (url) => {
   return response;
 };
 async function findFavicon(host, address) {
-  const candidates = await request(address).then(async (page) => iconsOf(await page.text(), page.url || address)).catch(() => [new URL("/favicon.ico", address).href]);
+  const isOwner = host.startsWith("github.com/");
+  const candidates = isOwner ? [`${address}.png?size=64`] : await request(address).then(async (page) => iconsOf(await page.text(), page.url || address)).catch(() => [new URL("/favicon.ico", address).href]);
   for (const url of new Set(candidates.slice(0, 4))) {
     try {
       const content3 = new Uint8Array(await (await request(url)).arrayBuffer());
@@ -42814,21 +43028,184 @@ async function findFavicon(host, address) {
   }
   return void 0;
 }
-async function downloadFavicons(items) {
-  const pages = new Map(
-    items.filter(({ url }) => /^https?:/i.test(url)).map(({ host, url }) => [host, new URL("/", url).href])
-  );
-  const waiting = [...pages];
+var PAGES = /^(?:about|apps|collections|enterprise|explore|features|login|marketplace|orgs|search|settings|site|sponsors|topics|trending)$/i;
+function makerOf(url) {
+  const { hostname, pathname, origin } = new URL(url);
+  const host = hostname.replace(/^www\./, "");
+  const owner = pathname.split("/")[1]?.toLowerCase();
+  return host === "github.com" && owner && !PAGES.test(owner) ? {
+    name: `github.com/${owner}`,
+    address: `${origin}/${owner}`
+  } : { name: host, address: `${origin}/` };
+}
+async function downloadFavicons(items, pictures = noPictures()) {
+  const links3 = items.filter(({ url }) => /^https?:/i.test(url)).map(({ url }) => ({ url, ...makerOf(url) }));
+  const waiting = [
+    ...new Map(links3.map(({ name, address }) => [name, address]))
+  ];
   const favicons = /* @__PURE__ */ new Map();
   const work = async () => {
     for (let next = waiting.shift(); next; next = waiting.shift()) {
-      const [host, address] = next;
-      const favicon = await findFavicon(host, address);
-      if (favicon) favicons.set(host, favicon);
+      const [name, address] = next;
+      const favicon = await pictures.get(
+        "icons",
+        name,
+        () => findFavicon(name, address)
+      );
+      if (favicon) favicons.set(name, favicon);
     }
   };
   await Promise.all(Array.from({ length: AT_ONCE }, work));
-  return favicons;
+  return new Map(
+    links3.flatMap(({ url, name }) => {
+      const favicon = favicons.get(name);
+      return favicon ? [[url, favicon]] : [];
+    })
+  );
+}
+
+// src/previews.ts
+import { createHash as createHash2 } from "crypto";
+var MAX_BYTES2 = 5e5;
+var MIN_WIDTH = 400;
+var AT_ONCE2 = 8;
+var AUTOMATIC = ["opengraph.githubassets.com"];
+function sizeOf2(content3) {
+  const view = new DataView(
+    content3.buffer,
+    content3.byteOffset,
+    content3.byteLength
+  );
+  try {
+    switch (extensionOf(content3)) {
+      case "png":
+        return { width: view.getUint32(16), height: view.getUint32(20) };
+      case "jpg":
+        return sizeOfJpeg(view);
+      case "webp":
+        return sizeOfWebp(view);
+    }
+  } catch {
+  }
+  return void 0;
+}
+function sizeOfJpeg(view) {
+  for (let at = 2; view.getUint8(at) === 255; ) {
+    const marker = view.getUint8(at + 1);
+    const isFrame = marker >= 192 && marker <= 207;
+    if (isFrame && ![196, 200, 204].includes(marker)) {
+      return { width: view.getUint16(at + 7), height: view.getUint16(at + 5) };
+    }
+    at += 2 + view.getUint16(at + 2);
+  }
+  return void 0;
+}
+function sizeOfWebp(view) {
+  const little = true;
+  switch (view.getUint32(12)) {
+    case 1448097824:
+      return {
+        width: view.getUint16(26, little) & 16383,
+        height: view.getUint16(28, little) & 16383
+      };
+    case 1448097868: {
+      const bits = view.getUint32(21, little);
+      return {
+        width: (bits & 16383) + 1,
+        height: (bits >>> 14 & 16383) + 1
+      };
+    }
+    case 1448097880:
+      return {
+        width: (view.getUint32(24, little) & 16777215) + 1,
+        height: (view.getUint32(26, little) >>> 8) + 1
+      };
+  }
+  return void 0;
+}
+function previewOf(page, address) {
+  for (const tag of page.match(/<meta\s[^>]*>/gi) ?? []) {
+    const name = attribute(tag, "property") ?? attribute(tag, "name");
+    if (name?.toLowerCase() !== "og:image") continue;
+    const content3 = attribute(tag, "content")?.trim();
+    if (!content3 || !URL.canParse(content3, address)) continue;
+    const { protocol, hostname, href } = new URL(content3, address);
+    if (!/^https?:$/.test(protocol) || AUTOMATIC.includes(hostname)) continue;
+    return href;
+  }
+  return void 0;
+}
+var isWide = ({ width, height }) => width >= MIN_WIDTH && width / height >= 1.2 && width / height <= 2.6;
+async function findPreview(url, seen) {
+  try {
+    const page = await request(url);
+    const image3 = previewOf(await page.text(), page.url || url);
+    if (!image3 || seen.has(image3)) return void 0;
+    seen.add(image3);
+    const response = await request(image3);
+    if (Number(response.headers.get("content-length")) > MAX_BYTES2) {
+      await response.body?.cancel();
+      return void 0;
+    }
+    const content3 = new Uint8Array(await response.arrayBuffer());
+    const size2 = sizeOf2(content3);
+    if (!size2 || !isWide(size2) || content3.length > MAX_BYTES2) return void 0;
+    const name = createHash2("sha256").update(url).digest("hex").slice(0, 12);
+    return {
+      path: `images/${name}.${extensionOf(content3)}`,
+      ...size2,
+      origin: image3,
+      content: content3
+    };
+  } catch {
+    return void 0;
+  }
+}
+function spread(list16, amount2) {
+  if (amount2 >= list16.length) return list16;
+  const chosen = new Set(
+    Array.from(
+      { length: amount2 },
+      (_, index2) => Math.floor(index2 * list16.length / amount2)
+    )
+  );
+  return [
+    ...list16.filter((_, index2) => chosen.has(index2)),
+    ...list16.filter((_, index2) => !chosen.has(index2))
+  ];
+}
+async function downloadPreviews(groups, amount2, pictures = noPictures()) {
+  const previews = /* @__PURE__ */ new Map();
+  const seen = /* @__PURE__ */ new Set();
+  const waiting = [...groups];
+  const work = async () => {
+    for (let group = waiting.shift(); group; group = waiting.shift()) {
+      const urls = spread(
+        [...new Set(group)].filter((url) => /^https?:/i.test(url)),
+        amount2
+      );
+      let missing = amount2;
+      while (missing > 0 && urls.length > 0) {
+        const batch = urls.splice(0, Math.min(missing, AT_ONCE2));
+        await Promise.all(
+          batch.map(async (url) => {
+            const found = await pictures.get(
+              "images",
+              url,
+              () => findPreview(url, seen)
+            );
+            const { width, height } = found ?? {};
+            if (!found || !width || !height) return;
+            if (found.origin) seen.add(found.origin);
+            previews.set(url, { ...found, width, height });
+            missing--;
+          })
+        );
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE2 }, work));
+  return previews;
 }
 
 // src/remote.ts
@@ -43150,7 +43527,8 @@ async function build({
   repository,
   folder: folder2,
   theme,
-  url
+  url,
+  previous: previous3 = url
 }) {
   const address = url ? toAddress(url) : void 0;
   const config = readConfig(await readFirst2(directory, CONFIG_FILES), theme);
@@ -43164,7 +43542,24 @@ async function build({
     const file = config.settings.head;
     head2 = await readBeside(directory, file, "theme.head: the file");
   }
+  const published = previous3 ? toAddress(previous3) : void 0;
+  const pictures = openPictures(async (file) => {
+    try {
+      return await readFile2(path2.join(out, file));
+    } catch {
+    }
+    try {
+      if (!published) return void 0;
+      const response = await fetch(new URL(file, published), {
+        signal: AbortSignal.timeout(TIMEOUT2)
+      });
+      if (response.ok) return new Uint8Array(await response.arrayBuffer());
+    } catch {
+    }
+    return void 0;
+  });
   let favicons = /* @__PURE__ */ new Map();
+  let previews = /* @__PURE__ */ new Map();
   const site = await renderSite(
     markdown,
     config,
@@ -43175,8 +43570,12 @@ async function build({
     head2,
     {
       async findFavicons(items) {
-        favicons = await downloadFavicons(items);
-        return new Map([...favicons].map(([host, { path: path4 }]) => [host, path4]));
+        favicons = await downloadFavicons(items, pictures);
+        return new Map([...favicons].map(([url2, { path: path4 }]) => [url2, path4]));
+      },
+      async findPreviews(groups, amount2) {
+        previews = await downloadPreviews(groups, amount2, pictures);
+        return previews;
       },
       async previousPage() {
         return await readFirst2(out, ["index.html"]) || readPublished(address);
@@ -43201,11 +43600,13 @@ async function build({
     if (content3 === void 0) await copyFile(await locateAsset(name), target);
     else await writeFile(target, content3);
   }
-  for (const favicon of favicons.values()) {
-    const target = path2.join(out, favicon.path);
+  for (const picture of /* @__PURE__ */ new Set([...favicons.values(), ...previews.values()])) {
+    const target = path2.join(out, picture.path);
     await mkdir(path2.dirname(target), { recursive: true });
-    await writeFile(target, favicon.content);
+    await writeFile(target, picture.content);
   }
+  const found = pictures.toFile();
+  if (found) await writeFile(path2.join(out, PICTURES_FILE), found);
   return { links: site.links, theme: config.theme.name };
 }
 
@@ -43237,6 +43638,12 @@ function git(directory, ...args) {
 var detectRepository = (directory) => process.env.GITHUB_REPOSITORY ?? git(directory, "remote", "get-url", "origin")?.match(
   /github\.com[:/](.+?\/.+?)(?:\.git)?\/?$/
 )?.[1];
+function publishedBy(repository) {
+  const [owner, name] = repository?.toLowerCase().split("/") ?? [];
+  if (!process.env.GITHUB_ACTIONS || !owner || !name) return void 0;
+  const site = `${owner}.github.io`;
+  return `https://${site}/${name === site ? "" : `${name}/`}`;
+}
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -43256,12 +43663,14 @@ async function main() {
   }
   const directory = path3.resolve(folder2);
   const out = path3.resolve(values.out);
+  const repository = values.repository ?? detectRepository(directory);
   const { links: links3, theme } = await build({
     directory,
     out,
     theme: values.theme,
     url: values.url,
-    repository: values.repository ?? detectRepository(directory),
+    previous: values.url || publishedBy(repository),
+    repository,
     folder: git(directory, "rev-parse", "--show-prefix")
   });
   console.log(

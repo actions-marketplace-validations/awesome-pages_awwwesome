@@ -65,6 +65,7 @@ See it in use in [Awesome List Tools](https://github.com/awesome-pages/awesome-l
 | `trail` | A path to follow in order, for lists of things to learn. See [A path to learn](#a-path-to-learn) |
 | `roadmap` | A whole subject as a diagram, for lists with subsections. See [A subject at a glance](#a-subject-at-a-glance) |
 | `chat` | Conversations with messages, which show what is new. See [What is new, as messages](#what-is-new-as-messages) |
+| `search` | A search page with ranked results, for very long lists. See [A search page](#a-search-page) |
 | `profile` | A photo and big buttons, for the links of a person or a project. See [A page for your own links](#a-page-for-your-own-links) |
 
 These settings mean the same in every theme, and each theme has its own defaults:
@@ -79,7 +80,7 @@ These settings mean the same in every theme, and each theme has its own defaults
 | `decorations` | `true` decorates the site for Halloween, in October, and for Christmas, from December 1 to January 6. `false` by default |
 | `head` | An HTML file with tags of your own for the `<head>` of the page. See [Your own tags in the head](#your-own-tags-in-the-head) |
 
-Some themes have settings of their own: `icon` in `classic` (an emoji), `bands` in `poster` (a list of colors), and the ones of [`toolbox`](#a-catalog-of-tools), [`swatch`](#paint-samples), [`chat`](#what-is-new-as-messages) and [`profile`](#a-page-for-your-own-links).
+Some themes have settings of their own: `icon` in `classic` (an emoji), `bands` in `poster` (a list of colors), and the ones of [`toolbox`](#a-catalog-of-tools), [`swatch`](#paint-samples), [`chat`](#what-is-new-as-messages), [`search`](#a-search-page) and [`profile`](#a-page-for-your-own-links).
 
 With `file` instead of `name`, the page is drawn by an HTML file that you write. See [Your own theme](own-theme.md).
 
@@ -105,7 +106,7 @@ theme:
 
 - A section that is not in `icons` receives an icon that goes with its title, when there is one. The cards of a section without an icon show initials.
 - A subsection without an icon of its own uses the one of the section around it.
-- With `favicon`, the icons are downloaded when the site is generated, so visitors make no requests to other websites. A website without an icon in PNG, ICO, JPEG, GIF or WebP shows initials, and so does the preview of the configurator.
+- With `favicon`, the icons are downloaded when the site is generated, so visitors make no requests to other websites. A link to GitHub has the picture of who owns the repository. A website without an icon in PNG, ICO, JPEG, GIF or WebP shows initials, and so does the preview of the configurator.
 
 ## Paint samples
 
@@ -187,10 +188,31 @@ theme:
 | --- | --- |
 | `colors` | The colors of the whole page: `plum`, `green`, `blue` or `mono`. `plum` by default. With `color`, the buttons and the news have a color of your own |
 | `pattern` | What is behind the messages: `doodles`, small drawings of things of a list, or `none`. `doodles` by default |
+| `favicons` | With `true`, each link has the icon of its website. A link to GitHub has the picture of who owns the repository |
+| `images` | How many links of each conversation have their preview image, up to 50. `0` by default |
+| `withoutImage` | A list of addresses of links that never have a preview image |
 
 - Conversations with news come first, and their new links are at the end, after a line. Opening a conversation marks its links as read.
 - What each visitor has seen is kept in their browser, and nowhere else. The first visit has nothing to compare with, so it shows no news.
 - When a link changes of address, it is new again.
+- Icons and images are downloaded when the site is generated, so visitors make no requests to other websites. It takes longer to generate, and the preview of the configurator does not have them. The images are the ones that each page has for when somebody shares it (`og:image`), so check that you can show them.
+- What was found is written in `pictures.json`, beside the page. The next time, the pictures come from your own site, and only the links that are new are asked. Each picture is renewed after a month or so, and a website without one is asked again after a week.
+- Each image is only loaded when the visitor gets near it. Images that are small, narrow or over 500 KB are left out, and so are the cards that GitHub draws for repositories without an image. Another link of the conversation gets the place.
+
+## A search page
+
+The `search` theme is for lists with hundreds or thousands of links. The first page only asks what the visitor wants, and the results come 20 at a time.
+
+```yaml
+theme:
+  name: search
+  favicons: true
+```
+
+- A word in the name of a link counts more than one in its description. Each result says its section, and links such as "(Demo, Source Code)" at the end of a description have a line of their own.
+- The sections are tabs with the number of results in each. When one section has more than half of the list, the ones inside it are used instead.
+- The search, the section and the page are in the address, so visitors can share what they found and go back.
+- `favicons` gives each result the icon of its website, or the picture of who owns the repository in GitHub. They are downloaded when the site is generated, which takes some minutes the first time in a very long list. After that, only new links are asked. Without it, each result has an initial.
 
 ## A page for your own links
 

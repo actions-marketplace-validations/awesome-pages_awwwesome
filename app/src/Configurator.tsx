@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
 	BACKGROUNDS,
 	BANDS,
@@ -22,9 +22,12 @@ import { Brand, CopyButton, Field, Panel, Segmented } from './parts';
 import { SectionIcons } from './SectionIcons';
 import { titleOf } from './Start';
 import { suggestThemes } from './suggest';
+import { ThemeDialog } from './ThemeDialog';
 import { ThemePicker } from './ThemePicker';
 
 const SWATCHES = ['#2563eb', '#0f766e', '#d97706', '#e11d48', '#7c3aed'];
+/** Preview images in each conversation, for who chooses to have them */
+const IMAGES = 5;
 const FONTS: Record<string, string> = {
 	system: 'System font',
 	serif: 'Serif',
@@ -55,7 +58,7 @@ export function Configurator({
 	const [season, setSeason] = useState<'halloween' | 'christmas'>('halloween');
 	const isPublished = Boolean(list.hasFile && list.workflow?.exists);
 	const [tab, setTab] = useState<'settings' | 'preview'>('settings');
-	const appearance = useRef<HTMLElement>(null);
+	const [isBrowsing, setIsBrowsing] = useState(false);
 	const yaml = draftToYaml(draft, list);
 	const theme = themes.find(({ name }) => name === draft.theme) ?? themes[0];
 	if (!theme) return null;
@@ -73,14 +76,7 @@ export function Configurator({
 	const set = (key: string, value: unknown) =>
 		change({ settings: { ...draft.settings, [key]: value } });
 
-	const showAppearance = () => {
-		const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		appearance.current?.scrollIntoView({
-			behavior: isCalm ? 'auto' : 'smooth',
-			block: 'start',
-		});
-	};
-
+	const suggestions = suggestThemes(list, draft.hide);
 	const available = list.sections.filter(
 		({ title }) => !draft.hide.includes(title),
 	);
@@ -143,12 +139,13 @@ export function Configurator({
 				{list.notice && <p className="problem">{list.notice}</p>}
 				<ThemePicker
 					value={theme.name}
-					suggestions={suggestThemes(list, draft.hide)}
+					description={theme.description}
+					suggestions={suggestions}
 					onChange={(name) => change({ theme: name })}
-					onMore={showAppearance}
+					onBrowse={() => setIsBrowsing(true)}
 				/>
 
-				<section className="group" ref={appearance}>
+				<section className="group">
 					<h2>Appearance</h2>
 					<ColorField
 						label="Color"
@@ -182,6 +179,36 @@ export function Configurator({
 							value={draft.settings.pattern}
 							onChange={(name) => set('pattern', name)}
 						/>
+					)}
+					{'favicons' in theme.extras && (
+						<div className="field">
+							<label className="check">
+								<input
+									type="checkbox"
+									checked={Boolean(draft.settings.favicons)}
+									onChange={(event) =>
+										set('favicons', event.target.checked || undefined)
+									}
+								/>
+								Site icons
+							</label>
+							{'images' in theme.extras && (
+								<label className="check">
+									<input
+										type="checkbox"
+										checked={Boolean(draft.settings.images)}
+										onChange={(event) =>
+											set('images', event.target.checked ? IMAGES : undefined)
+										}
+									/>
+									Preview images in some links
+								</label>
+							)}
+							<p className="soft">
+								They are downloaded when your site is published, so the preview
+								does not show them.
+							</p>
+						</div>
 					)}
 					<Field label="Font">
 						{(id) => (
@@ -481,6 +508,21 @@ export function Configurator({
 				season={settings.decorations ? season : undefined}
 			/>
 
+			{isBrowsing && (
+				<ThemeDialog
+					value={theme.name}
+					suggestions={suggestions}
+					preview={(name) => (
+						<Preview
+							list={list}
+							yaml={draftToYaml({ ...draft, theme: name }, list)}
+							mode={settings.mode}
+						/>
+					)}
+					onUse={(name) => change({ theme: name })}
+					onClose={() => setIsBrowsing(false)}
+				/>
+			)}
 			{panel === 'file' && (
 				<FilePanel yaml={yaml} isPublished={isPublished} onClose={close} />
 			)}

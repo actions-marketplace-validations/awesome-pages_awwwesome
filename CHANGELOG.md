@@ -1,5 +1,45 @@
 # Changelog
 
+## v0.27.0
+
+Released on 2026-12-31.
+
+### Features
+
+- choose the theme in a dialog, with a preview of the list (#40) ([ccad736](https://github.com/awesome-pages/awwwesome/commit/ccad7365a866a6b2bfd7330e40d80f9b80ace58a))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.26.0...v0.27.0)
+
+## v0.26.0
+
+Released on 2026-12-31.
+
+### Features
+
+- keep pictures between builds and suggest better themes (#39) ([23648be](https://github.com/awesome-pages/awwwesome/commit/23648beef930392c7663c4731c7d29aa6da5e5e3))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.25.0...v0.26.0)
+
+## v0.25.0
+
+Released on 2026-12-31.
+
+### Features
+
+- add the search theme, for very long lists (#38) ([86f7935](https://github.com/awesome-pages/awwwesome/commit/86f7935ad6c69a10e700d5cc36b8d195f0d99c6f))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.24.0...v0.25.0)
+
+## v0.24.0
+
+Released on 2026-12-31.
+
+### Features
+
+- show site icons and preview images in the chat theme (#37) ([0fb66b9](https://github.com/awesome-pages/awwwesome/commit/0fb66b93f699760ddf1d8b83c7493a9c5d4adef9))
+
+[Compare changes](https://github.com/awesome-pages/awwwesome/compare/v0.23.0...v0.24.0)
+
 ## v0.23.0
 
 Released on 2026-12-31.
